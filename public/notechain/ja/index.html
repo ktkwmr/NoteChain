@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<!-- Generated from ../index.html by scripts/build-ja.mjs. Do not edit. -->
+<html lang="ja" data-page-lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <base href="/notechain/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="NoteChain" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <title>音楽パズルゲーム｜ドレミの順になぞって消す、調と音階が身につく – NoteChain</title>
+  <meta name="description" content="音名のタイルをドレミの順になぞってつなげて消す、無料の音楽パズルゲーム。ハ長調から♯・♭が1つずつ増える15ステージ。調に合わないニセモノの音が同じ色で混ざり、遊ぶうちに♯・♭の順番と各調の音階が身につきます。音なしでも遊べます。スマホでも PC でも、登録不要。" />
+  <link rel="canonical" href="https://ktkwmr.com/notechain/ja/" />
+  <link rel="alternate" hreflang="en" href="https://ktkwmr.com/notechain/" />
+  <link rel="alternate" hreflang="ja" href="https://ktkwmr.com/notechain/ja/" />
+  <link rel="alternate" hreflang="x-default" href="https://ktkwmr.com/notechain/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="NoteChain" />
+  <meta property="og:title" content="音楽パズルゲーム｜ドレミの順になぞって消す、調と音階が身につく – NoteChain" />
+  <meta property="og:description" content="音名タイルをドレミの順になぞって消すパズル。調に合わないニセモノに注意。ハ長調から嬰ハ長調・変ハ長調まで15ステージ。無料・登録不要。" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:url" content="https://ktkwmr.com/notechain/ja/" />
+  <meta property="og:image" content="https://ktkwmr.com/notechain/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="NoteChain：色とりどりの音名タイルの盤面と、なぞったド レ ミ ファ♯ ソ" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "NoteChain",
+    "url": "https://ktkwmr.com/notechain/ja/",
+    "description": "音名タイルをドレミの順になぞって消す音楽パズルゲーム。ハ長調から♯・♭7つまでの15の長調。音なしでも遊べます。",
+    "applicationCategory": "GameApplication",
+    "inLanguage": "ja",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "ktkwmr" }
+  }
+  </script>
+  <style>
+    /* Site parts (toolbar, menu, dialogs, footer, description): the same black-and-white look as the other ktkwmr.com apps.
+       The game itself (#app) has its own colourful look (NOTECHAIN_SPEC §6). */
+    :root {
+      color-scheme: light;
+      --ink: #000; --paper: #fff; --muted: #525252; --subtle: #737373; --line: #e5e5e5; --line-strong: #d4d4d4;
+      --hover-fill: #f5f5f5; --canvas: #f5f5f5; --press: #404040; --press-hover: #262626;
+      --paper-shadow: 0 1px 3px rgba(0,0,0,.08), 0 6px 20px rgba(0,0,0,.08);
+      --shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+      --radius: 8px;
+      --mono: "Cascadia Mono", "Consolas", "SF Mono", Menlo, "MS Gothic", monospace;
+      --sans: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Meiryo", system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      --pad-x: 20px;
+      --gl: max(var(--pad-x), env(safe-area-inset-left, 0px)); --gr: max(var(--pad-x), env(safe-area-inset-right, 0px));
+      --top-h: 57px;
+      /* Game */
+      --case: #2c2036; --case2: #3a2c46; --case3: #4a3858; --well: #1a1220; --g-ink: #f7e9ff; --g-sub: #cdb9d9;
+      --acc: #ff5d73; --acc-dark: #b3304a; --gold: #ffd43b;
+      --round: "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Arial Rounded MT Bold", "Varela Round", var(--sans);
+    }
+    @media (max-width: 900px) { :root { --pad-x: 12px; } }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100dvh; color: var(--ink); background: var(--canvas); font-family: var(--sans); font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+    button, select, input { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    /* While a game runs, the page does not scroll, zoom, or pull to refresh (the board takes the whole screen) */
+    html.playing, html.playing body { overflow: hidden; overscroll-behavior: none; }
+
+    /* Toolbar: sticky with an opaque background (iOS 26 status bar, §9-12) */
+    .topbar { position: sticky; top: 0; z-index: 900; background: var(--paper); border-bottom: 1px solid var(--line); padding: calc(8px + env(safe-area-inset-top, 0px)) var(--gr) 8px var(--gl); }
+    .toolbar { display: flex; align-items: center; gap: 12px 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+    .brand svg { width: 28px; height: 28px; flex: 0 0 auto; }
+    .toolbar .end { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+    .round-btn { appearance: none; width: 40px; height: 40px; padding: 0; border: 1px solid transparent; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .round-btn svg { flex: none; width: 26px; height: 26px; }
+    @media (hover: hover) { .round-btn:hover { background: var(--hover-fill); } }
+
+    /* Menu */
+    .menu { position: fixed; z-index: 1000; min-width: 168px; padding: 4px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow); }
+    .menu button, .menu a { display: block; width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+    .menu a { line-height: 44px; text-decoration: none; white-space: nowrap; }
+    .menu button:active, .menu a:active { background: var(--line); }
+    .menu button:focus-visible, .menu a:focus-visible { outline-offset: -2px; }
+    @media (hover: hover) { .menu button:hover, .menu a:hover { background: var(--hover-fill); } }
+
+    .canvas { padding: 12px var(--gr) calc(16px + env(safe-area-inset-bottom, 0px)) var(--gl); display: flex; flex-direction: column; gap: 14px; max-width: 1100px; margin: 0 auto; }
+    html.playing .canvas { padding-top: 8px; }
+
+    /* Site buttons */
+    .btn { appearance: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; touch-action: manipulation; text-decoration: none; }
+    .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    @media (hover: hover) { .btn:not(.primary):not(:disabled):hover { border-color: var(--ink); background: var(--hover-fill); } .btn.primary:not(:disabled):hover { background: var(--press-hover); } }
+    .btn, .round-btn { transition: background-color .12s, border-color .12s, color .12s, transform .1s ease-out; }
+    .btn.is-pressed:not(.primary), .round-btn.is-pressed { background: var(--line); transform: scale(.94); }
+    .btn.primary.is-pressed { background: var(--press); transform: scale(.97); }
+
+    /* ================= Game (its own colourful look) ================= */
+    .game { position: relative; background: var(--case); color: var(--g-ink); border-radius: 24px; padding: 14px; box-shadow: 0 10px 0 -4px #120c18, 0 18px 36px rgba(0,0,0,.25); font-family: var(--round); }
+    .game :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .gbtn { appearance: none; border: 0; cursor: pointer; font-family: inherit; font-weight: 800; color: var(--g-ink); background: var(--case2); border-radius: 14px; min-height: 48px; padding: 0 14px; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; touch-action: manipulation; box-shadow: 0 4px 0 #160e1c; transition: transform .08s, box-shadow .08s, background-color .12s; }
+    .gbtn.go { background: var(--acc); color: #fff; font-size: 19px; min-height: 56px; box-shadow: 0 5px 0 var(--acc-dark); }
+    .gbtn:active, .gbtn.is-pressed { transform: translateY(3px); box-shadow: 0 1px 0 #160e1c; }
+    .gbtn.go:active, .gbtn.go.is-pressed { box-shadow: 0 2px 0 var(--acc-dark); }
+    @media (hover: hover) { .gbtn:hover { background: var(--case3); } .gbtn.go:hover { background: #ff7487; } }
+    .gbtn svg { flex: none; }
+    .icon { min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 12px; }
+
+    /* Stage map */
+    .map-head { text-align: center; padding: 4px 0 8px; }
+    .logo { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: .02em; }
+    .logo span { color: var(--gold); }
+    .map-head p { margin: 4px 0 0; color: var(--g-sub); font-size: 14px; }
+    .routes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 4px; }
+    .routes h3 { margin: 10px 2px 0; font-size: 15px; color: var(--g-sub); }
+    .st { appearance: none; border: 0; width: 100%; min-height: 62px; border-radius: 14px; background: var(--case2); color: var(--g-ink); cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; text-align: left; padding: 7px 10px 7px 12px; margin-top: 7px; font-family: inherit; box-shadow: 0 4px 0 #160e1c; touch-action: manipulation; transition: transform .08s, box-shadow .08s, background-color .12s; }
+    .st:not(:disabled):active, .st.is-pressed { transform: translateY(3px); box-shadow: 0 1px 0 #160e1c; }
+    @media (hover: hover) { .st:not(:disabled):hover { background: var(--case3); } }
+    .st b { display: block; font-size: 16px; line-height: 1.25; }
+    .st small { display: block; font-size: 12px; color: var(--g-sub); line-height: 1.35; }
+    .st.c { background: #4a3858; max-width: 420px; margin: 0 auto; }
+    .st.last { box-shadow: 0 0 0 2px var(--gold), 0 4px 0 #160e1c; }
+    /* Locked: flat, no shadow, dashed edge and a lock (not only faded) */
+    .st:disabled { cursor: default; background: transparent; box-shadow: none; border: 1.5px dashed #5a4a68; color: #a893b6; }
+    .st:disabled small { color: #a893b6; }
+    .st .lock { width: 18px; height: 18px; }
+    .stars { white-space: nowrap; font-size: 15px; letter-spacing: .05em; color: #5f4f6d; }
+    .stars .s { color: var(--gold); }
+
+    /* Play screen: fills the screen under the toolbar (no scrolling); the board is the largest square that fits */
+    #scrPlay { height: calc(100dvh - var(--top-h) - 8px - 12px - env(safe-area-inset-bottom, 0px)); min-height: 300px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "side" "board" "chain"; gap: 8px; }
+    .game.on-play { padding: 10px; border-radius: 20px; }
+    .side { grid-area: side; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .keyband { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .keysig { flex: none; width: 104px; height: 53px; color: var(--g-ink); }
+    .keysig svg { display: block; width: 100%; height: 100%; }
+    .keytext { min-width: 0; line-height: 1.3; }
+    .keytext b { display: block; font-size: 19px; line-height: 1.15; }
+    .keytext span { display: block; font-size: 12px; color: var(--g-sub); }
+    .keytext .real { color: var(--gold); }
+    .hud { display: flex; align-items: flex-end; gap: 8px; }
+    .hud small { display: block; font-size: 11px; color: var(--g-sub); line-height: 1.2; }
+    .hud .score { flex: 1 1 auto; min-width: 0; }
+    .hud b { font-size: 26px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .hud b em { font-style: normal; font-size: 15px; color: var(--g-sub); font-weight: 600; }
+    .hud b.ok em { color: var(--gold); }
+    .hud .time { text-align: right; min-width: 44px; }
+    .hud .time.low b { color: var(--acc); }
+    .hud .gbtn { min-height: 40px; min-width: 40px; padding: 0 8px; border-radius: 11px; box-shadow: 0 3px 0 #160e1c; }
+    .bar { height: 8px; border-radius: 8px; background: var(--well); overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff5d73, #ffa94d); border-radius: 8px; transform-origin: left; }
+    .bar.low i { background: var(--acc); }
+    .boardwrap { grid-area: board; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+    #board { position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); border-radius: 18px; background: var(--well); box-shadow: inset 0 3px 10px rgba(0,0,0,.5); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; overscroll-behavior: none; }
+    .tile { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); transition: transform .26s cubic-bezier(.3, 1.35, .5, 1); will-change: transform; }
+    .tile .t { position: absolute; inset: 5%; border-radius: 24%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(var(--cs) * .34); line-height: 1; color: #1d1320; background: var(--c); box-shadow: inset 0 calc(var(--cs) * -.07) 0 rgba(0,0,0,.16), inset 0 calc(var(--cs) * .04) 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); transition: transform .12s, box-shadow .12s; letter-spacing: -.02em; white-space: nowrap; }
+    .tile .t .a { font-size: 1.15em; margin-left: .02em; }
+    .tile.l2 .t { font-size: calc(var(--cs) * .28); }
+    .tile.l3 .t { font-size: calc(var(--cs) * .24); }
+    .tile.l4 .t { font-size: calc(var(--cs) * .2); }
+    .tile.on .t { transform: scale(1.12); box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(0,0,0,.45); }
+    .tile.bad .t { animation: shake .32s; box-shadow: 0 0 0 3px #ff3b3b, 0 0 18px #ff3b3b; }
+    @keyframes shake { 20% { transform: translateX(-9%); } 60% { transform: translateX(9%); } }
+    .tile.guide .t { animation: glow 1s ease-in-out infinite alternate; }
+    @keyframes glow { from { box-shadow: 0 0 0 2px rgba(255,255,255,.4); } to { box-shadow: 0 0 0 4px #fff, 0 0 18px #fff; } }
+    .tile.pop { transition: transform .18s, opacity .18s; opacity: 0; }
+    .tile.pop .t { transform: scale(1.4); }
+    #line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .float { position: absolute; pointer-events: none; font-weight: 800; font-size: 24px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.55); animation: up .9s ease-out forwards; white-space: nowrap; transform: translate(-50%, -50%); z-index: 3; }
+    .float.big { font-size: 30px; color: var(--gold); }
+    @keyframes up { to { opacity: 0; margin-top: -50px; } }
+    .board-ov { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; gap: 10px; padding: 16px; text-align: center; background: rgba(18, 12, 24, .92); }
+    .board-ov h2 { margin: 0 0 4px; font-size: 26px; }
+    .tip { position: absolute; left: 6px; right: 6px; top: 6px; z-index: 3; pointer-events: none; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.95); color: #1d1320; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+    .tip.bottom { top: auto; bottom: 6px; }
+    .chain { grid-area: chain; background: var(--case2); border-radius: 14px; padding: 4px 8px 2px; min-width: 0; }
+    .chain p { margin: 0 2px; font-size: 12px; color: var(--g-sub); display: flex; justify-content: space-between; gap: 8px; line-height: 1.5; }
+    .chain p b { color: var(--g-ink); }
+    #chainStaff { height: clamp(44px, 9dvh, 76px); color: var(--g-ink); }
+    #chainStaff svg { display: block; width: 100%; height: 100%; }
+    /* Landscape phones, tablets, and computers: the board on the left, the rest on the right */
+    @media (orientation: landscape) and (min-width: 560px) {
+      #scrPlay { grid-template-columns: minmax(0, 1fr) minmax(250px, 340px); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "board side" "board chain" "board ."; column-gap: 14px; }
+      .boardwrap { justify-content: flex-end; }
+      .keysig { width: 116px; height: 59px; }
+    }
+    @media (orientation: landscape) and (max-height: 430px) {
+      .keytext b { font-size: 16px; }
+      .hud b { font-size: 21px; }
+      #chainStaff { height: 56px; }
+    }
+
+    /* Result */
+    .result { text-align: center; max-width: 440px; margin: 0 auto; padding: 8px 0 4px; display: flex; flex-direction: column; gap: 8px; }
+    .result h2 { margin: 0; font-size: 28px; line-height: 1.15; }
+    .result .stars { font-size: 38px; letter-spacing: .12em; }
+    .result .big { font-size: 56px; font-weight: 800; line-height: 1; }
+    .result p { margin: 0; color: var(--g-sub); }
+    .result .nb { color: var(--gold); font-weight: 800; }
+    .result .gbtn { width: 100%; }
+
+    /* Related apps, description, footer (site look) */
+    .related { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 10px 12px; margin: 4px 0 0; }
+    @media (max-width: 600px) { .related { grid-template-columns: minmax(0, 1fr); } }
+    .related a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-decoration: none; touch-action: manipulation; transition: background-color .12s, border-color .12s, transform .1s ease-out; }
+    .related a > span { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+    .related b { font-size: 14px; font-weight: 700; line-height: 1.4; }
+    .related small { color: var(--subtle); font-size: 12px; line-height: 1.4; }
+    .related svg { flex: none; color: var(--muted); }
+    .related a:active { background: var(--line); transform: scale(.98); }
+    @media (hover: hover) { .related a:hover { border-color: var(--ink); background: var(--hover-fill); } }
+    .intro { max-width: 760px; color: var(--muted); }
+    .intro h1 { font-size: 18px; color: var(--ink); margin: 8px 0 6px; line-height: 1.4; }
+    .intro p { margin: 0 0 10px; }
+    .site-foot { margin-top: 24px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.8; color: var(--muted); }
+    .site-foot .inner { max-width: 760px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+    .site-foot a { color: inherit; text-decoration: none; }
+    .site-foot a:hover { text-decoration: underline; }
+    .site-foot .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+    html.playing .related, html.playing .intro, html.playing .site-foot { visibility: hidden; }
+
+    /* Dialogs (site look) */
+    dialog.msg { width: min(480px, calc(100vw - 32px)); max-height: calc(100% - 32px); border: 1px solid var(--ink); border-radius: 12px; padding: 24px 24px 20px; box-shadow: var(--shadow); background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    dialog.msg[open] { display: flex; flex-direction: column; }
+    dialog.msg:focus { outline: none; }
+    dialog.msg::backdrop { background: rgba(0, 0, 0, 0.55); }
+    dialog.msg h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+    .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .help-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin-bottom: 16px; -webkit-overflow-scrolling: touch; }
+    .help-list { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.7; color: var(--muted); }
+    .help-list li { margin-bottom: 10px; }
+    .help-list b { color: var(--ink); }
+    .help-list a { color: inherit; }
+    /* Settings: a sheet from the bottom on phones */
+    @media (max-width: 600px) {
+      dialog.sheet { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 16px 16px 0 0; border-width: 1px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+    }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .set-row > span { font-weight: 600; }
+    .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; flex: none; }
+    .seg button { appearance: none; border: 0; border-right: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); min-height: 40px; min-width: 64px; padding: 0 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .seg button:last-child { border-right: 0; }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    .set-reset { padding-top: 14px; }
+    .msg-line { margin: 6px 0 0; min-height: 1.4em; font-size: 13px; color: var(--muted); }
+    dialog.about { width: min(560px, calc(100vw - 32px)); height: min(640px, calc(100% - 32px)); }
+    p.about-license { margin: 0 0 12px; color: var(--subtle); font-size: 12px; }
+    .about-license a { color: inherit; }
+    .about-body { flex: 1 1 auto; min-height: 0; overflow: auto; margin-bottom: 16px; border: 1px solid var(--line); border-radius: var(--radius); }
+    .about-body pre { margin: 0; padding: 12px; color: var(--muted); font-family: var(--mono); font-size: 11px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="toolbar">
+      <div class="brand">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#000"></rect><g fill="#fff"><rect x="4" y="4" width="5.6" height="5.6" rx="1.6" opacity=".35"></rect><rect x="11.2" y="4" width="5.6" height="5.6" rx="1.6" opacity=".35"></rect><rect x="18.4" y="4" width="5.6" height="5.6" rx="1.6"></rect><rect x="4" y="11.2" width="5.6" height="5.6" rx="1.6" opacity=".35"></rect><rect x="11.2" y="11.2" width="5.6" height="5.6" rx="1.6"></rect><rect x="18.4" y="11.2" width="5.6" height="5.6" rx="1.6" opacity=".35"></rect><rect x="4" y="18.4" width="5.6" height="5.6" rx="1.6"></rect><rect x="11.2" y="18.4" width="5.6" height="5.6" rx="1.6" opacity=".35"></rect><rect x="18.4" y="18.4" width="5.6" height="5.6" rx="1.6" opacity=".35"></rect></g><path d="M6.8 21.2 21.2 6.8" stroke="#000" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        <span>NoteChain</span>
+      </div>
+      <div class="end">
+        <button id="helpBtn" class="round-btn" type="button" aria-label="遊び方" data-i18n-attr="aria-label:menu.help">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"></path><path d="M12 17.6v.1"></path></svg>
+        </button>
+        <button id="settingsBtn" class="round-btn" type="button" aria-label="メニュー" data-i18n-attr="aria-label:menu" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.89 5.11 L10.33 2.55 L13.67 2.55 L14.11 5.11 A7.2 7.2 0 0 1 15.38 5.64 L17.51 4.14 L19.86 6.49 L18.36 8.62 A7.2 7.2 0 0 1 18.89 9.89 L21.45 10.33 L21.45 13.67 L18.89 14.11 A7.2 7.2 0 0 1 18.36 15.38 L19.86 17.51 L17.51 19.86 L15.38 18.36 A7.2 7.2 0 0 1 14.11 18.89 L13.67 21.45 L10.33 21.45 L9.89 18.89 A7.2 7.2 0 0 1 8.62 18.36 L6.49 19.86 L4.14 17.51 L5.64 15.38 A7.2 7.2 0 0 1 5.11 14.11 L2.55 13.67 L2.55 10.33 L5.11 9.89 A7.2 7.2 0 0 1 5.64 8.62 L4.14 6.49 L6.49 4.14 L8.62 5.64 A7.2 7.2 0 0 1 9.89 5.11 Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="canvas">
+    <section class="game" id="app" aria-live="off">
+      <!-- 1. Stage map -->
+      <div id="scrMap">
+        <div class="map-head">
+          <p class="logo">Note<span>Chain</span></p>
+          <p data-i18n="map.tag">ドレミの順になぞって消すパズル</p>
+          <p data-i18n="map.note">90秒で目標点を超えると、次の調が開きます</p>
+        </div>
+        <div id="mapC"></div>
+        <div class="routes">
+          <div><h3 data-i18n="map.sharps">♯ルート</h3><div id="mapS"></div></div>
+          <div><h3 data-i18n="map.flats">♭ルート</h3><div id="mapF"></div></div>
+        </div>
+      </div>
+
+      <!-- 2. Play -->
+      <div id="scrPlay" hidden>
+        <div class="side">
+          <div class="keyband">
+            <div class="keysig" id="keySig"></div>
+            <div class="keytext"><b id="keyName"></b><span id="keyTonic"></span><span class="real" id="keyReal"></span></div>
+          </div>
+          <div class="hud">
+            <div class="score"><small data-i18n="hud.score">スコア ／ 目標</small><b id="score">0</b></div>
+            <div class="time" id="timeBox"><small data-i18n="hud.time">残り</small><b id="timeNum">90</b></div>
+            <button type="button" class="gbtn" id="pauseBtn" aria-label="一時停止" data-i18n-attr="aria-label:hud.pause"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg></button>
+            <button type="button" class="gbtn" id="restartBtn" aria-label="やり直す" data-i18n-attr="aria-label:hud.restart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></button>
+            <button type="button" class="gbtn" id="mapBtn" aria-label="ステージ" data-i18n-attr="aria-label:hud.stages"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="8" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg></button>
+          </div>
+          <div class="bar" id="bar"><i id="barFill"></i></div>
+        </div>
+        <div class="boardwrap">
+          <div id="board" role="img" aria-label="盤面：タイルをドレミの順になぞります" data-i18n-attr="aria-label:board.label">
+            <svg id="line" aria-hidden="true"></svg>
+            <p class="tip" id="tip" hidden></p>
+            <div class="board-ov" id="pauseOv" hidden>
+              <h2 data-i18n="pause.title">一時停止中</h2>
+              <button type="button" class="gbtn go" id="resumeBtn" data-i18n="pause.resume">つづける</button>
+              <button type="button" class="gbtn" id="quitBtn" data-i18n="pause.quit">ステージ選択へ</button>
+            </div>
+          </div>
+        </div>
+        <div class="chain">
+          <p><span id="chainInfo"></span><span id="maxInfo"></span></p>
+          <div id="chainStaff"></div>
+        </div>
+      </div>
+
+      <!-- 3. Result -->
+      <div id="scrResult" hidden>
+        <div class="result">
+          <h2 id="endTitle"></h2>
+          <div class="stars" id="endStars"></div>
+          <div class="big" id="endScore">0</div>
+          <p id="endNew"></p>
+          <p id="endStats"></p>
+          <button type="button" class="gbtn go" id="nextBtn" data-i18n="end.next">次のステージへ</button>
+          <button type="button" class="gbtn" id="againBtn" data-i18n="end.again">もう一回</button>
+          <button type="button" class="gbtn" id="toMapBtn" data-i18n="end.map">ステージ選択</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 関連アプリへのリンク（ベースライン §9-18。定義は webapp-baseline の related-apps.json） -->
+    <nav class="related" aria-label="関連アプリ" data-i18n-attr="aria-label:nav.related">
+      <a href="/noteflash/ja/" data-i18n-attr="href:rel.1.href"><span><b data-i18n="rel.1.text">五線譜の音符を読む練習</b><small>NoteFlash</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+      <a href="/chordtransposer/ja/" data-i18n-attr="href:rel.2.href"><span><b data-i18n="rel.2.text">コード譜を好きなキーに移調</b><small>Chord Transposer</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </nav>
+
+    <section class="intro">
+      <h1 data-i18n="intro.title">音楽パズルゲーム：ドレミの順になぞって、すべての長調の音階を覚える</h1>
+      <div data-i18n-html="intro.body"><p>NoteChain（ドレミつなぎ）は、調と音階が身につく無料のパズルゲームです。盤面には音名のタイルが並んでいます。となり合うタイル（ななめもOK）を、指やマウスで<b>ドレミの順</b>になぞり、3枚以上つないで指を離すと消えます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもよく、シ→ド、ド→シもつながります。長くつなぐほど得点が大きく増え、残り時間も延び、8音（1オクターブ）以上は得点が2倍です。</p>
+        <p>ステージは15。ハ長調から始まり、♯が1つずつ増える♯ルート（ト・ニ・イ・ホ・ロ・嬰ヘ・嬰ハ長調）と、♭が1つずつ増える♭ルート（ヘ・変ロ・変ホ・変イ・変ニ・変ト・変ハ長調）に分かれます。90秒で目標点を超えると、次の調が開きます。</p>
+        <p>ポイントは「ニセモノ」です。調号で変わる音には、変わる前の音が<b>同じ色で</b>混ざっています。ト長調なら「ファ♯」が本物で、ただの「ファ」はつながらないニセモノ。見分ける手がかりは♯・♭の表記だけなので、遊ぶうちに♯・♭のつく順番と各調の音階が身につきます。ミ♯、シ♯、ド♭、ファ♭も省略せずに出てきます。</p>
+        <p>なぞった音はその場で五線譜に並び、タイルごとに音も鳴ります。音を消しても、すべて画面で分かるので遊べます。音名はドレミとCDEを切り替えられ、色分けも消せます。</p>
+        <p>スマホ・タブレット・パソコンのブラウザで動きます。登録は不要で、ベストスコアはブラウザの中に保存されます。</p></div>
+    </section>
+  </main>
+
+  <!-- サイトのフッター（ベースライン §9-14）。アプリの外へ出るリンクは新しいタブで開く -->
+  <footer class="site-foot">
+    <div class="inner">
+      <p class="meta" data-i18n-html="foot.meta"><span>NoteChain · © 2026 ktkwmr</span>
+        <a href="/notechain/ja/privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>
+        <a href="/notechain/ja/about/" target="_blank" rel="noopener">運営者情報</a>
+        <a href="https://github.com/ktkwmr/NoteChain" target="_blank" rel="noopener">GitHub のソースコード</a>
+        <a href="https://github.com/ktkwmr/NoteChain/issues" target="_blank" rel="noopener">ご意見・ご質問</a>
+        <a href="https://ktkwmr.com/ja/" target="_blank" rel="noopener">ktkwmr のほかのアプリ</a></p>
+    </div>
+  </footer>
+
+  <dialog class="msg" id="helpDlg" tabindex="-1" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" data-i18n="menu.help">遊び方</h2>
+    <div class="help-body">
+      <ol class="help-list" data-i18n-html="help.body"><li><b>なぞる</b> – タイルから押し始め、となり合うタイル（ななめもOK）へ、<b>ドレミの順</b>に指をすべらせます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもOK。シ→ド、ド→シもつながります。向きは2枚目で決まります。1つ前のタイルに戻ると、最後の1枚を取り消せます。</li>
+        <li><b>消す</b> – 3枚以上つないで指を離すと消えます。上のタイルが落ちて、新しいタイルが補充されます。つなげる手がなくなると自動でシャッフルします。</li>
+        <li><b>ニセモノ</b> – 調号で変わる音には、<b>変わる前のニセモノ</b>が同じ色で混ざっています（ト長調なら「ファ♯」が本物で「ファ」がニセモノ）。ニセモノにはつなげられません（赤く揺れてブザーが鳴ります）。本物の♯・♭は盤面の上に出ています。</li>
+        <li><b>得点</b> – n枚で 10 × n × (n − 1) 点（3枚60、4枚120、5枚200…）。8枚以上（1オクターブ）は2倍。5枚以上で、となりのニセモノもまとめて消えます（1枚30点）。4枚以上で残り時間が n − 3 秒増えます。</li>
+        <li><b>ステージ</b> – 1回90秒。目標（600点）を超えるとクリアで、次の調が開きます。★★は960点、★★★は1500点。ハ長調をクリアすると♯ルートと♭ルートの両方が開きます。</li>
+        <li><b>設定</b> – 音名の表記（ドレミ／CDE）、色分け、音。色や音がなくても遊べます。</li></ol>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn" id="tutorialBtn" type="button" data-i18n="help.tutorial">チュートリアルをもう一度</button>
+      <button class="btn primary" id="helpClose" type="button" data-i18n="close">閉じる</button>
+    </div>
+  </dialog>
+
+  <dialog class="msg sheet" id="settingsDlg" tabindex="-1" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle" data-i18n="menu.settings">設定</h2>
+    <div class="help-body">
+      <div class="set-row"><span data-i18n="set.names">音名の表記</span><div class="seg" id="namesSeg"><button type="button" data-v="cde" data-i18n="set.cde">CDE</button><button type="button" data-v="doremi" data-i18n="set.doremi">ドレミ</button></div></div>
+      <div class="set-row"><span data-i18n="set.colors">色分け</span><div class="seg" id="colorsSeg"><button type="button" data-v="on" data-i18n="set.on">オン</button><button type="button" data-v="off" data-i18n="set.off">オフ</button></div></div>
+      <div class="set-row"><span data-i18n="set.sound">音</span><div class="seg" id="soundSeg"><button type="button" data-v="on" data-i18n="set.on">オン</button><button type="button" data-v="off" data-i18n="set.off">オフ</button></div></div>
+      <div class="set-reset">
+        <button class="btn" id="resetBtn" type="button" data-i18n="set.reset">記録をすべて消す</button>
+        <p class="msg-line" id="resetMsg" role="status"></p>
+      </div>
+    </div>
+    <div class="dlg-actions"><button class="btn primary" id="settingsClose" type="button" data-i18n="close">閉じる</button></div>
+  </dialog>
+
+  <dialog class="msg" id="privacyDlg" tabindex="-1" aria-labelledby="privacyTitle">
+    <h2 id="privacyTitle" data-i18n="menu.privacy">プライバシー</h2>
+    <div class="help-body">
+      <ul class="help-list" data-i18n-html="privacy.body"><li><b>アカウントなし・送信なし</b> – ゲームはブラウザの中で動きます。遊んだ内容はどこにも送りません。</li>
+        <li><b>ブラウザに保存するもの</b> – 設定、最後に遊んだステージ、ステージごとのベストスコアを、次回のためにこのブラウザ（localStorage）に保存します。設定の「記録をすべて消す」で記録を消せます。ブラウザでこのサイトのデータを消すと、すべて消えます。</li>
+        <li><b>サーバーのログと閲覧数</b> – このサイトは Cloudflare で配信しています。運営とセキュリティのため、通常のアクセスログ（IP アドレス、日時、開いたページなど）が残ります。Cloudflare Web Analytics で、Cookie を使わずに閲覧数を数えています（ページの URL、参照元、ブラウザの情報、読み込み時間）。</li>
+        <li><b>お問い合わせ</b> – ご質問・ご意見は <a href="https://github.com/ktkwmr/NoteChain/issues" target="_blank" rel="noopener">GitHub Issues</a> へ。</li>
+        <li><b>詳しくは</b> – <a href="/notechain/ja/privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>と<a href="/notechain/ja/about/" target="_blank" rel="noopener">運営者情報</a>をご覧ください。</li></ul>
+    </div>
+    <div class="dlg-actions"><button class="btn primary" id="privacyClose" type="button" data-i18n="close">閉じる</button></div>
+  </dialog>
+
+  <div class="menu" id="settingsMenu" role="menu" aria-label="メニュー" data-i18n-attr="aria-label:menu" hidden>
+    <button type="button" role="menuitem" id="menuSettings" data-i18n="menu.settings">設定</button>
+    <button type="button" role="menuitem" id="menuHelp" data-i18n="menu.help">遊び方</button>
+    <button type="button" role="menuitem" id="menuPrivacy" data-i18n="menu.privacy">プライバシー</button>
+    <button type="button" role="menuitem" id="menuAbout" data-i18n="menu.about">このアプリについて</button>
+    <a role="menuitem" id="menuApps" href="https://ktkwmr.com/ja/" target="_blank" rel="noopener" data-i18n="menu.apps" data-i18n-attr="href:home.url">ほかのアプリ</a>
+  </div>
+
+  <dialog class="msg about" id="aboutDlg" tabindex="-1" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle" data-i18n="menu.about">このアプリについて</h2>
+    <p class="about-license" data-i18n-html="about.license">© 2026 ktkwmr · <a href="https://github.com/ktkwmr/NoteChain/blob/main/LICENSE" target="_blank" rel="noopener">MIT ライセンス</a> · 音楽記号は Bravura（SIL Open Font License）の字形 · <a href="/notechain/ja/about/" target="_blank" rel="noopener">運営者情報</a></p>
+    <div class="about-body"><pre id="licenseText">Loading…</pre></div>
+    <div class="dlg-actions"><button class="btn primary" id="aboutClose" type="button" data-i18n="close">閉じる</button></div>
+  </dialog>
+
+  <script>
+    (async function () {
+      // ---------- English / Japanese ----------
+      const I18N = {
+        en: {
+          "menu": "Menu",
+          "menu.help": "How to play",
+          "menu.settings": "Settings",
+          "menu.privacy": "Privacy",
+          "menu.about": "About",
+          "menu.apps": "More apps",
+          "home.url": "https://ktkwmr.com/",
+          "close": "Close",
+          "loading": "Loading…",
+          "err.license": "Could not load the license list.",
+          "err.load": "The game could not start. Reload the page.",
+          "nav.related": "Related apps",
+          "rel.1.href": "/noteflash/",
+          "rel.1.text": "Practice reading notes on the staff",
+          "rel.2.href": "/chordtransposer/",
+          "rel.2.text": "Transpose a chord chart to any key",
+          "map.tag": "Trace the notes in scale order to clear them",
+          "map.note": "Beat the goal in 90 seconds to open the next key",
+          "map.sharps": "♯ route",
+          "map.flats": "♭ route",
+          "map.tonic": "Tonic {t}",
+          "map.best": "Best {s}",
+          "map.locked": "Locked",
+          "map.last": "Last played",
+          "sig.none": "No ♯ or ♭",
+          "sig.sharp": "{n}♯",
+          "sig.flat": "{n}♭",
+          "key.major": "{t} major",
+          "key.tonic": "Tonic: {t} (the scale starts on {t})",
+          "key.real": "Real: {list}",
+          "key.noFake": "No fakes in this key",
+          "key.title": "{key}: key signature and tonic",
+          "hud.score": "Score / goal",
+          "hud.time": "Time",
+          "hud.pause": "Pause",
+          "hud.restart": "Start over",
+          "hud.stages": "Stages",
+          "board.label": "Board: trace the tiles in scale order",
+          "chain.idle": "The notes you trace appear here",
+          "chain.one": "1 note",
+          "chain.n": "{n} notes",
+          "chain.pts": "{n} notes → +{p}",
+          "chain.done": "{n} notes +{p}",
+          "chain.max": "Longest {n}",
+          "chain.left": "{s} s left",
+          "float.sec": "+{s} s",
+          "float.octave": "Octave!",
+          "float.goal": "Goal!",
+          "float.shuffle": "Shuffle",
+          "float.timeup": "Time up!",
+          "float.go": "Go!",
+          "pause.title": "Paused",
+          "pause.resume": "Resume",
+          "pause.quit": "Back to the stages",
+          "tut.1": "Trace the glowing {a} → {b} → {c}, then lift your finger",
+          "tut.2": "Nice! Now beat {g} points in {s} seconds",
+          "end.clear": "{key} cleared!",
+          "end.near": "So close",
+          "end.toGo": "{d} more to the goal of {g}",
+          "end.opened": "{key} is open",
+          "end.best": "New best!",
+          "end.stats": "Longest chain {n} · Chains cleared {c}",
+          "end.next": "Next stage",
+          "end.again": "Play again",
+          "end.map": "Choose a stage",
+          "stars": "{n} of 3 stars",
+          "set.names": "Note names",
+          "set.cde": "C D E",
+          "set.doremi": "Do Re Mi",
+          "set.colors": "Colours",
+          "set.sound": "Sound",
+          "set.on": "On",
+          "set.off": "Off",
+          "set.reset": "Reset all records",
+          "set.resetAsk": "Press again to delete your best scores.",
+          "set.resetDone": "Records deleted.",
+          "help.tutorial": "Show the tutorial again",
+          "names": "C,D,E,F,G,A,B",
+          "names.doremi": "Do,Re,Mi,Fa,Sol,La,Ti",
+          "key.sharpNames": "C,G,D,A,E,B,F♯,C♯",
+          "key.flatNames": "C,F,B♭,E♭,A♭,D♭,G♭,C♭",
+          "help.body": "<li><b>Trace</b> – Start on a tile and slide to a neighbouring tile (diagonals too) whose note is next in the scale: C → D → E, or down: G → F → E. B → C and C → B link too. The second tile sets the direction. Slide back one tile to undo it.</li>\n        <li><b>Clear</b> – Lift your finger on three or more tiles to clear them. The tiles above fall and new ones come in. If no chain is left on the board, it is shuffled.</li>\n        <li><b>Fakes</b> – The notes the key changes also appear without the change, in the same colour: in G major, F♯ is real and F is a fake. A fake does not link (it shakes red and buzzes). The key's real sharps or flats are shown above the board.</li>\n        <li><b>Score</b> – 10 × n × (n − 1) points for n tiles (3: 60, 4: 120, 5: 200 …). 8 or more: double (octave). 5 or more also clear the fakes next to the chain (30 each). 4 or more add n − 3 seconds.</li>\n        <li><b>Stages</b> – 90 seconds per game. Beat the goal (600) to open the next key; ★★ at 960, ★★★ at 1500. C major opens both the sharp and the flat route.</li>\n        <li><b>Settings</b> – Note names (C D E or Do Re Mi), colours, sound. Without colours or sound everything still works.</li>",
+          "privacy.body": "<li><b>No accounts, nothing uploaded</b> – The game runs in your browser. Nothing you do in it is sent anywhere.</li>\n        <li><b>Saved in your browser</b> – Your settings, the last stage you played, and your best score for each stage are saved in this browser (localStorage) so they are there next time. “Reset all records” in Settings removes the records; clearing this site's data in your browser removes everything.</li>\n        <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>\n        <li><b>Contact</b> – Questions and feedback: <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>.</li>\n        <li><b>Full policy</b> – See the <a href=\"/notechain/privacy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">about this site</a>.</li>",
+          "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/NoteChain/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT License</a> · Music symbols from Bravura (SIL Open Font License) · <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>",
+          "intro.title": "Music puzzle game: trace the notes of the scale and learn every major key",
+          "intro.body": "<p>NoteChain is a free puzzle game for learning keys and scales. The board is full of note tiles. Slide your finger (or the mouse) over neighbouring tiles, diagonals too, in scale order – C D E F, or down G F E – and lift it to clear three or more. B goes on to C, and C back to B. Longer chains score much more, add seconds to the clock, and eight notes or more make an octave for double points.</p>\n        <p>There are fifteen stages: C major, then one more sharp at a time (G, D, A, E, B, F♯, C♯ major) or one more flat at a time (F, B♭, E♭, A♭, D♭, G♭, C♭ major). Beat the goal in 90 seconds to open the next key.</p>\n        <p>The catch: in each key, the notes the key signature changes also appear without the change, in the same colour. In G major, F♯ is real and plain F is a fake that will not link. Reading the ♯ and ♭ is the only way to tell them apart, so the order of sharps and flats and the notes of each scale stick – even E♯, B♯, C♭, and F♭.</p>\n        <p>The notes you trace appear on a staff as you go, and each tile plays its note. You can play with the sound off, too: everything is on screen. Note names can be C D E or Do Re Mi, and the colours can be turned off.</p>\n        <p>It runs in the browser on phones, tablets, and computers. No sign-up; your best scores stay in your browser.</p>",
+          "foot.meta": "<span>NoteChain · © 2026 ktkwmr</span>\n        <a href=\"/notechain/privacy/\" target=\"_blank\" rel=\"noopener\">Privacy policy</a>\n        <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain\" target=\"_blank\" rel=\"noopener\">Source code on GitHub</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">Feedback</a>\n        <a href=\"https://ktkwmr.com/\" target=\"_blank\" rel=\"noopener\">More apps by ktkwmr</a>",
+        },
+        ja: {
+          "menu": "メニュー",
+          "menu.help": "遊び方",
+          "menu.settings": "設定",
+          "menu.privacy": "プライバシー",
+          "menu.about": "このアプリについて",
+          "menu.apps": "ほかのアプリ",
+          "home.url": "https://ktkwmr.com/ja/",
+          "close": "閉じる",
+          "loading": "読み込み中…",
+          "err.license": "ライセンスの一覧を読み込めませんでした。",
+          "err.load": "ゲームを始められませんでした。ページを再読み込みしてください。",
+          "nav.related": "関連アプリ",
+          "rel.1.href": "/noteflash/ja/",
+          "rel.1.text": "五線譜の音符を読む練習",
+          "rel.2.href": "/chordtransposer/ja/",
+          "rel.2.text": "コード譜を好きなキーに移調",
+          "map.tag": "ドレミの順になぞって消すパズル",
+          "map.note": "90秒で目標点を超えると、次の調が開きます",
+          "map.sharps": "♯ルート",
+          "map.flats": "♭ルート",
+          "map.tonic": "主音 {t}",
+          "map.best": "ベスト {s}",
+          "map.locked": "未開放",
+          "map.last": "前回のステージ",
+          "sig.none": "調号なし",
+          "sig.sharp": "♯{n}",
+          "sig.flat": "♭{n}",
+          "key.major": "{t} major",
+          "key.tonic": "主音：{t}（{t}から始まる音階）",
+          "key.real": "本物：{list}",
+          "key.noFake": "ニセモノなし",
+          "key.title": "{key}の調号と主音",
+          "hud.score": "スコア ／ 目標",
+          "hud.time": "残り",
+          "hud.pause": "一時停止",
+          "hud.restart": "やり直す",
+          "hud.stages": "ステージ",
+          "board.label": "盤面：タイルをドレミの順になぞります",
+          "chain.idle": "なぞった音がここに出ます",
+          "chain.one": "1音",
+          "chain.n": "{n}音",
+          "chain.pts": "{n}音 → +{p}",
+          "chain.done": "{n}音 +{p}",
+          "chain.max": "最長 {n}音",
+          "chain.left": "残り {s}秒",
+          "float.sec": "+{s}秒",
+          "float.octave": "オクターブ！",
+          "float.goal": "目標クリア！",
+          "float.shuffle": "シャッフル",
+          "float.timeup": "タイムアップ！",
+          "float.go": "スタート！",
+          "pause.title": "一時停止中",
+          "pause.resume": "つづける",
+          "pause.quit": "ステージ選択へ",
+          "tut.1": "光っている {a}→{b}→{c} を順になぞって、指を離そう",
+          "tut.2": "その調子！ {s}秒で {g}点を目指そう",
+          "end.clear": "{key} クリア！",
+          "end.near": "あと少し",
+          "end.toGo": "目標 {g} まであと {d}",
+          "end.opened": "{key}が開きました",
+          "end.best": "ベスト更新！",
+          "end.stats": "最長 {n}音 ・ 消した回数 {c}",
+          "end.next": "次のステージへ",
+          "end.again": "もう一回",
+          "end.map": "ステージ選択",
+          "stars": "★{n}つ（3つ中）",
+          "set.names": "音名の表記",
+          "set.cde": "CDE",
+          "set.doremi": "ドレミ",
+          "set.colors": "色分け",
+          "set.sound": "音",
+          "set.on": "オン",
+          "set.off": "オフ",
+          "set.reset": "記録をすべて消す",
+          "set.resetAsk": "もう一度押すと、ベストスコアを消します。",
+          "set.resetDone": "記録を消しました。",
+          "help.tutorial": "チュートリアルをもう一度",
+          "names": "C,D,E,F,G,A,B",
+          "names.doremi": "ド,レ,ミ,ファ,ソ,ラ,シ",
+          "key.sharpNames": "ハ長調,ト長調,ニ長調,イ長調,ホ長調,ロ長調,嬰ヘ長調,嬰ハ長調",
+          "key.flatNames": "ハ長調,ヘ長調,変ロ長調,変ホ長調,変イ長調,変ニ長調,変ト長調,変ハ長調",
+          "help.body": "<li><b>なぞる</b> – タイルから押し始め、となり合うタイル（ななめもOK）へ、<b>ドレミの順</b>に指をすべらせます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもOK。シ→ド、ド→シもつながります。向きは2枚目で決まります。1つ前のタイルに戻ると、最後の1枚を取り消せます。</li>\n        <li><b>消す</b> – 3枚以上つないで指を離すと消えます。上のタイルが落ちて、新しいタイルが補充されます。つなげる手がなくなると自動でシャッフルします。</li>\n        <li><b>ニセモノ</b> – 調号で変わる音には、<b>変わる前のニセモノ</b>が同じ色で混ざっています（ト長調なら「ファ♯」が本物で「ファ」がニセモノ）。ニセモノにはつなげられません（赤く揺れてブザーが鳴ります）。本物の♯・♭は盤面の上に出ています。</li>\n        <li><b>得点</b> – n枚で 10 × n × (n − 1) 点（3枚60、4枚120、5枚200…）。8枚以上（1オクターブ）は2倍。5枚以上で、となりのニセモノもまとめて消えます（1枚30点）。4枚以上で残り時間が n − 3 秒増えます。</li>\n        <li><b>ステージ</b> – 1回90秒。目標（600点）を超えるとクリアで、次の調が開きます。★★は960点、★★★は1500点。ハ長調をクリアすると♯ルートと♭ルートの両方が開きます。</li>\n        <li><b>設定</b> – 音名の表記（ドレミ／CDE）、色分け、音。色や音がなくても遊べます。</li>",
+          "privacy.body": "<li><b>アカウントなし・送信なし</b> – ゲームはブラウザの中で動きます。遊んだ内容はどこにも送りません。</li>\n        <li><b>ブラウザに保存するもの</b> – 設定、最後に遊んだステージ、ステージごとのベストスコアを、次回のためにこのブラウザ（localStorage）に保存します。設定の「記録をすべて消す」で記録を消せます。ブラウザでこのサイトのデータを消すと、すべて消えます。</li>\n        <li><b>サーバーのログと閲覧数</b> – このサイトは Cloudflare で配信しています。運営とセキュリティのため、通常のアクセスログ（IP アドレス、日時、開いたページなど）が残ります。Cloudflare Web Analytics で、Cookie を使わずに閲覧数を数えています（ページの URL、参照元、ブラウザの情報、読み込み時間）。</li>\n        <li><b>お問い合わせ</b> – ご質問・ご意見は <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a> へ。</li>\n        <li><b>詳しくは</b> – <a href=\"/notechain/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>と<a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>をご覧ください。</li>",
+          "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/NoteChain/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT ライセンス</a> · 音楽記号は Bravura（SIL Open Font License）の字形 · <a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>",
+          "intro.title": "音楽パズルゲーム：ドレミの順になぞって、すべての長調の音階を覚える",
+          "intro.body": "<p>NoteChain（ドレミつなぎ）は、調と音階が身につく無料のパズルゲームです。盤面には音名のタイルが並んでいます。となり合うタイル（ななめもOK）を、指やマウスで<b>ドレミの順</b>になぞり、3枚以上つないで指を離すと消えます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもよく、シ→ド、ド→シもつながります。長くつなぐほど得点が大きく増え、残り時間も延び、8音（1オクターブ）以上は得点が2倍です。</p>\n        <p>ステージは15。ハ長調から始まり、♯が1つずつ増える♯ルート（ト・ニ・イ・ホ・ロ・嬰ヘ・嬰ハ長調）と、♭が1つずつ増える♭ルート（ヘ・変ロ・変ホ・変イ・変ニ・変ト・変ハ長調）に分かれます。90秒で目標点を超えると、次の調が開きます。</p>\n        <p>ポイントは「ニセモノ」です。調号で変わる音には、変わる前の音が<b>同じ色で</b>混ざっています。ト長調なら「ファ♯」が本物で、ただの「ファ」はつながらないニセモノ。見分ける手がかりは♯・♭の表記だけなので、遊ぶうちに♯・♭のつく順番と各調の音階が身につきます。ミ♯、シ♯、ド♭、ファ♭も省略せずに出てきます。</p>\n        <p>なぞった音はその場で五線譜に並び、タイルごとに音も鳴ります。音を消しても、すべて画面で分かるので遊べます。音名はドレミとCDEを切り替えられ、色分けも消せます。</p>\n        <p>スマホ・タブレット・パソコンのブラウザで動きます。登録は不要で、ベストスコアはブラウザの中に保存されます。</p>",
+          "foot.meta": "<span>NoteChain · © 2026 ktkwmr</span>\n        <a href=\"/notechain/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>\n        <a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain\" target=\"_blank\" rel=\"noopener\">GitHub のソースコード</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">ご意見・ご質問</a>\n        <a href=\"https://ktkwmr.com/ja/\" target=\"_blank\" rel=\"noopener\">ktkwmr のほかのアプリ</a>",
+        },
+      };
+
+      function detectLang() {
+        const q = new URLSearchParams(location.search).get("lang");
+        const known = (l) => Object.prototype.hasOwnProperty.call(I18N, l || "");
+        if (known(q)) return q;
+        const fixed = document.documentElement.dataset.pageLang;
+        if (known(fixed)) return fixed;
+        // The browser's first language: Japanese, otherwise English
+        const first = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+        return /^ja\b/i.test(first) ? "ja" : "en";
+      }
+      const lang = detectLang();
+      function t(key, vars) {
+        let str = I18N[lang][key];
+        if (str === undefined) str = I18N.en[key] !== undefined ? I18N.en[key] : key;
+        if (vars) str = str.replace(/\{(\w+)\}/g, function (m, k) { return k in vars ? String(vars[k]) : m; });
+        return str;
+      }
+      function applyI18n() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+        document.querySelectorAll("[data-i18n-html]").forEach(function (el) { el.innerHTML = t(el.dataset.i18nHtml); });
+        document.querySelectorAll("[data-i18n-attr]").forEach(function (el) {
+          el.dataset.i18nAttr.split(";").forEach(function (pair) {
+            const parts = pair.split(":");
+            el.setAttribute(parts[0], t(parts[1]));
+          });
+        });
+      }
+      applyI18n();
+
+      const $ = (id) => document.getElementById(id);
+      // Modules by absolute URL: Safari resolves import("./x.mjs") in an inline script against the page's own URL,
+      // not <base href> (ja/index.html), which would look for /notechain/ja/x.mjs (404)
+      const importApp = (path) => import(new URL(path, document.baseURI).href);
+      let C, G, ST, AU, STO;
+      try {
+        [C, G, ST, AU, STO] = await Promise.all(["config.mjs", "game.mjs", "staff.mjs", "audio.mjs", "storage.mjs"].map(importApp));
+      } catch (e) {
+        const p = document.createElement("p"); p.style.padding = "18px"; p.textContent = t("err.load");
+        $("app").prepend(p);
+        return;
+      }
+
+      // ---------- State ----------
+      const S = STO.loadSettings(lang);
+      let best = STO.loadBest();
+      let stage = STO.loadStage();
+      if (!G.unlocked(stage, best)) stage = 0;
+      AU.setVolume(S.sound ? 0.8 : 0);
+      const rng = Math.random;
+      let nextId = 1;
+      const newId = () => nextId++;
+      let acc = G.accOf(stage);
+      let grid = [], path = [], dir = 0, lastBad = null, lastChain = null;
+      // phase: "map" | "play" | "result"; running: the clock runs; busy: a clear is animating
+      let phase = "map", running = false, paused = false, busy = false, over = false, tutorial = false;
+      let score = 0, timeLeft = C.TIME, maxChain = 0, clears = 0, goalShown = false, lastT = 0, rafId = 0;
+      const els = new Map();
+      const board = $("board"), line = $("line");
+
+      // ---------- Names ----------
+      const NAMES = { cde: t("names").split(","), doremi: t("names.doremi").split(",") };
+      const accTxt = (a) => (a === 1 ? "♯" : a === -1 ? "♭" : "");
+      const noteName = (l, a) => NAMES[S.names][l] + accTxt(a);
+      const tonicName = (n) => { const tn = G.tonic(n); return noteName(tn.l, tn.a); };
+      function keyName(n) {
+        // Japanese with ドレミ: ハ長調, ト長調 …; otherwise "G major" (with Do Re Mi in English: "Sol major")
+        if (lang === "ja" && S.names === "doremi") return (n >= 0 ? t("key.sharpNames") : t("key.flatNames")).split(",")[Math.abs(n)];
+        return t("key.major", { t: tonicName(n) });
+      }
+      const sigText = (n) => (n === 0 ? t("sig.none") : t(n > 0 ? "sig.sharp" : "sig.flat", { n: Math.abs(n) }));
+      const starsHtml = (k) => [0, 1, 2].map((i) => '<span class="' + (i < k ? "s" : "") + '">★</span>').join("");
+
+      // ---------- Screens ----------
+      function show(id) {
+        ["scrMap", "scrPlay", "scrResult"].forEach((s) => { $(s).hidden = s !== id; });
+        $("app").classList.toggle("on-play", id === "scrPlay");
+        document.documentElement.classList.toggle("playing", id === "scrPlay");
+        if (id === "scrPlay") window.scrollTo(0, 0);
+        else {
+          const top = $("app").getBoundingClientRect().top;
+          if (top < 0) $("app").scrollIntoView({ block: "start" });
+        }
+      }
+      // The toolbar's height, for the height of the play screen
+      new ResizeObserver(() => document.documentElement.style.setProperty("--top-h", $("topbar").offsetHeight + "px")).observe($("topbar"));
+
+      // ---------- Stage map ----------
+      const LOCK = '<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>';
+      function stageButton(n) {
+        const open = G.unlocked(n, best), b = best[n] || 0, k = G.starsOf(b);
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "st" + (n === 0 ? " c" : "") + (open && n === stage && (b || n !== 0) ? " last" : "");
+        btn.dataset.n = n;
+        btn.disabled = !open;
+        const info = [t("map.tonic", { t: tonicName(n) }), sigText(n)];
+        if (!open) info.push(t("map.locked"));
+        else if (b) info.push(t("map.best", { s: b }));
+        btn.innerHTML = "<span><b></b><small></small></span>" + (open ? '<span class="stars" aria-hidden="true">' + starsHtml(k) + "</span>" : LOCK);
+        btn.querySelector("b").textContent = keyName(n);
+        btn.querySelector("small").textContent = info.join(" · ");
+        btn.setAttribute("aria-label", keyName(n) + " · " + info.join(" · ") + (open ? " · " + t("stars", { n: k }) : ""));
+        return btn;
+      }
+      function renderMap() {
+        $("mapC").replaceChildren(stageButton(0));
+        $("mapS").replaceChildren(...G.SHARP_ROUTE.map(stageButton));
+        $("mapF").replaceChildren(...G.FLAT_ROUTE.map(stageButton));
+      }
+      function showMap() {
+        stopClock(); phase = "map"; paused = false; $("pauseOv").hidden = true;
+        clearPath(); renderMap(); show("scrMap");
+      }
+      $("scrMap").addEventListener("click", (e) => {
+        const b = e.target.closest(".st"); if (!b || b.disabled) return;
+        AU.ensureAudio();
+        start(+b.dataset.n);
+      });
+
+      // ---------- Key band ----------
+      function drawKey() {
+        const tn = G.tonic(stage);
+        $("keySig").innerHTML = ST.renderKey(stage, tn, { colors: S.colors, title: t("key.title", { key: keyName(stage) }) });
+        $("keyName").textContent = keyName(stage);
+        $("keyTonic").textContent = t("key.tonic", { t: tonicName(stage) });
+        const ch = G.changed(stage).map((x) => noteName(x.l, x.a));
+        $("keyReal").textContent = ch.length ? t("key.real", { list: ch.join(" ") }) : t("key.noFake");
+      }
+
+      // ---------- Board ----------
+      const cs = () => board.clientWidth / C.N;
+      function paint(el, tile) {
+        const base = NAMES[S.names][tile.l], len = Array.from(base).length + (tile.a ? 1 : 0);
+        el.className = "tile" + (len > 1 ? " l" + Math.min(4, len) : "");
+        el.style.setProperty("--c", S.colors ? ST.COLORS[tile.l] : ST.PLAIN);
+        // The ♯ / ♭ a little larger than the font draws it: it is the only way to tell a fake from a real tile
+        el.firstChild.textContent = base;
+        if (tile.a) { const a = document.createElement("span"); a.className = "a"; a.textContent = accTxt(tile.a); el.firstChild.appendChild(a); }
+      }
+      function render() {
+        const s = cs(); board.style.setProperty("--cs", s + "px");
+        const seen = new Set();
+        for (let r = 0; r < C.N; r++) for (let c = 0; c < C.N; c++) {
+          const tile = grid[r][c]; seen.add(tile.id);
+          let el = els.get(tile.id);
+          if (!el) {
+            el = document.createElement("div"); el.setAttribute("aria-hidden", "true");
+            el.appendChild(document.createElement("div")).className = "t";
+            paint(el, tile);
+            el.style.transition = "none";
+            el.style.transform = "translate(" + c * s + "px," + (tile.from ?? r) * s + "px)";
+            board.insertBefore(el, line); els.set(tile.id, el);
+            el.getBoundingClientRect(); el.style.transition = "";
+          }
+          delete tile.from;
+          el.style.transform = "translate(" + c * s + "px," + r * s + "px)";
+        }
+        for (const [id, el] of els) if (!seen.has(id) && !el.classList.contains("pop")) { el.remove(); els.delete(id); }
+      }
+      function repaintAll() {
+        for (const row of grid) for (const tile of row) { const el = els.get(tile.id); if (el) { paint(el, tile); if (path.some((p) => p.t === tile)) el.classList.add("on"); } }
+        markGuide();
+      }
+      function clearEls() { for (const [, el] of els) el.remove(); els.clear(); }
+      function floatAt(x, y, txt, big) {
+        const f = document.createElement("div"); f.className = "float" + (big ? " big" : ""); f.textContent = txt;
+        f.style.left = x + "px"; f.style.top = y + "px"; board.appendChild(f);
+        setTimeout(() => f.remove(), 900);
+      }
+      function shuffle() {
+        clearEls(); grid = G.fillBoard(acc, rng, newId); render();
+        floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.shuffle"), true);
+      }
+
+      // ---------- Tracing ----------
+      // pointermove only picks a cell near its centre (so a diagonal does not catch the neighbour it passes)
+      function cellAt(x, y, strict) {
+        const b = board.getBoundingClientRect(), s = b.width / C.N, fx = (x - b.left) / s, fy = (y - b.top) / s;
+        const c = Math.floor(fx), r = Math.floor(fy);
+        if (r < 0 || r >= C.N || c < 0 || c >= C.N) return null;
+        if (strict && Math.hypot(fx - c - 0.5, fy - r - 0.5) > C.HIT_RADIUS) return null;
+        return { r, c, t: grid[r][c] };
+      }
+      const setOn = (tile, on) => { const el = els.get(tile.id); if (el) el.classList.toggle("on", on); };
+      function bad(tile) {
+        const el = els.get(tile.id); if (!el) return;
+        el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad");
+        setTimeout(() => el.classList.remove("bad"), 320);
+        AU.buzz();
+      }
+      function drawLine() {
+        const s = cs();
+        line.innerHTML = path.length > 1 ? '<polyline points="' + path.map((p) => (p.c + 0.5) * s + "," + (p.r + 0.5) * s).join(" ") + '" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="' + s * 0.12 + '" stroke-linecap="round" stroke-linejoin="round"/>' : "";
+      }
+      const steps = () => G.chainSteps(path, dir);
+      function drawChain(ch, dim) {
+        $("chainStaff").innerHTML = ST.renderChain(ch ? ch.tiles : null, ch ? ch.steps : null, { colors: S.colors, dim, title: ch ? ch.tiles.map((x) => noteName(x.l, x.a)).join(" ") : t("chain.idle") });
+      }
+      function showChain() {
+        const n = path.length;
+        $("chainInfo").textContent = n ? (n >= C.MIN_CHAIN ? t("chain.pts", { n, p: G.chainPoints(n) }) : n === 1 ? t("chain.one") : t("chain.n", { n })) : lastChain ? t("chain.done", { n: lastChain.tiles.length, p: lastChain.gain }) : t("chain.idle");
+        if (n) drawChain({ tiles: path.map((p) => p.t), steps: steps() }, false);
+        else drawChain(lastChain, true);
+      }
+      function clearPath() { path.forEach((p) => setOn(p.t, false)); path = []; dir = 0; drawLine(); }
+      const canTrace = () => phase === "play" && !busy && !over && !paused;
+
+      board.addEventListener("pointerdown", (e) => {
+        if (!canTrace() || e.button > 0) return;
+        const p = cellAt(e.clientX, e.clientY, false); if (!p) return;
+        lastBad = null;
+        if (!p.t.ok) { bad(p.t); return; }
+        try { board.setPointerCapture(e.pointerId); } catch (err) {}
+        path = [p]; dir = 0; setOn(p.t, true);
+        AU.tone(G.freq(G.startStep(p.t.l), p.t.a));
+        drawLine(); showChain();
+      });
+      board.addEventListener("pointermove", (e) => {
+        if (!path.length || !canTrace()) return;
+        const p = cellAt(e.clientX, e.clientY, true); if (!p) return;
+        // Back onto the tile before the last: undo the last one
+        if (path.length > 1 && path[path.length - 2].t === p.t) {
+          const q = path.pop(); setOn(q.t, false); if (path.length === 1) dir = 0;
+          drawLine(); showChain(); return;
+        }
+        if (!p.t.ok) { if (p.t !== lastBad && G.fits(path, dir, p)) { lastBad = p.t; bad(p.t); } return; }
+        if (!G.fits(path, dir, p)) return;
+        if (path.length === 1) dir = G.stepBetween(path[0].t, p.t);
+        lastBad = null;
+        path.push(p); setOn(p.t, true);
+        const st = steps(); AU.tone(G.freq(st[st.length - 1], p.t.a));
+        drawLine(); showChain();
+      });
+      function endDrag() {
+        if (!path.length) return;
+        if (path.length >= C.MIN_CHAIN && canTrace()) clearChain();
+        else { clearPath(); showChain(); }
+      }
+      board.addEventListener("pointerup", endDrag);
+      board.addEventListener("pointercancel", endDrag);
+      board.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      // ---------- Clearing ----------
+      function clearChain() {
+        busy = true;
+        const n = path.length, st = steps(), s = cs();
+        const kill = new Set(path.map((p) => p.t));
+        const swept = G.sweptFakes(grid, path);
+        let gain = G.chainPoints(n) + swept.size * C.SWEEP_POINTS;
+        swept.forEach((x) => kill.add(x));
+        lastChain = { tiles: path.map((p) => p.t), steps: st, gain };
+        score += gain; maxChain = Math.max(maxChain, n); clears++;
+        const L = path[path.length - 1], lx = (L.c + 0.5) * s, ly = (L.r + 0.5) * s;
+        floatAt(lx, ly, "+" + gain, n >= C.OCTAVE);
+        if (n >= C.OCTAVE) setTimeout(() => floatAt(board.clientWidth / 2, board.clientHeight * 0.4, t("float.octave"), true), 120);
+        const add = G.timeBonus(n);
+        if (add && !tutorial) { timeLeft += add; setTimeout(() => floatAt(lx, ly + 30, t("float.sec", { s: add }), false), 200); }
+        if (!goalShown && score >= C.GOAL) { goalShown = true; setTimeout(() => floatAt(board.clientWidth / 2, board.clientHeight * 0.55, t("float.goal"), true), 300); }
+        // The chord of the first note, in the key, up or down with the chain
+        const d = dir || 1, root = st[0];
+        AU.notes([0, 2, 4].map((k, i) => { const step = root + k * d; return [G.freq(step, acc[G.letterOf(step)]), 0.02 + i * 0.06]; }));
+        for (const tile of kill) { const el = els.get(tile.id); if (el) el.classList.add("pop"); }
+        path = []; dir = 0; drawLine(); showChain(); updHud();
+        const wasTutorial = tutorial;
+        setTimeout(() => {
+          for (const tile of kill) { const el = els.get(tile.id); if (el) { el.remove(); els.delete(tile.id); } }
+          G.collapse(grid, kill, acc, rng, newId);
+          render();
+          setTimeout(() => {
+            busy = false;
+            if (over) { finish(); return; }
+            if (phase === "play" && !G.hasMove(grid)) shuffle();
+            if (wasTutorial) endTutorial();
+          }, C.FALL_MS);
+        }, C.POP_MS);
+      }
+
+      // ---------- Tutorial (first game of C major) ----------
+      const GUIDE = [[3, 1], [3, 2], [3, 3]];
+      let guideIds = [];
+      function markGuide() {
+        for (const [, el] of els) el.classList.remove("guide");
+        guideIds.forEach((id) => { const el = els.get(id); if (el) el.classList.add("guide"); });
+      }
+      function startTutorial() {
+        tutorial = true;
+        guideIds = GUIDE.map(([r, c], i) => { const tile = { id: newId(), l: i, a: 0, ok: true }; grid[r][c] = tile; return tile.id; });
+        render(); markGuide();
+        $("tip").hidden = false;
+        $("tip").textContent = t("tut.1", { a: noteName(0, 0), b: noteName(1, 0), c: noteName(2, 0) });
+      }
+      function endTutorial() {
+        tutorial = false; guideIds = []; markGuide();
+        STO.setTutorialDone();
+        $("tip").textContent = t("tut.2", { g: C.GOAL, s: C.TIME });
+        setTimeout(() => { if (!tutorial) $("tip").hidden = true; }, 2600);
+        floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.go"), true);
+        startClock();
+      }
+
+      // ---------- Clock ----------
+      function updHud() {
+        const sc = $("score");
+        sc.innerHTML = score + "<em> / " + C.GOAL + (score >= C.GOAL ? " ✓" : "") + "</em>";
+        sc.classList.toggle("ok", score >= C.GOAL);
+        const left = Math.max(0, Math.ceil(timeLeft));
+        $("timeNum").textContent = left;
+        $("barFill").style.transform = "scaleX(" + Math.max(0, Math.min(1, timeLeft / C.TIME)) + ")";
+        const low = timeLeft <= 10;
+        $("timeBox").classList.toggle("low", low); $("bar").classList.toggle("low", low);
+        $("maxInfo").textContent = maxChain ? t("chain.max", { n: maxChain }) : "";
+      }
+      function tick(now) {
+        rafId = 0;
+        if (!running) return;
+        // At most a quarter second per frame: a frame after a long stall (tab in the background) does not eat the clock
+        const dt = Math.min(0.25, (now - lastT) / 1000); lastT = now;
+        if (!paused) {
+          timeLeft -= dt;
+          if (timeLeft <= 0) { timeLeft = 0; timeUp(); }
+          updHud();
+        }
+        if (running) rafId = requestAnimationFrame(tick);
+      }
+      function startClock() { running = true; lastT = performance.now(); if (!rafId) rafId = requestAnimationFrame(tick); }
+      function stopClock() { running = false; if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+      function timeUp() {
+        stopClock(); over = true;
+        clearPath(); showChain();
+        floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.timeup"), true);
+        // A clear still animating finishes first (its points count); otherwise end after the "Time up!"
+        if (!busy) setTimeout(finish, 700);
+      }
+      function pause() {
+        if (phase !== "play" || over || paused || tutorial) return;
+        paused = true; clearPath(); showChain();
+        $("pauseOv").hidden = false; $("resumeBtn").focus();
+      }
+      function resume() {
+        if (!paused) return;
+        paused = false; $("pauseOv").hidden = true; lastT = performance.now();
+      }
+      $("pauseBtn").addEventListener("click", () => (paused ? resume() : pause()));
+      $("resumeBtn").addEventListener("click", resume);
+      $("quitBtn").addEventListener("click", showMap);
+      // A game in the background stops its clock (no jump in the time left when you come back)
+      document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); else lastT = performance.now(); });
+
+      // ---------- Game flow ----------
+      function start(n) {
+        if (n !== undefined) { stage = n; STO.saveStage(n); }
+        acc = G.accOf(stage);
+        stopClock();
+        score = 0; timeLeft = C.TIME; maxChain = 0; clears = 0; lastChain = null; busy = false; over = false; paused = false; goalShown = false; tutorial = false;
+        path = []; dir = 0; guideIds = [];
+        $("pauseOv").hidden = true; $("tip").hidden = true; $("tip").classList.remove("bottom");
+        phase = "play";
+        show("scrPlay");
+        clearEls(); grid = G.fillBoard(acc, rng, newId);
+        render(); drawLine(); showChain(); drawKey(); updHud();
+        if (stage === 0 && !STO.tutorialDone()) startTutorial();
+        else startClock();
+      }
+      function finish() {
+        if (phase !== "play") return;
+        stopClock(); phase = "result"; over = true; clearPath();
+        const prev = best[stage] || 0, isNew = score > prev, ok = score >= C.GOAL, firstClear = ok && prev < C.GOAL;
+        if (isNew) { best[stage] = score; STO.saveBest(best); }
+        const k = G.starsOf(score);
+        $("endTitle").textContent = ok ? t("end.clear", { key: keyName(stage) }) : t("end.near");
+        $("endStars").innerHTML = starsHtml(k);
+        $("endStars").setAttribute("aria-label", t("stars", { n: k })); $("endStars").setAttribute("role", "img");
+        $("endScore").textContent = score;
+        const msgs = [];
+        if (!ok) msgs.push(document.createTextNode(t("end.toGo", { g: C.GOAL, d: C.GOAL - score })));
+        if (firstClear) G.opens(stage).forEach((m) => { const b = document.createElement("span"); b.className = "nb"; b.textContent = t("end.opened", { key: keyName(m) }); msgs.push(b); });
+        if (isNew && prev > 0) { const b = document.createElement("span"); b.className = "nb"; b.textContent = t("end.best"); msgs.push(b); }
+        const endNew = $("endNew"); endNew.textContent = "";
+        msgs.forEach((m, i) => { if (i) endNew.appendChild(document.createElement("br")); endNew.appendChild(m); });
+        endNew.hidden = !msgs.length;
+        $("endStats").textContent = t("end.stats", { n: maxChain, c: clears });
+        const nx = G.nextStage(stage), canNext = ok && nx !== null;
+        $("nextBtn").hidden = !canNext;
+        $("againBtn").className = "gbtn" + (canNext ? "" : " go");
+        show("scrResult");
+        (canNext ? $("nextBtn") : $("againBtn")).focus({ preventScroll: true });
+        AU.notes([0, 2, 4, 7].map((k2, i) => [G.freq(28 + k2, 0), i * 0.09]), 0.8, 0.14);
+      }
+      $("nextBtn").addEventListener("click", () => { AU.ensureAudio(); const nx = G.nextStage(stage); if (nx !== null) start(nx); });
+      $("againBtn").addEventListener("click", () => { AU.ensureAudio(); start(); });
+      $("toMapBtn").addEventListener("click", showMap);
+      $("restartBtn").addEventListener("click", () => { AU.ensureAudio(); start(); });
+      $("mapBtn").addEventListener("click", showMap);
+      new ResizeObserver(() => { if (grid.length && phase === "play") { render(); drawLine(); } }).observe(board);
+
+      // ---------- Settings ----------
+      function syncSettings() {
+        const set = (id, v) => $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+        set("namesSeg", S.names); set("colorsSeg", S.colors ? "on" : "off"); set("soundSeg", S.sound ? "on" : "off");
+      }
+      function settingsChanged() {
+        STO.saveSettings(S); syncSettings();
+        if (phase === "play") { repaintAll(); drawKey(); showChain(); if (tutorial) $("tip").textContent = t("tut.1", { a: noteName(0, 0), b: noteName(1, 0), c: noteName(2, 0) }); }
+        if (phase === "result" && score >= C.GOAL) $("endTitle").textContent = t("end.clear", { key: keyName(stage) });
+        renderMap();
+      }
+      $("namesSeg").addEventListener("click", (e) => { const v = e.target.dataset.v; if (!v) return; S.names = v; settingsChanged(); });
+      $("colorsSeg").addEventListener("click", (e) => { const v = e.target.dataset.v; if (!v) return; S.colors = v === "on"; settingsChanged(); });
+      $("soundSeg").addEventListener("click", (e) => {
+        const v = e.target.dataset.v; if (!v) return;
+        S.sound = v === "on"; AU.setVolume(S.sound ? 0.8 : 0); if (S.sound) AU.ensureAudio();
+        settingsChanged();
+      });
+      // Two presses to delete (no confirm(): it does nothing in some frames, and is awkward on phones)
+      let resetArmed = 0;
+      $("resetBtn").addEventListener("click", () => {
+        if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); $("resetMsg").textContent = t("set.resetAsk"); return; }
+        resetArmed = 0; STO.resetRecords(); best = {}; stage = 0;
+        $("resetMsg").textContent = t("set.resetDone");
+        if (phase !== "play") renderMap();
+      });
+      syncSettings();
+
+      // ---------- Tap feedback: buttons that don't stay on get .is-pressed for at least 150 ms ----------
+      const PRESSABLE = ".btn, .round-btn, .gbtn, .st:not(:disabled)";
+      document.addEventListener("pointerdown", function (e) {
+        const el = e.target.closest && e.target.closest(PRESSABLE);
+        if (!el || el.disabled || e.button > 0) return;
+        const t0 = performance.now();
+        el.classList.add("is-pressed");
+        const release = function () {
+          document.removeEventListener("pointerup", release); document.removeEventListener("pointercancel", release);
+          setTimeout(() => el.classList.remove("is-pressed"), Math.max(0, 150 - (performance.now() - t0)));
+        };
+        document.addEventListener("pointerup", release); document.addEventListener("pointercancel", release);
+      });
+
+      // ---------- Menu (gear): Settings / How to play / Privacy / About / More apps ----------
+      const settingsBtn = $("settingsBtn"), settingsMenu = $("settingsMenu");
+      const helpDlg = $("helpDlg"), settingsDlg = $("settingsDlg"), privacyDlg = $("privacyDlg"), aboutDlg = $("aboutDlg");
+      function closeMenu(returnFocus) {
+        if (settingsMenu.hidden) return;
+        settingsMenu.hidden = true; settingsBtn.setAttribute("aria-expanded", "false");
+        if (returnFocus) settingsBtn.focus();
+      }
+      function openMenu() {
+        const r = settingsBtn.getBoundingClientRect();
+        settingsMenu.style.top = r.bottom + 6 + "px";
+        settingsMenu.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + "px";
+        settingsMenu.hidden = false; settingsBtn.setAttribute("aria-expanded", "true");
+        $("menuSettings").focus();
+      }
+      settingsBtn.addEventListener("click", function () { if (settingsMenu.hidden) openMenu(); else closeMenu(true); });
+      document.addEventListener("click", function (e) {
+        if (!settingsMenu.hidden && !settingsMenu.contains(e.target) && !settingsBtn.contains(e.target)) closeMenu(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (settingsMenu.hidden) return;
+        if (e.key === "Escape") { closeMenu(true); return; }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          const items = Array.prototype.slice.call(settingsMenu.querySelectorAll('[role="menuitem"]'));
+          const i = items.indexOf(document.activeElement);
+          items[e.key === "ArrowDown" ? (i + 1) % items.length : (i - 1 + items.length) % items.length].focus();
+        }
+      }, true);
+      window.addEventListener("resize", function () { closeMenu(false); });
+      let licenseLoaded = false;
+      async function loadLicenses() {
+        if (licenseLoaded) return;
+        const el = $("licenseText");
+        el.textContent = t("loading");
+        try {
+          const res = await fetch("THIRD_PARTY_LICENSES.md");
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          el.textContent = (await res.text()).replace(/<!--[\s\S]*?-->\n?/g, "");
+          licenseLoaded = true;
+        } catch (e) { el.textContent = t("err.license"); }
+      }
+      // Focus the dialog itself, not its first link; give the focus back when it closes. A game pauses.
+      let opener = null;
+      function openDlg(dlg, from) {
+        if (typeof dlg.showModal !== "function") return;
+        pause();
+        dlg.showModal(); dlg.focus();
+        opener = from || settingsBtn;
+      }
+      $("helpBtn").addEventListener("click", function () { openDlg(helpDlg, $("helpBtn")); });
+      $("menuHelp").addEventListener("click", function () { closeMenu(false); openDlg(helpDlg); });
+      $("menuSettings").addEventListener("click", function () { closeMenu(false); $("resetMsg").textContent = ""; resetArmed = 0; openDlg(settingsDlg); });
+      $("menuPrivacy").addEventListener("click", function () { closeMenu(false); openDlg(privacyDlg); });
+      $("menuAbout").addEventListener("click", function () { closeMenu(false); loadLicenses(); openDlg(aboutDlg); });
+      $("tutorialBtn").addEventListener("click", function () {
+        helpDlg.close();
+        try { localStorage.removeItem("notechain.tutorial"); } catch (e) {}
+        AU.ensureAudio(); start(0);
+      });
+      [[helpDlg, "helpClose"], [settingsDlg, "settingsClose"], [privacyDlg, "privacyClose"], [aboutDlg, "aboutClose"]].forEach(function (pair) {
+        const dlg = pair[0];
+        $(pair[1]).addEventListener("click", function () { dlg.close(); });
+        dlg.addEventListener("close", function () { if (opener && opener.focus) opener.focus({ preventScroll: true }); opener = null; });
+        dlg.addEventListener("click", function (e) {
+          const r = dlg.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+        });
+      });
+
+      // ---------- Start ----------
+      showMap();
+    })();
+  </script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+</script>
+<!-- Cloudflare Web Analytics (page views; no cookies) -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5c53079cb9a64d819d1ca53e8533ca63"}'></script>
+</body>
+</html>

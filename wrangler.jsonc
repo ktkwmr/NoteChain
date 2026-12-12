@@ -1,0 +1,19 @@
+{
+  "name": "notechain",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  // Only /notechain* on ktkwmr.com: the domain root belongs to the ktkwmr-home Worker (ktkwmr/ktkwmr.com)
+  "routes": [{ "pattern": "ktkwmr.com/notechain*", "zone_name": "ktkwmr.com" }],
+  "workers_dev": false,
+  // Preview URLs for branches and PRs (Workers Builds)
+  "preview_urls": true,
+  // Regenerates ja/index.html, the about / privacy pages, and sitemap.xml before deploy / dev
+  "build": { "command": "node scripts/build-ja.mjs && node scripts/build-pages.mjs" },
+  // Required by `wrangler preview`, which Workers Builds runs for non-production branches
+  "previews": {},
+  "assets": {
+    "directory": "./public",
+    // Unknown URLs get public/404.html with status 404
+    "not_found_handling": "404-page"
+  }
+}

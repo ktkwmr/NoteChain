@@ -1,0 +1,257 @@
+#!/usr/bin/env node
+// End-to-end check with Playwright (WEBAPP_BASELINE.md §12-9, 12-11): serves public/ on a local port with
+// the CSP of public/_headers, and at phone, small phone, computer, and landscape sizes:
+//  - the stage map, the first-time tutorial (trace C D E), real chains traced with the mouse, pause,
+//    the clock (Playwright's fake clock), the result screen, saved bests and unlocking after a reload
+//  - the play screen fits the window (no page scroll), the board is square
+//  - G major: F♯ is real, F is a fake that shakes; the key band lists the real sharps
+//  - settings (note names, colours), the Japanese page, the about / privacy pages
+// Fails on any console error or CSP violation.
+//   NODE_PATH=$(npm root -g) node scripts/test/e2e.mjs [--shots <dir>]
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { GOAL, TIME } from "../../public/notechain/config.mjs";
+
+const { chromium } = createRequire(import.meta.url)("playwright");
+const ROOT = fileURLToPath(new URL("../../public/", import.meta.url));
+const shotsAt = process.argv.indexOf("--shots");
+const SHOTS = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
+const csp = (await readFile(join(ROOT, "_headers"), "utf8")).match(/Content-Security-Policy: (.*)/)[1];
+const TYPES = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".md": "text/markdown", ".png": "image/png", ".xml": "application/xml" };
+const server = createServer(async (req, res) => {
+  let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (p.endsWith("/")) p += "index.html";
+  try {
+    const body = await readFile(join(ROOT, p));
+    res.writeHead(200, { "content-type": TYPES[extname(p)] || "application/octet-stream", "content-security-policy": csp });
+    res.end(body);
+  } catch { res.writeHead(404); res.end("not found"); }
+}).listen(0);
+const BASE = `http://localhost:${server.address().port}`;
+
+const browser = await chromium.launch();
+let failures = 0;
+const ok = (cond, msg) => { if (!cond) { failures++; console.error("FAIL:", msg); } else console.log("ok:", msg); };
+
+async function newPage(viewport, path = "/notechain/", init = null) {
+  const ctx = await browser.newContext({ viewport, serviceWorkers: "block", locale: "en-US" });
+  await ctx.route("https://static.cloudflareinsights.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.clock.install();
+  if (init) await page.addInitScript(init);
+  await page.goto(BASE + path);
+  return { page, ctx, errors };
+}
+const tick = (page, ms) => page.clock.runFor(ms);
+const txt = (page, id) => page.evaluate((i) => document.getElementById(i).textContent, id);
+
+// The board as the page shows it: [{ r, c, label }] (positions from each tile's transform)
+async function readBoard(page) {
+  return page.evaluate(() => {
+    const cs = document.getElementById("board").clientWidth / 6;
+    return [...document.querySelectorAll("#board .tile:not(.pop)")].map((el) => {
+      const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(el.style.transform);
+      return { c: Math.round(+m[1] / cs), r: Math.round(+m[2] / cs), label: el.textContent };
+    });
+  });
+}
+// The longest chain (up to 6) of real tiles; real = the label the key gives that letter
+function findChain(tiles, names, accs) {
+  const g = Array.from({ length: 6 }, () => Array(6).fill(null));
+  for (const t of tiles) {
+    const letter = names.findIndex((n) => t.label.startsWith(n) && (t.label.length === n.length || "♯♭".includes(t.label[n.length])));
+    const a = t.label.endsWith("♯") ? 1 : t.label.endsWith("♭") ? -1 : 0;
+    g[t.r][t.c] = { l: letter, ok: accs[letter] === a };
+  }
+  let best = [];
+  const dfs = (path, dir) => {
+    if (path.length > best.length) best = path.slice();
+    if (best.length >= 6) return;
+    const [r, c] = path[path.length - 1];
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const R = r + dr, Cc = c + dc;
+      if ((!dr && !dc) || R < 0 || R > 5 || Cc < 0 || Cc > 5 || path.some(([a, b]) => a === R && b === Cc) || !g[R][Cc].ok) continue;
+      const d = (g[R][Cc].l - g[r][c].l + 7) % 7, s = d === 1 ? 1 : d === 6 ? -1 : 0;
+      if (!s || (dir && s !== dir)) continue;
+      path.push([R, Cc]); dfs(path, dir || s); path.pop();
+    }
+  };
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) if (g[r][c].ok) dfs([[r, c]], 0);
+  return { chain: best, grid: g };
+}
+async function trace(page, cells) {
+  const box = await page.locator("#board").boundingBox(), s = box.width / 6;
+  const at = ([r, c]) => [box.x + (c + 0.5) * s, box.y + (r + 0.5) * s];
+  await page.mouse.move(...at(cells[0])); await page.mouse.down();
+  for (const rc of cells.slice(1)) await page.mouse.move(...at(rc), { steps: 5 });
+  await page.mouse.up();
+}
+// Wait for the falling tiles (CSS transitions run in real time) and the clear's timers (fake clock)
+async function settle(page) { await tick(page, 600); await page.waitForTimeout(350); }
+
+const CDE = ["C", "D", "E", "F", "G", "A", "B"], DRM = ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"];
+const C_MAJOR = [0, 0, 0, 0, 0, 0, 0], G_MAJOR = [0, 0, 0, 1, 0, 0, 0];
+
+async function fits(page, label) {
+  const m = await page.evaluate(() => {
+    const play = document.getElementById("scrPlay").getBoundingClientRect(), b = document.getElementById("board").getBoundingClientRect();
+    return { bottom: play.bottom, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth, bw: b.width, bh: b.height, bb: b.bottom, overflow: getComputedStyle(document.documentElement).overflow };
+  });
+  ok(m.bottom <= m.ih + 0.5 && m.bb <= m.ih && m.sw <= m.iw, `${label}: the play screen fits the window (bottom ${Math.round(m.bottom)} ≤ ${m.ih})`);
+  ok(Math.abs(m.bw - m.bh) < 1 && m.bw > 200, `${label}: the board is square (${Math.round(m.bw)}px)`);
+  ok(m.overflow === "hidden", `${label}: the page does not scroll while playing`);
+}
+
+// ---------- 1. First visit, every size: tutorial, chains, pause, end, bests ----------
+for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { width: 1280, height: 800 }, { width: 844, height: 390 }]) {
+  const L = `${vp.width}×${vp.height}`;
+  const { page, ctx, errors } = await newPage(vp);
+  await page.waitForSelector(".st");
+  ok(await page.locator(".st:not(:disabled)").count() === 1, `${L}: only C major is open at first`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/map-${vp.width}.png` });
+  await page.click('.st[data-n="0"]');
+  await tick(page, 400); await page.waitForTimeout(300);
+  await fits(page, L);
+  ok(!(await page.locator("#tip").isHidden()), `${L}: the tutorial tip shows`);
+  ok(await page.locator(".tile.guide").count() === 3, `${L}: three tiles glow`);
+  await tick(page, 3000);
+  ok(await txt(page, "timeNum") === String(TIME), `${L}: the clock waits during the tutorial`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/tutorial-${vp.width}.png` });
+  await trace(page, [[3, 1], [3, 2], [3, 3]]);
+  await settle(page);
+  ok((await txt(page, "score")).startsWith("60"), `${L}: C D E scores 60`);
+  ok(await page.evaluate(() => localStorage.getItem("notechain.tutorial")) === "true", `${L}: the tutorial is saved as done`);
+  await tick(page, 2000);
+  ok(+(await txt(page, "timeNum")) < TIME, `${L}: the clock runs after the tutorial`);
+  // Real chains
+  let before = parseInt(await txt(page, "score"));
+  for (let i = 0; i < 4; i++) {
+    const { chain } = findChain(await readBoard(page), CDE, C_MAJOR);
+    if (chain.length < 3) { await settle(page); continue; }
+    await trace(page, chain);
+    await settle(page);
+    const now = parseInt(await txt(page, "score"));
+    ok(now - before >= 10 * chain.length * (chain.length - 1), `${L}: a chain of ${chain.length} scores (+${now - before})`);
+    before = now;
+  }
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/play-${vp.width}.png` });
+  // A chain of 2 does not clear
+  const { chain: two } = findChain(await readBoard(page), CDE, C_MAJOR);
+  await trace(page, two.slice(0, 2)); await settle(page);
+  ok(parseInt(await txt(page, "score")) === before, `${L}: two tiles do not clear`);
+  // Pause
+  await page.click("#pauseBtn");
+  const t0 = await txt(page, "timeNum");
+  await tick(page, 5000);
+  ok(await txt(page, "timeNum") === t0 && !(await page.locator("#pauseOv").isHidden()), `${L}: pause stops the clock`);
+  await page.click("#resumeBtn"); await tick(page, 2100);
+  ok(+(await txt(page, "timeNum")) < +t0, `${L}: resume starts it again`);
+  // Hidden tab: the game pauses
+  await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+  ok(!(await page.locator("#pauseOv").isHidden()), `${L}: switching tabs pauses the game`);
+  await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: false, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+  await page.click("#resumeBtn");
+  // To the end
+  await tick(page, (TIME + 30) * 1000); await page.waitForTimeout(200); await tick(page, 1000);
+  ok(!(await page.locator("#scrResult").isHidden()), `${L}: the result shows when time is up`);
+  const score = parseInt(await txt(page, "endScore"));
+  ok(score === before, `${L}: result score ${score}`);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.best") || "{}"));
+  ok(saved["0"] === score, `${L}: the best score is saved`);
+  ok(await page.locator("#nextBtn").isHidden() === (score < GOAL), `${L}: "Next stage" only after a clear`);
+  ok(await page.evaluate(() => getComputedStyle(document.documentElement).overflow) !== "hidden", `${L}: the page scrolls again on the result`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/result-${vp.width}.png` });
+  ok(errors.length === 0, `${L}: no console errors or CSP violations ${errors.join(" | ")}`);
+  await ctx.close();
+}
+
+// ---------- 2. Saved bests, unlocking, G major and fakes, settings ----------
+{
+  const { page, ctx, errors } = await newPage({ width: 390, height: 844 }, "/notechain/", () => {
+    if (!localStorage.getItem("notechain.best")) { localStorage.setItem("notechain.best", JSON.stringify({ 0: 980 })); localStorage.setItem("notechain.tutorial", "true"); }
+  });
+  await page.waitForSelector(".st");
+  const open = await page.$$eval(".st:not(:disabled)", (els) => els.map((e) => +e.dataset.n));
+  ok(JSON.stringify(open.sort()) === JSON.stringify([-1, 0, 1]), `clearing C major opens G major and F major (${open})`);
+  ok((await page.locator('.st[data-n="0"] .stars .s').count()) === 2, "980 points shows ★★");
+  await page.click('.st[data-n="1"]');
+  await tick(page, 400); await page.waitForTimeout(300);
+  ok((await txt(page, "keyName")) === "G major" && (await txt(page, "keyReal")).includes("F♯"), "G major: key name and the real F♯");
+  ok(await page.locator("#keySig svg path").count() >= 3, "G major: the key band draws the clef, the sharp, and the tonic");
+  // Find a fake F next to a real E or G (fits the order): it shakes
+  let shook = false;
+  for (let i = 0; i < 12 && !shook; i++) {
+    const tiles = await readBoard(page);
+    const { grid } = findChain(tiles, CDE, G_MAJOR);
+    outer: for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+      if (grid[r][c].ok || grid[r][c].l !== 3) continue;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const R = r + dr, C = c + dc;
+        if ((dr || dc) && R >= 0 && R < 6 && C >= 0 && C < 6 && grid[R][C].ok && (grid[R][C].l === 2 || grid[R][C].l === 4)) {
+          const box = await page.locator("#board").boundingBox(), s = box.width / 6;
+          await page.mouse.move(box.x + (C + 0.5) * s, box.y + (R + 0.5) * s); await page.mouse.down();
+          await page.mouse.move(box.x + (c + 0.5) * s, box.y + (r + 0.5) * s, { steps: 5 });
+          shook = (await page.locator(".tile.bad").count()) === 1;
+          await page.mouse.up();
+          break outer;
+        }
+      }
+    }
+    if (!shook) { await page.click("#restartBtn"); await tick(page, 300); await page.waitForTimeout(300); }
+  }
+  ok(shook, "G major: tracing into a fake F shakes it");
+  const labels = (await readBoard(page)).map((t) => t.label);
+  ok(labels.every((l) => !/♭/.test(l)), "G major: no flats on the board");
+  // Settings: Do Re Mi, colours off
+  await page.click("#settingsBtn"); await page.click("#menuSettings");
+  await page.click('#namesSeg [data-v="doremi"]'); await page.click('#colorsSeg [data-v="off"]');
+  await page.click("#settingsClose");
+  const labels2 = (await readBoard(page)).map((t) => t.label);
+  ok(labels2.every((l) => /^(Do|Re|Mi|Fa|Sol|La|Ti)[♯]?$/.test(l)), "Do Re Mi names on the tiles");
+  const colours = await page.$$eval("#board .tile", (els) => new Set(els.map((e) => e.style.getPropertyValue("--c"))).size);
+  ok(colours === 1, "colours off: every tile has the same colour");
+  ok((await txt(page, "keyName")) === "Sol major", "key name follows the names (Sol major)");
+  await page.click("#pauseOv #resumeBtn").catch(() => {});
+  await page.reload(); await page.waitForSelector(".st");
+  ok(await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.settings")).names) === "doremi", "settings are kept after a reload");
+  ok((await page.locator(".st.last").getAttribute("data-n")) === "1", "the last stage played is marked");
+  ok(errors.length === 0, `stages and settings: no console errors ${errors.join(" | ")}`);
+  await ctx.close();
+}
+
+// ---------- 3. Japanese page, F♯ major with E♯, info pages ----------
+{
+  const { page, ctx, errors } = await newPage({ width: 390, height: 844 }, "/notechain/ja/", () => {
+    localStorage.setItem("notechain.best", JSON.stringify({ 0: 700, 1: 700, 2: 700, 3: 700, 4: 700, 5: 700 }));
+    localStorage.setItem("notechain.tutorial", "true");
+  });
+  await page.waitForSelector(".st");
+  ok((await page.locator('.st[data-n="0"] b').textContent()) === "ハ長調", "ja: ハ長調 on the map");
+  ok((await page.locator("h1").textContent()).startsWith("音楽パズルゲーム"), "ja: the description is Japanese in the HTML");
+  await page.click('.st[data-n="6"]');
+  await tick(page, 400); await page.waitForTimeout(300);
+  ok((await txt(page, "keyName")) === "嬰ヘ長調", "ja: 嬰ヘ長調");
+  ok((await txt(page, "keyTonic")) === "主音：ファ♯（ファ♯から始まる音階）", "ja: the tonic line");
+  ok((await txt(page, "keyReal")) === "本物：ファ♯ ド♯ ソ♯ レ♯ ラ♯ ミ♯", "ja: the real notes, with ミ♯");
+  const labels = new Set((await readBoard(page)).map((t) => t.label));
+  ok([...labels].every((l) => DRM.some((n) => l === n || l === n + "♯")), `ja: the tiles use ドレミ (${[...labels].join(" ")})`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/ja-fsharp.png` });
+  ok(errors.length === 0, `ja: no console errors ${errors.join(" | ")}`);
+  for (const p of ["/notechain/about/", "/notechain/privacy/", "/notechain/ja/about/", "/notechain/ja/privacy/"]) {
+    await page.goto(BASE + p);
+    ok((await page.locator("h1").count()) === 1, `${p} opens`);
+  }
+  ok(errors.length === 0, `info pages: no console errors ${errors.join(" | ")}`);
+  await ctx.close();
+}
+
+await browser.close();
+server.close();
+if (failures) { console.error(`${failures} check(s) failed`); process.exit(1); }
+console.log("All checks passed.");
