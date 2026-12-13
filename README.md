@@ -1,6 +1,6 @@
 # NoteChain
 
-A music puzzle game. Trace note tiles in scale order (C D E… or Do Re Mi) to clear them, and learn the sharps and flats of every major key.
+A music puzzle game. Trace note tiles in scale order (C D E…, Do Re Mi, ドレミ, 도레미, German, or До Ре Ми) to clear them, and learn the sharps and flats of every major key.
 
 音名のタイルをドレミの順になぞって消すパズルゲーム（ドレミつなぎ）。遊ぶうちに♯・♭の順番と各調の音階が身につきます。
 
@@ -17,7 +17,7 @@ A music puzzle game. Trace note tiles in scale order (C D E… or Do Re Mi) to c
   15 の長調はすべて最初から選べる。難易度は 3 段階（ノーマル・ハード・ベリーハード。上ほどニセモノが多い）。クリアや開放はなく、調×難易度ごとのベストスコアを超えるのが目標。
 - The share of fakes and the time limit are still being tuned: they are in `public/notechain/config.mjs`.
   ニセモノの率・制限時間は調整中の仮の値。`config.mjs` にまとめてある。
-- **Screens / 画面**: home (key, difficulty, Start) → key list → a page for each key (key signature, what changed from the neighbouring key, its scale to tap and hear, a short note) → play → result.
+- **Screens / 画面**: home (key, difficulty, Start) → key list → a page for each key (key signature, what changed from the neighbouring key, its scale to tap and hear, a short note) → play → result (play again, choose a key, or home). Clearing tiles sends sparkles to the score.
 - English / Japanese (`/notechain/ja/` is generated from `index.html`). Installable PWA, works offline. No accounts, no ads; settings and best scores stay in the browser (localStorage, keys `notechain.*`). Works with the sound off and with the colours off.
 
 ## Files / ファイル
@@ -28,6 +28,7 @@ A music puzzle game. Trace note tiles in scale order (C D E… or Do Re Mi) to c
 | `config.mjs` | Board size, time, fake share per difficulty, scoring / 定数（調整用） |
 | `game.mjs` | Keys, tiles, linking, refills, scoring (no DOM) / ルール |
 | `staff.mjs`, `glyphs.mjs` | The key signature and the longest chain (result screen) on a staff, as SVG (treble clef, written from middle C up); symbols are outlines from Bravura (`scripts/build-glyphs.py`) / 五線譜 |
+| `names.mjs` | Note name systems: ドレミ, C D E, Do Re Mi, 도레미, German (Fis, Es, H), До Ре Ми – Note Namer's fixed systems (no DOM) / 音名の表記 |
 | `audio.mjs`, `storage.mjs` | Sound (Web Audio), saved data / 音・保存 |
 | `scripts/build-ja.mjs` | Generates `ja/index.html` / 日本語ページを生成 |
 | `scripts/build-pages.mjs`, `scripts/pages/` | About and privacy pages (en / ja) and `sitemap.xml` / 運営者情報・プライバシーポリシー・sitemap |

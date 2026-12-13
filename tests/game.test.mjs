@@ -129,3 +129,26 @@ test("pitch: the first note does not depend on the direction; a chain goes up or
   assert.ok(Math.abs(G.freq(34, 1) - G.freq(35, 0)) < 1e-9); // B♯4 = C5
   assert.ok(Math.abs(G.freq(28, -1) - G.freq(27, 0)) < 1e-9); // C♭4 = B3
 });
+
+test("note names: the fixed systems of Note Namer, German with its own sharps and flats", async () => {
+  const NM = await import("../public/notechain/names.mjs");
+  assert.deepEqual(NM.SYSTEM_IDS, ["katakana", "letter", "solfege", "korean", "german", "cyrillic"]);
+  assert.equal(NM.noteName(3, 1, "katakana"), "ファ♯");
+  assert.equal(NM.noteName(6, -1, "letter"), "B♭");
+  assert.equal(NM.noteName(6, 0, "solfege"), "Si");
+  assert.equal(NM.noteName(4, 0, "korean"), "솔");
+  assert.equal(NM.noteName(4, 1, "cyrillic"), "Соль♯");
+  // German: H for B, B for B♭, and the sharp or flat in the name (no separate sign)
+  const de = (l, a) => NM.nameParts(l, a, "german");
+  assert.deepEqual(de(6, 0), { base: "H", acc: "" });
+  assert.deepEqual(de(6, -1), { base: "B", acc: "" });
+  assert.deepEqual([de(3, 1).base, de(2, -1).base, de(5, -1).base, de(2, 1).base, de(0, -1).base], ["Fis", "Es", "As", "Eis", "Ces"]);
+  // A fake (no ♯ / ♭) and the real tile never share a name, in any system
+  for (const s of NM.SYSTEM_IDS) for (let l = 0; l < 7; l++) for (const a of [1, -1]) assert.notEqual(NM.noteName(l, 0, s), NM.noteName(l, a, s), s);
+  assert.equal(NM.defaultSystem("ja"), "katakana");
+  assert.equal(NM.defaultSystem("en"), "letter");
+  assert.equal(NM.fromLegacy("doremi", "ja"), "katakana");
+  assert.equal(NM.fromLegacy("doremi", "en"), "solfege");
+  assert.equal(NM.fromLegacy("cde", "ja"), "letter");
+  assert.equal(NM.fromLegacy("x", "ja"), undefined);
+});

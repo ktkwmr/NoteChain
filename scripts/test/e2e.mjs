@@ -150,6 +150,10 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
     const { chain } = findChain(await readBoard(page), CDE, C_MAJOR);
     if (chain.length < 3) { await settle(page); continue; }
     await trace(page, chain);
+    if (i === 0) {
+      ok(await page.locator(".spark").count() >= chain.length, `${L}: clearing sends sparkles to the score`);
+      ok(parseInt(await txt(page, "score")) === before, `${L}: the score shown waits for the sparkles`);
+    }
     await settle(page);
     const now = parseInt(await txt(page, "score"));
     ok(now - before >= 10 * chain.length * (chain.length - 1), `${L}: a chain of ${chain.length} scores (+${now - before})`);
@@ -196,6 +200,12 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   const file = await dl;
   ok(file && file.suggestedFilename() === "notechain.png" && /^Image saved/.test(await txt(page, "shareMsg")), `${L}: share saves a picture of the result`);
   if (SHOTS && file && vp.width === 390) await file.saveAs(`${SHOTS}/share.png`);
+  // Home from the result
+  ok(await page.isVisible("#toHomeBtn") && await page.isVisible("#toMapBtn"), `${L}: the result has Choose a key and Home`);
+  await page.click("#toHomeBtn");
+  ok(await page.isVisible("#startBtn") && await page.locator("#scrResult").isHidden(), `${L}: Home on the result goes home`);
+  await page.click("#startBtn"); await tick(page, 3400); await page.waitForTimeout(200);
+  await tick(page, (TIME + 30) * 1000); await page.waitForTimeout(200); await tick(page, 1000);
   // Play again: the HUD shows the best to beat
   await page.click("#againBtn"); await tick(page, 300);
   ok((await page.locator("#score em").textContent()).includes(String(score || "—")), `${L}: play again shows the best to beat`);
@@ -263,18 +273,22 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok(shook, "G major: tracing into a fake F shakes it");
   const labels = (await readBoard(page)).map((t) => t.label);
   ok(labels.every((l) => !/♭/.test(l)), "G major: no flats on the board");
-  // Settings: Do Re Mi, colours off
+  // Settings: German names (F♯ is Fis, B is H), then Do Re Mi (fixed Do), colours off
   await page.click("#settingsBtn"); await page.click("#menuSettings");
-  await page.click('#namesSeg [data-v="doremi"]'); await page.click('#colorsSeg [data-v="off"]');
+  ok(await page.inputValue("#namesSel") === "letter", "English: C D E by default");
+  await page.selectOption("#namesSel", "german");
+  const labelsDe = (await readBoard(page)).map((t) => t.label);
+  ok(labelsDe.every((l) => /^(C|D|E|F|Fis|G|A|H)$/.test(l)) && labelsDe.some((l) => l === "Fis" || l === "H"), "German names on the tiles (Fis, H)");
+  await page.selectOption("#namesSel", "solfege"); await page.click('#colorsSeg [data-v="off"]');
   await page.click("#settingsClose");
   const labels2 = (await readBoard(page)).map((t) => t.label);
-  ok(labels2.every((l) => /^(Do|Re|Mi|Fa|Sol|La|Ti)[♯]?$/.test(l)), "Do Re Mi names on the tiles");
+  ok(labels2.every((l) => /^(Do|Re|Mi|Fa|Sol|La|Si)[♯]?$/.test(l)), "Do Re Mi names on the tiles");
   const colours = await page.$$eval("#board .tile", (els) => new Set(els.map((e) => e.style.getPropertyValue("--c"))).size);
   ok(colours === 1, "colours off: every tile has the same colour");
   ok((await txt(page, "keyName")) === "Sol major", "key name follows the names (Sol major)");
   await page.click("#pauseOv #resumeBtn").catch(() => {});
   await page.reload(); await page.waitForSelector("#startBtn"); await page.click("#homeKey");
-  ok(await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.settings")).names) === "doremi", "settings are kept after a reload");
+  ok(await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.settings")).names) === "solfege", "settings are kept after a reload");
   ok((await page.locator(".st.last").getAttribute("data-n")) === "1", "the last key played is marked");
   ok(await page.getAttribute('#diffSeg [data-v="hard"]', "aria-pressed") === "true", "the difficulty is kept after a reload");
   ok(errors.length === 0, `stages and settings: no console errors ${errors.join(" | ")}`);
@@ -287,8 +301,10 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
     localStorage.setItem("notechain.records", JSON.stringify({ "veryhard:6": { best: 700, plays: 2 }, "bad:1": { best: 5 }, "hard:0": "x" }));
     localStorage.setItem("notechain.difficulty", JSON.stringify("veryhard"));
     localStorage.setItem("notechain.tutorial", "true");
+    localStorage.setItem("notechain.settings", JSON.stringify({ names: "doremi", colors: true, sound: true })); // the setting before there were several systems
   });
   await page.waitForSelector("#startBtn");
+  ok(await page.inputValue("#namesSel") === "katakana", "ja: the old “doremi” setting is read as ドレミ");
   ok(await txt(page, "homeName") === "ハ長調" && await txt(page, "startBtn") === "スタート", "ja: home");
   await page.click("#homeKey");
   ok((await page.locator("h1").textContent()).startsWith("音楽パズルゲーム"), "ja: the description is Japanese in the HTML");

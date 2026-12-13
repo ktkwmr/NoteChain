@@ -5,7 +5,7 @@ const CACHE = PREFIX + "cache";
 const CORE = [
   "./", "index.html", "ja/", "manifest.json", "THIRD_PARTY_LICENSES.md",
   "config.mjs", "game.mjs", "glyphs.mjs",
-  "staff.mjs", "audio.mjs", "storage.mjs",
+  "staff.mjs", "audio.mjs", "storage.mjs", "names.mjs",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",
 ];
 // Libraries loaded from a CDN with a pinned version (WEBAPP_BASELINE.md §3-10): the content of such a URL

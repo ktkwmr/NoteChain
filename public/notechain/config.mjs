@@ -24,3 +24,4 @@ export const SWEEP_POINTS = 30; // per fake tile cleared that way
 // Animation (ms)
 export const POP_MS = 180;
 export const FALL_MS = 260;
+export const SPARK_MS = 440; // sparkles fly from the cleared tiles to the score; the score shown goes up when they arrive

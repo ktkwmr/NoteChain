@@ -2,11 +2,14 @@
 // is wrapped in try/catch: with storage blocked or full, the game still works and simply does not
 // remember. Values read back are checked before use.
 //
-//   notechain.settings  { names: "doremi" | "cde", colors: bool, sound: bool }
+//   notechain.settings  { names: a system of names.mjs ("katakana", "letter", "solfege" …), colors: bool, sound: bool }
+//                       (the older "doremi" / "cde" are read as katakana or solfege / letter)
 //   notechain.stage       the last key played (−7 … 7)
 //   notechain.difficulty  the last difficulty chosen ("normal" | "hard" | "veryhard")
 //   notechain.records     { "<difficulty>:<stage>": { best, plays } }
 //   notechain.tutorial    true once the first-time tutorial is done
+
+import { isSystem, defaultSystem, fromLegacy } from "./names.mjs";
 
 const P = "notechain.";
 
@@ -19,12 +22,13 @@ function set(key, value) {
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 
 export function defaultSettings(lang) {
-  return { names: lang === "ja" ? "doremi" : "cde", colors: true, sound: true };
+  return { names: defaultSystem(lang), colors: true, sound: true };
 }
 export function loadSettings(lang) {
   const s = defaultSettings(lang), d = get("settings");
   if (isObj(d)) {
-    if (d.names === "doremi" || d.names === "cde") s.names = d.names;
+    if (isSystem(d.names)) s.names = d.names;
+    else if (fromLegacy(d.names, lang)) s.names = fromLegacy(d.names, lang);
     if (typeof d.colors === "boolean") s.colors = d.colors;
     if (typeof d.sound === "boolean") s.sound = d.sound;
   }
