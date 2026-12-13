@@ -101,7 +101,7 @@ async function trace(page, cells) {
   await page.mouse.up();
 }
 // Wait for the falling tiles (CSS transitions run in real time) and the clear's timers (fake clock)
-async function settle(page) { await tick(page, 600); await page.waitForTimeout(350); }
+async function settle(page) { await tick(page, 1500); await page.waitForTimeout(400); }
 
 const CDE = ["C", "D", "E", "F", "G", "A", "B"], DRM = ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"];
 const C_MAJOR = [0, 0, 0, 0, 0, 0, 0], G_MAJOR = [0, 0, 0, 1, 0, 0, 0];
@@ -139,7 +139,9 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/tutorial-${vp.width}.png` });
   await trace(page, [[3, 1], [3, 2], [3, 3]]);
   await settle(page);
-  ok((await txt(page, "score")).startsWith("60"), `${L}: C D E scores 60`);
+  const tut = parseInt(await txt(page, "score"));
+  ok(tut >= 60 && (tut - 60) % 30 === 0, `${L}: C D E scores 60, and 30 for each other C (${tut})`);
+  ok(await page.locator(".tile.pop, .tile.twin, .spark").count() === 0, `${L}: the clear is over (no tiles left popping, no sparkles)`);
   ok(await page.evaluate(() => localStorage.getItem("notechain.tutorial")) === "true", `${L}: the tutorial is saved as done`);
   ok(!(await page.locator("#countOv").isHidden()) && await txt(page, "timeNum") === String(TIME), `${L}: after the tutorial, a 3-2-1 countdown (clock still)`);
   await tick(page, 5000);
@@ -149,14 +151,20 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   for (let i = 0; i < 4; i++) {
     const { chain } = findChain(await readBoard(page), CDE, C_MAJOR);
     if (chain.length < 3) { await settle(page); continue; }
+    // Every other tile with the first tile's note clears after the chain (C major: no fakes)
+    const seen = await readBoard(page), at = (r, c) => seen.find((x) => x.r === r && x.c === c).label;
+    const firstNote = at(...chain[0]), onChain = new Set(chain.map(([r, c]) => r * 6 + c));
+    const expTwins = seen.filter((x) => x.label === firstNote && !onChain.has(x.r * 6 + x.c)).length;
     await trace(page, chain);
+    ok(await page.locator(".tile.twin").count() === expTwins, `${L}: the other ${expTwins} ${firstNote} tiles light up`);
     if (i === 0) {
       ok(await page.locator(".spark").count() >= chain.length, `${L}: clearing sends sparkles to the score`);
       ok(parseInt(await txt(page, "score")) === before, `${L}: the score shown waits for the sparkles`);
     }
     await settle(page);
     const now = parseInt(await txt(page, "score"));
-    ok(now - before >= 10 * chain.length * (chain.length - 1), `${L}: a chain of ${chain.length} scores (+${now - before})`);
+    const exp = 10 * chain.length * (chain.length - 1) * (chain.length >= 8 ? 2 : 1) + 30 * expTwins;
+    ok(now - before === exp, `${L}: a chain of ${chain.length} from ${firstNote} and ${expTwins} more ${firstNote}: +${now - before} (expected +${exp})`);
     before = now;
   }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/play-${vp.width}.png` });

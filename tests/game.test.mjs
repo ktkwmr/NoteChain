@@ -152,3 +152,13 @@ test("note names: the fixed systems of Note Namer, German with its own sharps an
   assert.equal(NM.fromLegacy("cde", "ja"), "letter");
   assert.equal(NM.fromLegacy("x", "ja"), undefined);
 });
+
+test("after a chain, every real tile of its first note clears (not the chain's own, not fakes)", () => {
+  const T = (l, a = 0, ok = true) => ({ l, a, ok });
+  const fs = T(3, 1), grid = [[fs, T(4), T(5)], [T(3, 1), T(3, 0, false), T(3, 1)], [T(0), T(3, 1), T(6)]];
+  const chain = new Set([fs, grid[0][1], grid[0][2]]);
+  const got = G.sameNote(grid, fs, chain);
+  assert.equal(got.size, 3);
+  for (const t of got) { assert.ok(t.ok && t.l === 3 && t.a === 1); assert.ok(!chain.has(t)); }
+  assert.equal(G.sameNote(grid, T(1), chain).size, 0);
+});

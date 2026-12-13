@@ -131,6 +131,14 @@ export function sweptFakes(grid, path) {
   return out;
 }
 
+// The real tiles with the same note as `first` (letter and ♯ / ♭), except those in `except`: they clear
+// after a chain that starts on that note. A fake never counts (in G major, a chain from F♯ leaves plain F).
+export function sameNote(grid, first, except = new Set()) {
+  const out = new Set();
+  for (const row of grid) for (const t of row) if (t.ok && t.l === first.l && t.a === first.a && !except.has(t)) out.add(t);
+  return out;
+}
+
 // Points for a chain of n tiles (doubled from an octave)
 export const chainPoints = (n) => C.POINTS(n) * (n >= C.OCTAVE ? 2 : 1);
 // Records are kept per key and difficulty

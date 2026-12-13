@@ -20,6 +20,7 @@ export const POINTS = (n) => 10 * n * (n - 1); // 3 → 60, 4 → 120, 5 → 200
 export const OCTAVE = 8; // a chain this long (or longer) scores double
 export const SWEEP_FROM = 5; // a chain this long also clears the fake tiles next to it
 export const SWEEP_POINTS = 30; // per fake tile cleared that way
+export const MATCH_POINTS = 30; // per tile of the chain's first note cleared after the chain (every tile of that note on the board)
 
 // Animation (ms)
 export const POP_MS = 180;
