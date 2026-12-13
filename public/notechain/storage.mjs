@@ -4,11 +4,9 @@
 //
 //   notechain.settings  { names: "doremi" | "cde", colors: bool, sound: bool }
 //   notechain.stage       the last key played (−7 … 7)
-//   notechain.difficulty  the last difficulty chosen ("easy" | "normal" | "hard")
+//   notechain.difficulty  the last difficulty chosen ("normal" | "hard" | "veryhard")
 //   notechain.records     { "<difficulty>:<stage>": { best, plays } }
 //   notechain.tutorial    true once the first-time tutorial is done
-// (notechain.best, { "<stage>": best score } from the first version with stage clears, is read once
-// as the "normal" records and then removed.)
 
 const P = "notechain.";
 
@@ -40,14 +38,14 @@ export function loadStage() {
 }
 export const saveStage = (n) => set("stage", n);
 
-const DIFFS = ["easy", "normal", "hard"];
+const DIFFS = ["normal", "hard", "veryhard"];
 export function loadDifficulty() {
   const d = get("difficulty");
   return DIFFS.includes(d) ? d : "normal";
 }
 export const saveDifficulty = (d) => set("difficulty", d);
 
-const KEY_RE = /^(easy|normal|hard):(-?[0-7])$/;
+const KEY_RE = /^(normal|hard|veryhard):(-?[0-7])$/;
 export function loadRecords() {
   const out = {}, d = get("records");
   if (isObj(d)) for (const [k, v] of Object.entries(d)) {
@@ -55,15 +53,6 @@ export function loadRecords() {
     const best = Number.isFinite(v.best) && v.best > 0 ? Math.floor(v.best) : 0;
     const plays = Number.isInteger(v.plays) && v.plays > 0 ? v.plays : 0;
     if (best || plays) out[k] = { best, plays };
-  }
-  // The first version's bests (per key, no difficulty) become the "normal" records
-  const old = get("best");
-  if (isObj(old)) {
-    for (const [k, v] of Object.entries(old)) {
-      const n = Number(k), key = "normal:" + n;
-      if (Number.isInteger(n) && n >= -7 && n <= 7 && Number.isFinite(v) && v > 0 && !(out[key] && out[key].best >= v)) out[key] = { best: Math.floor(v), plays: (out[key] && out[key].plays) || 1 };
-    }
-    if (set("records", out)) { try { localStorage.removeItem(P + "best"); } catch (e) {} }
   }
   return out;
 }
@@ -74,5 +63,5 @@ export const setTutorialDone = () => set("tutorial", true);
 
 // "Reset all records": bests and play counts, the last key, and the tutorial; keeps the settings and difficulty
 export function resetRecords() {
-  try { ["records", "best", "stage", "tutorial"].forEach((k) => localStorage.removeItem(P + k)); } catch (e) {}
+  try { ["records", "stage", "tutorial"].forEach((k) => localStorage.removeItem(P + k)); } catch (e) {}
 }

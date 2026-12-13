@@ -10,11 +10,11 @@ A music puzzle game. Trace note tiles in scale order (C D E… or Do Re Mi) to c
 
 - 6×6 board. Start on a tile and slide to a neighbouring tile (8 directions) whose letter is next in the scale, up or down (B → C and C → B link). The second tile sets the direction; sliding back one tile undoes it. Lift on 3 or more tiles to clear them; tiles above fall and new ones come in. With no move left, the board is shuffled.
   6×6 の盤面。となり合うタイル（ななめも）をドレミの順になぞる。上り下りどちらも、シ→ド・ド→シもOK。向きは 2 枚目で決まり、1 つ戻ると取り消し。3 枚以上で消え、上が落ちて補充。手がなければシャッフル。
-- **Fakes / ニセモノ**: tiles that look the same as the real ones but do not link (they shake red and buzz). The letters the key signature changes also appear without the change (in G major, F is a fake and F♯ is real); from Normal up, letters the key leaves alone also appear with a ♯ or ♭ the key does not have (F♯ in C major). How many: `FAKE` per difficulty in `config.mjs` (Easy 15% / 0%, Normal 32% / 6%, Hard 45% / 16%).
-  本物と同じ見た目でつながらないタイル。調号で変わる音名に変わる前の音（ト長調のファ）、「ふつう」からは調にない♯・♭のついた音（ハ長調のファ♯）も混ざる。量は難易度ごと。
+- **Fakes / ニセモノ**: tiles that look the same as the real ones but do not link (they shake red and buzz): the letters the key signature changes, without the change (in G major, F is a fake and F♯ is real). Share of those letters' tiles: `FAKE` per difficulty in `config.mjs` (Normal 0%, Hard 15%, Very hard 32%). C major has none.
+  本物と同じ見た目でつながらないタイル。調号で変わる音名に、変わる前の音が混ざる（ト長調のファ）。割合は難易度ごと（ノーマル 0%・ハード 15%・ベリーハード 32%）。
 - **Score / 得点**: 10 × n × (n − 1); 8 or more ×2 (octave); 5 or more also clear the neighbouring fakes (30 each); 4 or more add n − 3 seconds. 90 seconds per game.
-- **Keys and difficulty / 調と難易度**: all 15 major keys (C; G D A E B F♯ C♯; F B♭ E♭ A♭ D♭ G♭ C♭ major) are open from the start, each at three difficulties (Easy, Normal, Hard: more fakes). No clears and no unlocking: the best score and the number of games are kept per key and difficulty, and the goal is to beat your best.
-  15 の長調はすべて最初から選べる。難易度は 3 段階（むずかしいほどニセモノが多い）。クリアや開放はなく、調×難易度ごとのベストスコアを超えるのが目標。
+- **Keys and difficulty / 調と難易度**: all 15 major keys (C; G D A E B F♯ C♯; F B♭ E♭ A♭ D♭ G♭ C♭ major) are open from the start, each at three difficulties (Normal, Hard, Very hard: more fakes). No clears and no unlocking: the best score and the number of games are kept per key and difficulty, and the goal is to beat your best.
+  15 の長調はすべて最初から選べる。難易度は 3 段階（ノーマル・ハード・ベリーハード。上ほどニセモノが多い）。クリアや開放はなく、調×難易度ごとのベストスコアを超えるのが目標。
 - The share of fakes and the time limit are still being tuned: they are in `public/notechain/config.mjs`.
   ニセモノの率・制限時間は調整中の仮の値。`config.mjs` にまとめてある。
 - English / Japanese (`/notechain/ja/` is generated from `index.html`). Installable PWA, works offline. No accounts, no ads; settings and best scores stay in the browser (localStorage, keys `notechain.*`). Works with the sound off and with the colours off.

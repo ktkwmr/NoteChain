@@ -3,7 +3,7 @@
 // the CSP of public/_headers, and at phone, small phone, computer, and landscape sizes:
 //  - the key list (all 15 keys open), the first-time tutorial (trace C D E), real chains traced with the
 //    mouse, pause, the clock (Playwright's fake clock), the result screen, bests per key and difficulty
-//  - difficulty: Easy has no fakes in C major, Hard does; the old saved bests move to Normal
+//  - difficulty: Normal has no fakes, Hard has fakes on the letters the key changes
 //  - the play screen fits the window (no page scroll), the board is square
 //  - G major: F♯ is real, F is a fake that shakes; the key band lists the real sharps
 //  - settings (note names, colours), the Japanese page, the about / privacy pages
@@ -179,34 +179,28 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   await ctx.close();
 }
 
-// ---------- 2. Old bests, difficulty, G major and fakes, settings ----------
+// ---------- 2. Difficulty, G major and fakes, settings ----------
 {
   const { page, ctx, errors } = await newPage({ width: 390, height: 844 }, "/notechain/", () => {
-    if (!localStorage.getItem("notechain.tutorial")) { localStorage.setItem("notechain.best", JSON.stringify({ 0: 980 })); localStorage.setItem("notechain.tutorial", "true"); }
+    if (!localStorage.getItem("notechain.tutorial")) { localStorage.setItem("notechain.records", JSON.stringify({ "normal:0": { best: 980, plays: 3 } })); localStorage.setItem("notechain.tutorial", "true"); }
   });
   await page.waitForSelector(".st");
-  ok((await page.locator('.st[data-n="0"] .bs').textContent()) === "980", "the first version's best (980) shows under Normal");
-  ok(await page.evaluate(() => localStorage.getItem("notechain.best") === null && JSON.parse(localStorage.getItem("notechain.records"))["normal:0"].best === 980), "the old bests move to notechain.records");
-  await page.click('#diffSeg [data-v="hard"]');
-  ok((await page.locator('.st[data-n="0"] .bs').textContent()) === "—" && (await txt(page, "diffNote")) === "Lots of fakes everywhere", "Hard: its own bests and its note");
-  // Hard: C major has ♯ / ♭ fakes
-  await page.click('.st[data-n="0"]'); await tick(page, 400); await page.waitForTimeout(300);
-  ok((await txt(page, "keyReal")) === "Every ♯ and ♭ is a fake · Hard", "Hard C major: the key band says every ♯ / ♭ is a fake");
-  let acc = false;
-  for (let i = 0; i < 5 && !acc; i++) {
-    acc = (await readBoard(page)).some((t) => /[♯♭]/.test(t.label));
-    if (!acc) { await page.click("#restartBtn"); await tick(page, 300); await page.waitForTimeout(300); }
+  ok((await page.locator('.st[data-n="0"] .bs').textContent()) === "980", "Normal: the saved best (980)");
+  // Normal: G major has no fakes
+  await page.click('.st[data-n="1"]'); await tick(page, 400); await page.waitForTimeout(300);
+  ok((await txt(page, "keyReal")) === "No fakes in this key · Normal", "Normal G major: the key band says no fakes");
+  let plain = false;
+  for (let i = 0; i < 4; i++) {
+    plain = plain || (await readBoard(page)).some((t) => t.label === "F");
+    await page.click("#restartBtn"); await tick(page, 300); await page.waitForTimeout(300);
   }
-  ok(acc, "Hard C major: ♯ / ♭ fakes on the board");
+  ok(!plain, "Normal G major: no plain F (fake) on the board");
   await page.click("#mapBtn");
-  // Easy: C major has none
-  await page.click('#diffSeg [data-v="easy"]');
-  await page.click('.st[data-n="0"]'); await tick(page, 400); await page.waitForTimeout(300);
-  ok((await readBoard(page)).every((t) => !/[♯♭]/.test(t.label)) && (await txt(page, "keyReal")) === "No fakes in this key · Easy", "Easy C major: no fakes");
-  await page.click("#mapBtn");
+  await page.click('#diffSeg [data-v="hard"]');
+  ok((await page.locator('.st[data-n="0"] .bs').textContent()) === "—" && (await txt(page, "diffNote")).includes("15%"), "Hard: its own bests and its note");
   await page.click('.st[data-n="1"]');
   await tick(page, 400); await page.waitForTimeout(300);
-  ok((await txt(page, "keyName")) === "G major" && (await txt(page, "keyReal")).includes("F♯"), "G major: key name and the real F♯");
+  ok((await txt(page, "keyName")) === "G major" && (await txt(page, "keyReal")) === "Real: F♯ · Hard", "Hard G major: key name and the real F♯");
   ok(await page.locator("#keySig svg path").count() >= 3, "G major: the key band draws the clef, the sharp, and the tonic");
   // Find a fake F next to a real E or G (fits the order): it shakes
   let shook = false;
@@ -231,7 +225,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   }
   ok(shook, "G major: tracing into a fake F shakes it");
   const labels = (await readBoard(page)).map((t) => t.label);
-  ok(labels.every((l) => !/♭/.test(l)), "Easy G major: no flats on the board");
+  ok(labels.every((l) => !/♭/.test(l)), "G major: no flats on the board");
   // Settings: Do Re Mi, colours off
   await page.click("#settingsBtn"); await page.click("#menuSettings");
   await page.click('#namesSeg [data-v="doremi"]'); await page.click('#colorsSeg [data-v="off"]');
@@ -245,7 +239,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   await page.reload(); await page.waitForSelector(".st");
   ok(await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.settings")).names) === "doremi", "settings are kept after a reload");
   ok((await page.locator(".st.last").getAttribute("data-n")) === "1", "the last key played is marked");
-  ok(await page.getAttribute('#diffSeg [data-v="easy"]', "aria-pressed") === "true", "the difficulty is kept after a reload");
+  ok(await page.getAttribute('#diffSeg [data-v="hard"]', "aria-pressed") === "true", "the difficulty is kept after a reload");
   ok(errors.length === 0, `stages and settings: no console errors ${errors.join(" | ")}`);
   await ctx.close();
 }
@@ -253,20 +247,21 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
 // ---------- 3. Japanese page, F♯ major with E♯, info pages ----------
 {
   const { page, ctx, errors } = await newPage({ width: 390, height: 844 }, "/notechain/ja/", () => {
-    localStorage.setItem("notechain.records", JSON.stringify({ "normal:6": { best: 700, plays: 2 }, "bad:1": { best: 5 }, "hard:0": "x" }));
+    localStorage.setItem("notechain.records", JSON.stringify({ "veryhard:6": { best: 700, plays: 2 }, "bad:1": { best: 5 }, "hard:0": "x" }));
+    localStorage.setItem("notechain.difficulty", JSON.stringify("veryhard"));
     localStorage.setItem("notechain.tutorial", "true");
   });
   await page.waitForSelector(".st");
   ok((await page.locator('.st[data-n="0"] b').textContent()) === "ハ長調", "ja: ハ長調 on the map");
   ok((await page.locator("h1").textContent()).startsWith("音楽パズルゲーム"), "ja: the description is Japanese in the HTML");
-  ok((await page.locator('.st[data-n="6"] .bs').textContent()) === "700" && (await page.locator('#diffSeg [aria-pressed="true"]').textContent()) === "ふつう", "ja: the saved best, ふつう");
+  ok((await page.locator('.st[data-n="6"] .bs').textContent()) === "700" && (await page.locator('#diffSeg [aria-pressed="true"]').textContent()) === "ベリーハード", "ja: the saved best, ベリーハード");
   await page.click('.st[data-n="6"]');
   await tick(page, 400); await page.waitForTimeout(300);
   ok((await txt(page, "keyName")) === "嬰ヘ長調", "ja: 嬰ヘ長調");
   ok((await txt(page, "keyTonic")) === "主音：ファ♯（ファ♯から始まる音階）", "ja: the tonic line");
-  ok((await txt(page, "keyReal")) === "本物：ファ♯ ド♯ ソ♯ レ♯ ラ♯ ミ♯ · ふつう", "ja: the real notes, with ミ♯");
+  ok((await txt(page, "keyReal")) === "本物：ファ♯ ド♯ ソ♯ レ♯ ラ♯ ミ♯ · ベリーハード", "ja: the real notes, with ミ♯");
   const labels = new Set((await readBoard(page)).map((t) => t.label));
-  ok([...labels].every((l) => DRM.some((n) => l === n || l === n + "♯") || l === "シ♭"), `ja: the tiles use ドレミ (${[...labels].join(" ")})`);
+  ok([...labels].every((l) => DRM.some((n) => l === n || l === n + "♯")), `ja: the tiles use ドレミ (${[...labels].join(" ")})`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/ja-fsharp.png` });
   ok(errors.length === 0, `ja: no console errors ${errors.join(" | ")}`);
   for (const p of ["/notechain/about/", "/notechain/privacy/", "/notechain/ja/about/", "/notechain/ja/privacy/"]) {

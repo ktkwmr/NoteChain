@@ -34,40 +34,24 @@ test("changed notes come in the order of the key signature", () => {
   assert.deepEqual(G.changed(0), []);
 });
 
-test("fakes per difficulty: the changed letters without the change, and stray ♯ / ♭ on the others", () => {
+test("fakes per difficulty: only the changed letters, without the change; none on Normal or in C major", () => {
   const rng = seeded(1);
   let id = 0;
-  const harder = [];
-  for (const d of C.DIFFICULTIES) {
-    const F = C.FAKE[d];
-    let total = 0;
-    for (const n of G.STAGES) {
-      const acc = G.accOf(n);
-      let changedTiles = 0, changedFakes = 0, otherTiles = 0, otherFakes = 0;
-      for (let i = 0; i < 20000; i++) {
-        const t = G.makeTile(n, acc, rng, id++, F);
-        if (t.ok) { assert.equal(t.a, acc[t.l]); }
-        else if (acc[t.l] !== 0) { assert.equal(t.a, 0); changedFakes++; }
-        else {
-          // A ♯ / ♭ the key does not have, never E♯ B♯ C♭ F♭; in a sharp key a sharp where it can be
-          assert.notEqual(t.a, 0);
-          assert.ok(!(t.a === 1 && (t.l === 2 || t.l === 6)) && !(t.a === -1 && (t.l === 0 || t.l === 3)), NAME(t.l, t.a));
-          if (n > 0 && t.l !== 2 && t.l !== 6) assert.equal(t.a, 1);
-          if (n < 0 && t.l !== 0 && t.l !== 3) assert.equal(t.a, -1);
-          otherFakes++;
-        }
-        if (acc[t.l] !== 0) changedTiles++; else otherTiles++;
-      }
-      if (changedTiles) assert.ok(Math.abs(changedFakes / changedTiles - F.changed) < 0.02, `${d} ${n}: ${changedFakes / changedTiles}`);
-      if (otherTiles) assert.ok(Math.abs(otherFakes / otherTiles - F.other) < 0.02, `${d} ${n} other: ${otherFakes / otherTiles}`);
-      total += changedFakes + otherFakes;
+  assert.deepEqual(C.DIFFICULTIES, ["normal", "hard", "veryhard"]);
+  assert.equal(C.FAKE.normal, 0);
+  for (const d of C.DIFFICULTIES) for (const n of G.STAGES) {
+    const acc = G.accOf(n);
+    let changedTiles = 0, fakes = 0;
+    for (let i = 0; i < 20000; i++) {
+      const t = G.makeTile(acc, rng, id++, C.FAKE[d]);
+      if (t.ok) assert.equal(t.a, acc[t.l]);
+      else { assert.notEqual(acc[t.l], 0, "fake of an unchanged letter"); assert.equal(t.a, 0); fakes++; }
+      if (acc[t.l] !== 0) changedTiles++;
     }
-    harder.push(total);
+    if (n === 0 || C.FAKE[d] === 0) assert.equal(fakes, 0, `${d} ${n}`);
+    else assert.ok(Math.abs(fakes / changedTiles - C.FAKE[d]) < 0.02, `${d} ${n}: ${fakes / changedTiles}`);
   }
-  // Easy: no fakes in C major; each step up has more fakes
-  assert.equal(C.FAKE.easy.other, 0);
-  assert.ok(C.FAKE.normal.other > 0, "Normal has fakes in C major too");
-  assert.ok(harder[0] < harder[1] && harder[1] < harder[2], String(harder));
+  assert.ok(C.FAKE.normal < C.FAKE.hard && C.FAKE.hard < C.FAKE.veryhard);
 });
 
 const tile = (l, ok = true) => ({ l, a: 0, ok });
@@ -107,7 +91,7 @@ test("collapse keeps the column order and refills from the top", () => {
   const grid = Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => ({ id: r * 6 + c, l: 0, a: 0, ok: true })));
   const kill = new Set([grid[5][0], grid[2][0]]);
   const above = [grid[0][0], grid[1][0], grid[3][0], grid[4][0]];
-  G.collapse(grid, kill, 0, G.accOf(0), rng, () => id++, { changed: 0, other: 0 });
+  G.collapse(grid, kill, G.accOf(0), rng, () => id++, 0);
   assert.deepEqual([grid[2][0], grid[3][0], grid[4][0], grid[5][0]], above);
   assert.ok(grid[0][0].id >= 100 && grid[1][0].id >= 100);
   assert.equal(grid[0][0].from, -2);
@@ -116,7 +100,7 @@ test("collapse keeps the column order and refills from the top", () => {
 
 test("fillBoard always has a move", () => {
   const rng = seeded(3); let id = 0;
-  for (const d of C.DIFFICULTIES) for (const n of G.STAGES) for (let i = 0; i < 20; i++) assert.ok(G.hasMove(G.fillBoard(n, G.accOf(n), rng, () => id++, C.FAKE[d])));
+  for (const d of C.DIFFICULTIES) for (const n of G.STAGES) for (let i = 0; i < 20; i++) assert.ok(G.hasMove(G.fillBoard(G.accOf(n), rng, () => id++, C.FAKE[d])));
 });
 
 test("scoring: 10·n·(n−1), double from an octave, time bonus, sweep of fakes from 5", () => {
@@ -133,7 +117,7 @@ test("scoring: 10·n·(n−1), double from an octave, time bonus, sweep of fakes
 
 test("records are kept per difficulty and key", () => {
   assert.equal(G.recordKey("hard", -3), "hard:-3");
-  assert.notEqual(G.recordKey("easy", 1), G.recordKey("normal", 1));
+  assert.notEqual(G.recordKey("hard", 1), G.recordKey("normal", 1));
 });
 
 test("pitch: the first note does not depend on the direction; a chain goes up or down by step", () => {
