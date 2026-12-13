@@ -24,7 +24,8 @@ import * as G from "../../public/notechain/game.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const ROOT = fileURLToPath(new URL("../../public/", import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : d; };
-const SEED = arg("--seed", 1), ROUNDS = arg("--rounds", 5);
+const SEED = arg("--seed", 1), ROUNDS = arg("--rounds", 5), ONLY = arg("--only", 0);
+const run = (k) => !ONLY || ONLY === k;
 const csp = (await readFile(join(ROOT, "_headers"), "utf8")).match(/Content-Security-Policy: (.*)/)[1];
 const TYPES = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
 // The test server: game.mjs gets a hook so a test can set the next boards (globalThis.__boards)
@@ -49,7 +50,7 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const BASE = `http://localhost:${server.address().port}`;
 const browser = await chromium.launch();
-let failures = 0, checks = 0;
+let failures = 0, checks = 0, shuffled = 0;
 const ok = (cond, msg) => { checks++; if (!cond) { failures++; console.error("FAIL:", msg); } else if (process.env.VERBOSE) console.log("ok:", msg); };
 
 async function newPage(seed) {
@@ -167,6 +168,10 @@ async function chainAndCheck(page, acc, cells, label, opts = {}) {
   const desc = `${label}: ${cells.length} from ${e.first} (${e.swept} fakes swept, ${e.twins} more ${e.first})`;
   ok(after - before === e.points, `${desc}: +${after - before}, expected +${e.points}`);
   const left = new Set(await survivors(page));
+  // No chain left after the clear: the board is shuffled (all new tiles), so which ones left cannot be told
+  if (left.size === 0 && (await page.locator(".float", { hasText: "Shuffle" }).count()) > 0) {
+    shuffled++; boardWhole(await readBoard(page, acc), label + " (shuffled after)"); return e;
+  }
   const wrongGone = [...b.g.keys()].flatMap((r) => [0, 1, 2, 3, 4, 5].map((c) => r + "," + c)).filter((k) => left.has(k) === e.gone.has(k));
   ok(wrongGone.length === 0, `${desc}: exactly the expected tiles left the board ${wrongGone.length ? "(wrong: " + wrongGone.join(" ") + ")" : ""}`);
   boardWhole(await readBoard(page, acc), label + " (after)");
@@ -177,7 +182,7 @@ const rnd = (() => { let s = SEED * 7919; return () => { s = (s * 16807) % 21474
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
 // ---------- 1. Random boards: every key and difficulty ----------
-{
+if (run(1)) {
   const { page, ctx, errors } = await newPage(SEED);
   const lengths = new Map(), dirs = { 1: 0, "-1": 0 };
   let swept = 0, twins = 0, chainsDone = 0;
@@ -208,7 +213,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 }
 
 // ---------- 2. Set boards ----------
-{
+if (run(2)) {
   const { page, ctx, errors } = await newPage(SEED + 1);
   await setDiff(page, "normal");
   // C major: an octave C … C (8), the first note in the chain again, more C above the chain (they fall first)
@@ -241,7 +246,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
     "D  F  A  B  C  D",
     "F  D  F  D  F  A",
     "D  F  D  F  D  F",
-    "F  D  F  A  F  D",
+    "E  F  G  A  F  D",
   ];
   await restart(page, [WRAP]);
   await chainAndCheck(page, acc, [[2, 2], [2, 3], [2, 4], [2, 5]], "up A B C D (B → C)", { countTwins: true });
@@ -315,7 +320,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 }
 
 // ---------- 3. Clears and the game's end, Restart, Home, pause ----------
-{
+if (run(3)) {
   const { page, ctx, errors } = await newPage(SEED + 2);
   const acc = G.accOf(0);
   const MANY_C = [
@@ -327,13 +332,19 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
     "G  C  G  E  C  E",
   ];
   const ch = [[2, 0], [2, 1], [2, 2]];
-  // Time runs out during the clear: all of its points (with the C that clear after) are in the result
+  // Time runs out during the clear: all of its points (with the C that clear after) are in the result.
+  // The fake clock stands still from here (only runFor moves it), so tracing takes no game time.
   await playKey(page, 0, [MANY_C]);
-  await tick(page, (C.TIME - 0.6) * 1000);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+  // Up to the moment the clock shows 1, then 0.4 s more: about 0.6 s left
+  await tick(page, (C.TIME - 3) * 1000);
+  while (+(await txt(page, "timeNum")) > 1) await tick(page, 50);
+  await tick(page, 400);
+  ok(+(await txt(page, "timeNum")) === 1, `time up during a clear: under a second left before the chain (${await txt(page, "timeNum")})`);
   let b = await readBoard(page, acc);
   const e = expect(b.g, ch);
   await trace(page, ch);
-  await tick(page, 400);
+  await tick(page, 800);
   ok(+(await txt(page, "timeNum")) === 0 && (await page.locator(".float", { hasText: "Time up" }).count()) === 1, "time up during a clear: “Time up!” shows at once");
   ok(!(await page.locator("#scrPlay").isHidden()), "time up during a clear: the clear goes on first");
   await tick(page, 6000); await page.waitForTimeout(300); await tick(page, 2000);
@@ -409,7 +420,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 }
 
 // ---------- 4. Reduced motion: no sparkles, the same points ----------
-{
+if (run(4)) {
   const { page, ctx, errors } = await newPage(SEED + 3);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const acc = G.accOf(-5);
@@ -426,5 +437,5 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 
 await browser.close();
 server.close();
-console.log(`${checks - failures}/${checks} checks passed`);
+console.log(`${checks - failures}/${checks} checks passed (${shuffled} clears left no chain, so the board was shuffled)`);
 if (failures) { console.error(`${failures} failed`); process.exit(1); }
