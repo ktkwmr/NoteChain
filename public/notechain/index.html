@@ -170,8 +170,13 @@
     @media (hover: hover) { .dseg button[aria-pressed="false"]:hover { background: var(--case3); } }
 
     /* Play screen: fills the screen under the toolbar (no scrolling); the board is the largest square that fits */
-    #scrPlay { height: calc(100dvh - var(--top-h) - 8px - 12px - env(safe-area-inset-bottom, 0px)); min-height: 300px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "side" "board"; gap: 8px; }
+    /* Play screen: as tall as its content (the case does not stretch to the bottom); the board is the
+       largest square that fits the width and the height left under the toolbar (--board-max, set by JS) */
+    #scrPlay { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: "side" "board"; gap: 8px; }
     .game.on-play { padding: 10px; border-radius: 20px; }
+    #safeProbe { position: fixed; left: 0; bottom: 0; width: 0; height: env(safe-area-inset-bottom, 0px); visibility: hidden; pointer-events: none; }
+    /* While playing, only the game (the rest of the page is out of sight anyway: no scrolling) */
+    html.playing .related, html.playing .intro, html.playing .site-foot { visibility: hidden; }
     .side { grid-area: side; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .keyband { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .keysig { flex: none; width: 104px; height: 53px; color: var(--g-ink); }
@@ -187,12 +192,15 @@
     .hud b.ok em { color: var(--gold); }
     .hud .time { text-align: right; min-width: 44px; }
     .hud .time.low b { color: var(--acc); }
-    .hud .gbtn { min-height: 40px; min-width: 40px; padding: 0 8px; border-radius: 11px; box-shadow: 0 3px 0 #160e1c; }
+    .tools { display: flex; gap: 8px; }
+    .tools .gbtn { min-height: 52px; min-width: 56px; padding: 0 10px; border-radius: 14px; }
+    .tools .gbtn svg { width: 24px; height: 24px; }
+    .tools .shuf { flex: 1 1 auto; font-size: 17px; }
     .bar { height: 8px; border-radius: 8px; background: var(--well); overflow: hidden; }
     .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff5d73, #ffa94d); border-radius: 8px; transform-origin: left; }
     .bar.low i { background: var(--acc); }
-    .boardwrap { grid-area: board; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
-    #board { position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); border-radius: 18px; background: var(--well); box-shadow: inset 0 3px 10px rgba(0,0,0,.5); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; overscroll-behavior: none; }
+    .boardwrap { grid-area: board; min-width: 0; container-type: inline-size; display: flex; justify-content: center; }
+    #board { position: relative; width: min(100cqw, var(--board-max, 100cqw)); height: min(100cqw, var(--board-max, 100cqw)); border-radius: 18px; background: var(--well); box-shadow: inset 0 3px 10px rgba(0,0,0,.5); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; overscroll-behavior: none; }
     .tile { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); transition: transform .26s cubic-bezier(.3, 1.35, .5, 1); will-change: transform; }
     .tile .t { position: absolute; inset: 5%; border-radius: 24%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(var(--cs) * .34); line-height: 1; color: #1d1320; background: var(--c); box-shadow: inset 0 calc(var(--cs) * -.07) 0 rgba(0,0,0,.16), inset 0 calc(var(--cs) * .04) 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); transition: transform .12s, box-shadow .12s; letter-spacing: -.02em; white-space: nowrap; }
     .tile .t .a { font-size: 1.15em; margin-left: .02em; }
@@ -223,9 +231,12 @@
     /* The longest chain of the game, on the result screen */
     .endstaff { background: var(--case2); border-radius: 14px; padding: 2px 8px; color: var(--g-ink); }
     .endstaff svg { display: block; width: 100%; height: auto; }
+    .result .share { background: #4a3858; }
+    .result .share-msg { font-size: 13px; min-height: 0; }
+    .result .share-msg:empty { display: none; }
     /* Landscape phones, tablets, and computers: the board on the left, the rest on the right */
     @media (orientation: landscape) and (min-width: 560px) {
-      #scrPlay { grid-template-columns: minmax(0, 1fr) minmax(250px, 340px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "board side" "board ."; column-gap: 14px; }
+      #scrPlay { grid-template-columns: minmax(0, 1fr) minmax(250px, 340px); grid-template-rows: auto; grid-template-areas: "board side"; column-gap: 14px; align-items: start; }
       .boardwrap { justify-content: flex-end; }
       .keysig { width: 116px; height: 59px; }
     }
@@ -311,6 +322,7 @@
   </header>
 
   <main class="canvas">
+    <div id="safeProbe" aria-hidden="true"></div>
     <section class="game" id="app" aria-live="off">
       <!-- 1. Home -->
       <div id="scrHome">
@@ -377,11 +389,14 @@
           <div class="hud">
             <div class="score"><small data-i18n="hud.score">Score / best</small><b id="score">0</b></div>
             <div class="time" id="timeBox"><small data-i18n="hud.time">Time</small><b id="timeNum">60</b></div>
+          </div>
+          <div class="bar" id="bar"><i id="barFill"></i></div>
+          <div class="tools">
+            <button type="button" class="gbtn shuf" id="shuffleBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 4.6c1.1 1.7 2.3 2.7 4.3 2.7H21"></path><path d="M3 17h3.5c1.4 0 2.4-.5 3.2-1.4"></path><path d="M14.3 8.4c.8-.9 1.8-1.4 3.2-1.4H21"></path><path d="M18 4l3 3-3 3"></path><path d="M18 14l3 3-3 3"></path></svg><span data-i18n="hud.shuffle">Shuffle</span></button>
             <button type="button" class="gbtn" id="pauseBtn" aria-label="Pause" data-i18n-attr="aria-label:hud.pause"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg></button>
             <button type="button" class="gbtn" id="restartBtn" aria-label="Start over" data-i18n-attr="aria-label:hud.restart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></button>
             <button type="button" class="gbtn" id="mapBtn" aria-label="Home" data-i18n-attr="aria-label:hud.stages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h5v-6h4v6h5V10"></path></svg></button>
           </div>
-          <div class="bar" id="bar"><i id="barFill"></i></div>
         </div>
         <div class="boardwrap">
           <div id="board" role="img" aria-label="Board: trace the tiles in scale order" data-i18n-attr="aria-label:board.label">
@@ -404,8 +419,10 @@
           <p class="rk" id="endKey"></p>
           <div class="big" id="endScore">0</div>
           <p id="endNew"></p>
-          <div class="endstaff" id="endStaff"></div>
           <p id="endStats"></p>
+          <div class="endstaff" id="endStaff"></div>
+          <button type="button" class="gbtn share" id="shareBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 8l5-5 5 5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg><span data-i18n="end.share">Share</span></button>
+          <p class="share-msg" id="shareMsg" role="status"></p>
           <button type="button" class="gbtn go" id="againBtn" data-i18n="end.again">Play again</button>
           <button type="button" class="gbtn" id="toMapBtn" data-i18n="end.map">Choose a key</button>
         </div>
@@ -449,7 +466,7 @@
     <div class="help-body">
       <ol class="help-list" data-i18n-html="help.body">
         <li><b>Trace</b> – Start on a tile and slide to a neighbouring tile (diagonals too) whose note is next in the scale: C → D → E, or down: G → F → E. B → C and C → B link too. The second tile sets the direction. Slide back one tile to undo it.</li>
-        <li><b>Clear</b> – Lift your finger on three or more tiles to clear them. The tiles above fall and new ones come in. If no chain is left on the board, it is shuffled.</li>
+        <li><b>Clear</b> – Lift your finger on three or more tiles to clear them. The tiles above fall and new ones come in. If no chain is left on the board, it is shuffled; the Shuffle button under the time bar shuffles it any time.</li>
         <li><b>Fakes</b> – On Hard and Very hard, some tiles are fakes, in the same colour as the real ones: the notes the key changes also appear without the change. in G major, F♯ is real and F is a fake. A fake does not link (it shakes red and buzzes). The key signature above the board tells you which notes take a sharp or flat.</li>
         <li><b>Score</b> – 10 × n × (n − 1) points for n tiles (3: 60, 4: 120, 5: 200 …). 8 or more: double (octave). 5 or more also clear the fakes next to the chain (30 each).</li>
         <li><b>Keys and difficulty</b> – Pick any of the 15 major keys and a difficulty (Normal: no fakes; Hard: 15% of the notes the key changes are fakes; Very hard: 32%). 60 seconds per game. Your best score is kept for each key and difficulty: try to beat it. In the key list, tap a key to see and hear its scale.</li>
@@ -570,6 +587,7 @@
           "hud.score": "Score / best",
           "hud.time": "Time",
           "hud.pause": "Pause",
+          "hud.shuffle": "Shuffle",
           "hud.restart": "Start over",
           "hud.stages": "Home",
           "board.label": "Board: trace the tiles in scale order",
@@ -587,7 +605,13 @@
           "end.toBest": "{d} more to beat your best",
           "end.tie": "Same as your best!",
           "end.prev": "Best {b}",
-          "end.key": "{key} · {diff} · game {n}",
+          "end.key": "{key} · {diff}",
+          "end.share": "Share",
+          "share.text": "I scored {score} in {key} ({diff}) on NoteChain!",
+          "share.saved": "Image saved and link copied.",
+          "share.copied": "Link copied.",
+          "share.image": "Image saved.",
+          "share.fail": "Could not share.",
           "float.best": "New best!",
           "end.stats": "Longest chain {n} · Chains cleared {c}",
           "end.chain": "Longest chain: {list}",
@@ -608,7 +632,7 @@
           "names.doremi": "Do,Re,Mi,Fa,Sol,La,Ti",
           "key.sharpNames": "C,G,D,A,E,B,F♯,C♯",
           "key.flatNames": "C,F,B♭,E♭,A♭,D♭,G♭,C♭",
-          "help.body": "<li><b>Trace</b> – Start on a tile and slide to a neighbouring tile (diagonals too) whose note is next in the scale: C → D → E, or down: G → F → E. B → C and C → B link too. The second tile sets the direction. Slide back one tile to undo it.</li>\n        <li><b>Clear</b> – Lift your finger on three or more tiles to clear them. The tiles above fall and new ones come in. If no chain is left on the board, it is shuffled.</li>\n        <li><b>Fakes</b> – On Hard and Very hard, some tiles are fakes, in the same colour as the real ones: the notes the key changes also appear without the change. in G major, F♯ is real and F is a fake. A fake does not link (it shakes red and buzzes). The key signature above the board tells you which notes take a sharp or flat.</li>\n        <li><b>Score</b> – 10 × n × (n − 1) points for n tiles (3: 60, 4: 120, 5: 200 …). 8 or more: double (octave). 5 or more also clear the fakes next to the chain (30 each).</li>\n        <li><b>Keys and difficulty</b> – Pick any of the 15 major keys and a difficulty (Normal: no fakes; Hard: 15% of the notes the key changes are fakes; Very hard: 32%). 60 seconds per game. Your best score is kept for each key and difficulty: try to beat it. In the key list, tap a key to see and hear its scale.</li>\n        <li><b>Settings</b> – Note names (C D E or Do Re Mi), colours, sound. Without colours or sound everything still works.</li>",
+          "help.body": "<li><b>Trace</b> – Start on a tile and slide to a neighbouring tile (diagonals too) whose note is next in the scale: C → D → E, or down: G → F → E. B → C and C → B link too. The second tile sets the direction. Slide back one tile to undo it.</li>\n        <li><b>Clear</b> – Lift your finger on three or more tiles to clear them. The tiles above fall and new ones come in. If no chain is left on the board, it is shuffled; the Shuffle button under the time bar shuffles it any time.</li>\n        <li><b>Fakes</b> – On Hard and Very hard, some tiles are fakes, in the same colour as the real ones: the notes the key changes also appear without the change. in G major, F♯ is real and F is a fake. A fake does not link (it shakes red and buzzes). The key signature above the board tells you which notes take a sharp or flat.</li>\n        <li><b>Score</b> – 10 × n × (n − 1) points for n tiles (3: 60, 4: 120, 5: 200 …). 8 or more: double (octave). 5 or more also clear the fakes next to the chain (30 each).</li>\n        <li><b>Keys and difficulty</b> – Pick any of the 15 major keys and a difficulty (Normal: no fakes; Hard: 15% of the notes the key changes are fakes; Very hard: 32%). 60 seconds per game. Your best score is kept for each key and difficulty: try to beat it. In the key list, tap a key to see and hear its scale.</li>\n        <li><b>Settings</b> – Note names (C D E or Do Re Mi), colours, sound. Without colours or sound everything still works.</li>",
           "privacy.body": "<li><b>No accounts, nothing uploaded</b> – The game runs in your browser. Nothing you do in it is sent anywhere.</li>\n        <li><b>Saved in your browser</b> – Your settings, the difficulty and the key you last played, and your best score and number of games for each key and difficulty are saved in this browser (localStorage) so they are there next time. “Reset all records” in Settings removes the records; clearing this site's data in your browser removes everything.</li>\n        <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>\n        <li><b>Contact</b> – Questions and feedback: <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>.</li>\n        <li><b>Full policy</b> – See the <a href=\"/notechain/privacy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">about this site</a>.</li>",
           "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/NoteChain/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT License</a> · Music symbols from Bravura (SIL Open Font License) · <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>",
           "intro.title": "Music puzzle game: trace the notes of the scale and learn every major key",
@@ -676,6 +700,7 @@
           "hud.score": "スコア / ベスト",
           "hud.time": "残り",
           "hud.pause": "一時停止",
+          "hud.shuffle": "シャッフル",
           "hud.restart": "やり直す",
           "hud.stages": "ホーム",
           "board.label": "盤面：タイルをドレミの順になぞります",
@@ -693,7 +718,13 @@
           "end.toBest": "ベストまであと {d}",
           "end.tie": "ベストと同点！",
           "end.prev": "ベスト {b}",
-          "end.key": "{key} ・ {diff} ・ {n}回目",
+          "end.key": "{key} ・ {diff}",
+          "end.share": "シェア",
+          "share.text": "NoteChain（ドレミつなぎ）の{key}・{diff}で{score}点！",
+          "share.saved": "画像を保存して、リンクをコピーしました。",
+          "share.copied": "リンクをコピーしました。",
+          "share.image": "画像を保存しました。",
+          "share.fail": "シェアできませんでした。",
           "float.best": "ベスト更新！",
           "end.stats": "最長 {n}音 ・ 消した回数 {c}",
           "end.chain": "いちばん長いつながり：{list}",
@@ -714,7 +745,7 @@
           "names.doremi": "ド,レ,ミ,ファ,ソ,ラ,シ",
           "key.sharpNames": "ハ長調,ト長調,ニ長調,イ長調,ホ長調,ロ長調,嬰ヘ長調,嬰ハ長調",
           "key.flatNames": "ハ長調,ヘ長調,変ロ長調,変ホ長調,変イ長調,変ニ長調,変ト長調,変ハ長調",
-          "help.body": "<li><b>なぞる</b> – タイルから押し始め、となり合うタイル（ななめもOK）へ、<b>ドレミの順</b>に指をすべらせます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもOK。シ→ド、ド→シもつながります。向きは2枚目で決まります。1つ前のタイルに戻ると、最後の1枚を取り消せます。</li>\n        <li><b>消す</b> – 3枚以上つないで指を離すと消えます。上のタイルが落ちて、新しいタイルが補充されます。つなげる手がなくなると自動でシャッフルします。</li>\n        <li><b>ニセモノ</b> – ハードとベリーハードでは、調号で変わる音に<b>変わる前のニセモノ</b>が本物と同じ色で混ざります（ト長調なら「ファ♯」が本物で「ファ」がニセモノ）。ニセモノにはつなげられません（赤く揺れてブザーが鳴ります）。どの音に♯・♭がつくかは、盤面の上の調号で分かります。</li>\n        <li><b>得点</b> – n枚で 10 × n × (n − 1) 点（3枚60、4枚120、5枚200…）。8枚以上（1オクターブ）は2倍。5枚以上で、となりのニセモノもまとめて消えます（1枚30点）。</li>\n        <li><b>調と難易度</b> – 15の長調から好きな調を選び、難易度（ノーマル：ニセモノなし、ハード：調号で変わる音の15%がニセモノ、ベリーハード：32%）を選びます。1回60秒。調と難易度ごとにベストスコアを記録するので、それを超えることを目指します。調の一覧で調を選ぶと、その調の音階を見て、聞くことができます。</li>\n        <li><b>設定</b> – 音名の表記（ドレミ／CDE）、色分け、音。色や音がなくても遊べます。</li>",
+          "help.body": "<li><b>なぞる</b> – タイルから押し始め、となり合うタイル（ななめもOK）へ、<b>ドレミの順</b>に指をすべらせます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもOK。シ→ド、ド→シもつながります。向きは2枚目で決まります。1つ前のタイルに戻ると、最後の1枚を取り消せます。</li>\n        <li><b>消す</b> – 3枚以上つないで指を離すと消えます。上のタイルが落ちて、新しいタイルが補充されます。つなげる手がなくなると自動でシャッフルします。時間のバーの下の「シャッフル」でいつでも並べ替えられます。</li>\n        <li><b>ニセモノ</b> – ハードとベリーハードでは、調号で変わる音に<b>変わる前のニセモノ</b>が本物と同じ色で混ざります（ト長調なら「ファ♯」が本物で「ファ」がニセモノ）。ニセモノにはつなげられません（赤く揺れてブザーが鳴ります）。どの音に♯・♭がつくかは、盤面の上の調号で分かります。</li>\n        <li><b>得点</b> – n枚で 10 × n × (n − 1) 点（3枚60、4枚120、5枚200…）。8枚以上（1オクターブ）は2倍。5枚以上で、となりのニセモノもまとめて消えます（1枚30点）。</li>\n        <li><b>調と難易度</b> – 15の長調から好きな調を選び、難易度（ノーマル：ニセモノなし、ハード：調号で変わる音の15%がニセモノ、ベリーハード：32%）を選びます。1回60秒。調と難易度ごとにベストスコアを記録するので、それを超えることを目指します。調の一覧で調を選ぶと、その調の音階を見て、聞くことができます。</li>\n        <li><b>設定</b> – 音名の表記（ドレミ／CDE）、色分け、音。色や音がなくても遊べます。</li>",
           "privacy.body": "<li><b>アカウントなし・送信なし</b> – ゲームはブラウザの中で動きます。遊んだ内容はどこにも送りません。</li>\n        <li><b>ブラウザに保存するもの</b> – 設定、最後に遊んだ調と難易度、調と難易度ごとのベストスコアと遊んだ回数を、次回のためにこのブラウザ（localStorage）に保存します。設定の「記録をすべて消す」で記録を消せます。ブラウザでこのサイトのデータを消すと、すべて消えます。</li>\n        <li><b>サーバーのログと閲覧数</b> – このサイトは Cloudflare で配信しています。運営とセキュリティのため、通常のアクセスログ（IP アドレス、日時、開いたページなど）が残ります。Cloudflare Web Analytics で、Cookie を使わずに閲覧数を数えています（ページの URL、参照元、ブラウザの情報、読み込み時間）。</li>\n        <li><b>お問い合わせ</b> – ご質問・ご意見は <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a> へ。</li>\n        <li><b>詳しくは</b> – <a href=\"/notechain/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>と<a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>をご覧ください。</li>",
           "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/NoteChain/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT ライセンス</a> · 音楽記号は Bravura（SIL Open Font License）の字形 · <a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>",
           "intro.title": "音楽パズルゲーム：ドレミの順になぞって、すべての長調の音階を覚える",
@@ -802,14 +833,21 @@
         ["scrHome", "scrKeys", "scrKey", "scrPlay", "scrResult"].forEach((s) => { $(s).hidden = s !== id; });
         $("app").classList.toggle("on-play", id === "scrPlay");
         document.documentElement.classList.toggle("playing", id === "scrPlay");
-        if (id === "scrPlay") window.scrollTo(0, 0);
+        if (id === "scrPlay") { window.scrollTo(0, 0); fitBoard(); }
         else {
           const top = $("app").getBoundingClientRect().top;
           if (top < 0) $("app").scrollIntoView({ block: "start" });
         }
       }
-      // The toolbar's height, for the height of the play screen
-      new ResizeObserver(() => document.documentElement.style.setProperty("--top-h", $("topbar").offsetHeight + "px")).observe($("topbar"));
+      // The board: as large as fits under what is above it, down to the bottom of the window
+      function fitBoard() {
+        if ($("scrPlay").hidden) return;
+        const wrap = board.parentElement, safe = $("safeProbe").offsetHeight;
+        const avail = window.innerHeight - wrap.getBoundingClientRect().top - 10 - 12 - safe;
+        document.documentElement.style.setProperty("--board-max", Math.max(200, Math.floor(avail)) + "px");
+      }
+      window.addEventListener("resize", fitBoard);
+      new ResizeObserver(fitBoard).observe($("topbar"));
 
       // ---------- Home ----------
       function renderHome() {
@@ -978,6 +1016,11 @@
         clearEls(); grid = G.fillBoard(acc, rng, newId, C.FAKE[diff]); render();
         floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.shuffle"), true);
       }
+
+      $("shuffleBtn").addEventListener("click", () => {
+        if (!canTrace() || tutorial) return;
+        clearPath(); lastBad = null; shuffle();
+      });
 
       // ---------- Tracing ----------
       // pointermove only picks a cell near its centre (so a diagonal does not catch the neighbour it passes)
@@ -1182,9 +1225,57 @@
       // The longest chain of the game on a staff (none: nothing shown)
       function drawEndStaff() {
         const el = $("endStaff"), ch = bestChain;
-        el.hidden = !ch;
+        el.hidden = !ch; $("shareBtn").hidden = false;
         el.innerHTML = ch ? ST.renderChain(ch.tiles, ch.steps, { colors: S.colors, title: t("end.chain", { list: ch.tiles.map((x) => noteName(x.l, x.a)).join(" ") }) }) : "";
       }
+      // ---------- Share: a picture of the result and the link ----------
+      let lastNew = false;
+      const shareUrl = () => (document.querySelector('link[rel="canonical"]') || {}).href || location.href;
+      function loadImg(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
+      async function shareImage() {
+        const W = 1080, H = 1080, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        const g = cv.getContext("2d"), font = (w, px) => w + " " + px + "px ui-rounded, 'Hiragino Maru Gothic ProN', system-ui, sans-serif";
+        const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#33243f"); bg.addColorStop(1, "#211729");
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
+        g.textAlign = "center"; g.textBaseline = "alphabetic";
+        // Logo
+        g.font = font(800, 84);
+        const wN = g.measureText("Note").width, wC = g.measureText("Chain").width, x0 = (W - wN - wC) / 2;
+        g.textAlign = "left"; g.fillStyle = "#f6eefc"; g.fillText("Note", x0, 150); g.fillStyle = "#ffd43b"; g.fillText("Chain", x0 + wN, 150);
+        g.textAlign = "center";
+        g.fillStyle = "#c9b8d6"; g.font = font(700, 46); g.fillText(t("end.key", { key: keyName(stage), diff: diffName() }), W / 2, 250);
+        if (lastNew) { g.fillStyle = "#ffd43b"; g.font = font(800, 56); g.fillText(t("end.best"), W / 2, 340); }
+        g.fillStyle = "#f6eefc"; g.font = font(800, 230); g.fillText(String(score), W / 2, 580);
+        // The longest chain on a staff
+        if (bestChain) {
+          g.fillStyle = "rgba(255,255,255,.07)"; g.beginPath(); g.roundRect(70, 640, W - 140, 270, 36); g.fill();
+          const svg = ST.renderChain(bestChain.tiles, bestChain.steps, { colors: S.colors }).replace("<svg ", '<svg width="900" height="228" style="color:#f6eefc" ');
+          try { g.drawImage(await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)), 90, 661, 900, 228); } catch (e) {}
+        }
+        g.fillStyle = "#c9b8d6"; g.font = font(600, 36); g.fillText(shareUrl().replace(/^https?:\/\//, ""), W / 2, 1010);
+        return new Promise((ok) => cv.toBlob(ok, "image/png"));
+      }
+      async function share() {
+        const msg = $("shareMsg"); msg.textContent = "";
+        const text = t("share.text", { score, key: keyName(stage), diff: diffName() }), url = shareUrl();
+        let blob = null;
+        try { blob = await shareImage(); } catch (e) {}
+        const file = blob ? new File([blob], "notechain.png", { type: "image/png" }) : null;
+        try {
+          if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: text + "\n" + url }); return; }
+          if (navigator.share) { await navigator.share({ text, url }); return; }
+        } catch (e) { if (e && e.name === "AbortError") return; }
+        // No share sheet: save the picture and copy the text and link
+        let copied = false;
+        try { await navigator.clipboard.writeText(text + "\n" + url); copied = true; } catch (e) {}
+        if (blob) {
+          const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "notechain.png";
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+        msg.textContent = blob ? t(copied ? "share.saved" : "share.image") : copied ? t("share.copied") : t("share.fail");
+      }
+      $("shareBtn").addEventListener("click", share);
+
       function finish() {
         if (phase !== "play") return;
         stopClock(); phase = "result"; over = true; clearPath();
@@ -1193,7 +1284,8 @@
         STO.saveRecords(records);
         $("endTitle").textContent = prev === 0 ? t("end.first") : isNew ? t("end.best") : score === prev ? t("end.tie") : t("end.toBest", { d: prev - score });
         $("endTitle").classList.toggle("nb", isNew || prev === 0);
-        $("endKey").textContent = t("end.key", { key: keyName(stage), diff: diffName(), n: records[key].plays });
+        $("endKey").textContent = t("end.key", { key: keyName(stage), diff: diffName() });
+        $("shareMsg").textContent = ""; lastNew = isNew && prev > 0;
         $("endScore").textContent = score;
         $("endNew").textContent = t("end.prev", { b: records[key].best });
         $("endStats").textContent = t("end.stats", { n: maxChain, c: clears });
@@ -1207,6 +1299,7 @@
       $("restartBtn").addEventListener("click", () => { AU.ensureAudio(); start(); });
       $("mapBtn").addEventListener("click", showHome);
       new ResizeObserver(() => { if (grid.length && phase === "play") { render(); drawLine(); } }).observe(board);
+      new ResizeObserver(fitBoard).observe(document.querySelector("#scrPlay .side"));
 
       // ---------- Settings ----------
       function syncSettings() {
@@ -1216,7 +1309,7 @@
       function settingsChanged() {
         STO.saveSettings(S); syncSettings();
         if (phase === "play") { repaintAll(); drawKey(); if (tutorial) $("tip").textContent = t("tut.1", { a: noteName(0, 0), b: noteName(1, 0), c: noteName(2, 0) }); }
-        if (phase === "result") { drawEndStaff(); const r = recOf(stage); $("endKey").textContent = t("end.key", { key: keyName(stage), diff: diffName(), n: r.plays }); }
+        if (phase === "result") { drawEndStaff(); $("endKey").textContent = t("end.key", { key: keyName(stage), diff: diffName() }); }
         if (phase === "map") { renderHome(); renderKeys(); if (!$("scrKey").hidden) renderKey(); }
       }
       $("namesSeg").addEventListener("click", (e) => { const v = e.target.dataset.v; if (!v) return; S.names = v; settingsChanged(); });

@@ -17,8 +17,9 @@ const HEAD_W = GLYPHS.noteheadBlack.w * K;
 const SHARP_POS = [38, 35, 39, 36, 33, 37, 34]; // F5 C5 G5 D5 A4 E5 B4
 const FLAT_POS = [34, 37, 33, 36, 32, 35, 31]; // B4 E5 A4 D5 G4 C5 F4
 
-// Tile colours by letter (C D E F G A B); also used for the note heads
-export const COLORS = ["#ff6b6b", "#ffa94d", "#ffd43b", "#69db7c", "#38d9a9", "#4dabf7", "#b197fc"];
+// Tile colours by letter: C red, D orange, E yellow, F green, G light blue, A blue, B purple; also
+// used for the note heads
+export const COLORS = ["#ff6b6b", "#ffa94d", "#ffd43b", "#69db7c", "#66d9e8", "#5c7cfa", "#b197fc"];
 export const PLAIN = "#f3e7d6"; // every tile when colours are off
 
 const r = (v) => Math.round(v * 100) / 100;

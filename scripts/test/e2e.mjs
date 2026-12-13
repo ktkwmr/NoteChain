@@ -160,6 +160,12 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   const { chain: two } = findChain(await readBoard(page), CDE, C_MAJOR);
   await trace(page, two.slice(0, 2)); await settle(page);
   ok(parseInt(await txt(page, "score")) === before, `${L}: two tiles do not clear`);
+  // Shuffle: a new board
+  const before2 = (await readBoard(page)).map((x) => `${x.r}${x.c}${x.label}`).sort().join();
+  await page.click("#shuffleBtn"); await page.waitForTimeout(100);
+  ok((await readBoard(page)).map((x) => `${x.r}${x.c}${x.label}`).sort().join() !== before2, `${L}: the shuffle button shuffles the board`);
+  ok(parseInt(await txt(page, "score")) === before, `${L}: shuffling does not change the score`);
+  await settle(page);
   // Pause
   await page.click("#pauseBtn");
   const t0 = await txt(page, "timeNum");
@@ -181,9 +187,15 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok(saved["normal:0"] && saved["normal:0"].best === score && saved["normal:0"].plays === 1, `${L}: the best score and the play count are saved (normal:0)`);
   ok(await txt(page, "endTitle") === "First record!", `${L}: the first game is a first record`);
   ok(await page.locator("#endStaff svg").count() === 1 && (await page.getAttribute("#endStaff svg title", "textContent") ?? (await page.locator("#endStaff svg title").textContent())).startsWith("Longest chain: "), `${L}: the longest chain is drawn on a staff`);
-  ok((await txt(page, "endKey")).includes("C major · Normal · game 1"), `${L}: the result names the key, difficulty, and game`);
+  ok((await txt(page, "endKey")) === "C major · Normal", `${L}: the result names the key and difficulty (no game count)`);
   ok(await page.evaluate(() => getComputedStyle(document.documentElement).overflow) !== "hidden", `${L}: the page scrolls again on the result`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/result-${vp.width}.png` });
+  // Share: no share sheet here, so the picture is saved (and the link copied when allowed)
+  const dl = page.waitForEvent("download", { timeout: 5000 }).catch(() => null);
+  await page.click("#shareBtn");
+  const file = await dl;
+  ok(file && file.suggestedFilename() === "notechain.png" && /^Image saved/.test(await txt(page, "shareMsg")), `${L}: share saves a picture of the result`);
+  if (SHOTS && file && vp.width === 390) await file.saveAs(`${SHOTS}/share.png`);
   // Play again: the HUD shows the best to beat
   await page.click("#againBtn"); await tick(page, 300);
   ok((await page.locator("#score em").textContent()).includes(String(score || "—")), `${L}: play again shows the best to beat`);
