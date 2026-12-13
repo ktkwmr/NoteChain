@@ -45,7 +45,7 @@
 | 9-11 | ダイアログのフォーカス | ✅ | |
 | 9-12 | iOS 26 のステータスバー | ✅ | sticky の不透明なツールバー |
 | 9-14 | サイトのフッター | ✅ | |
-| 9-18 | 関連アプリへのリンク | ⚠️ | NoteFlash・Chord Transposer へのリンクは置いた。`related-apps.json` への追加とほかのアプリからのリンクは了承待ち |
+| 9-18 | 関連アプリへのリンク | ✅ | NoteFlash・Chord Transposer へ。`related-apps.json` に登録し、Vocal Ladder からリンク（2026-12-13） |
 | 9-19・9-20・9-22 | iPhone のマナーモード・音が出ないとき | ✅ | NoteFlash の `audio.mjs` と同じ。実機は 👤 |
 | 10 | 記事 | 対象外 | 人間が「やる」と言ったとき |
 | 11-1・11-2 | Cloudflare Web Analytics | ✅ | 同じ token |
