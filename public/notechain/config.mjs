@@ -22,5 +22,5 @@ export const SWEEP_FROM = 5; // a chain this long also clears the fake tiles nex
 export const SWEEP_POINTS = 30; // per fake tile cleared that way
 
 // Animation (ms)
-export const POP_MS = 180;
-export const FALL_MS = 260;
+export const POP_MS = 220;
+export const FALL_MS = 400;
