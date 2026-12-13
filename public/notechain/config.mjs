@@ -1,0 +1,26 @@
+// Game constants. The share of fake tiles and the time limit are still being tuned: change them here only.
+// There is no "clear": every key is open, and you play to beat your own best score (per key and difficulty).
+
+export const N = 6; // the board is N × N
+export const TIME = 60; // seconds per game
+
+// Difficulty: the share of fakes ("unclearable" tiles that do not link) among the tiles of the letters
+// the key signature changes (the letter without its ♯ / ♭: F in G major). Other letters are never fakes,
+// so C major has no fakes at any difficulty.
+export const DIFFICULTIES = ["normal", "hard", "veryhard"];
+export const DEFAULT_DIFFICULTY = "normal";
+export const FAKE = { normal: 0, hard: 0.15, veryhard: 0.32 };
+
+// Tracing
+export const MIN_CHAIN = 3; // tiles needed to clear
+export const HIT_RADIUS = 0.44; // pointermove only picks a cell within this share of a cell from its centre
+
+// Scoring
+export const POINTS = (n) => 10 * n * (n - 1); // 3 → 60, 4 → 120, 5 → 200, 6 → 300
+export const OCTAVE = 8; // a chain this long (or longer) scores double
+export const SWEEP_FROM = 5; // a chain this long also clears the fake tiles next to it
+export const SWEEP_POINTS = 30; // per fake tile cleared that way
+
+// Animation (ms)
+export const POP_MS = 180;
+export const FALL_MS = 260;
