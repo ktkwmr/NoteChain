@@ -1,9 +1,10 @@
-// The rules of NoteChain, without any DOM: keys (stages), tiles, which tiles link, scoring, and
-// unlocking. Random numbers come in as a function (rng) so the tests can repeat a board.
+// The rules of NoteChain, without any DOM: keys (stages), tiles, which tiles link, and scoring.
+// Random numbers come in as a function (rng) so the tests can repeat a board.
 //
 // Letters are 0–6 = C D E F G A B. A tile is { id, l (letter), a (−1 flat, 0, +1 sharp), ok }.
-// ok = false is a fake: the letter the key signature changes, but without the change
-// (in G major, F is a fake and F♯ is real).
+// ok = false is a fake, a note that is not in the key:
+//  - a letter the key signature changes, without the change (in G major, F is a fake and F♯ is real)
+//  - from the "normal" difficulty, another letter with a ♯ or ♭ the key does not have (F♯ in C major)
 
 import * as C from "./config.mjs";
 
@@ -14,7 +15,7 @@ const SHARP_TONIC = [0, 4, 1, 5, 2, 6, 3, 0]; // C G D A E B F♯ C♯
 const FLAT_TONIC = [0, 3, 6, 2, 5, 1, 4, 0]; // C F B♭ E♭ A♭ D♭ G♭ C♭
 const SEMI = [0, 2, 4, 5, 7, 9, 11];
 
-// Stages: 0 = C major, 1…7 = sharps, −1…−7 = flats
+// Keys ("stages"): 0 = C major, 1…7 = sharps, −1…−7 = flats. All of them can be played at any time.
 export const SHARP_ROUTE = [1, 2, 3, 4, 5, 6, 7];
 export const FLAT_ROUTE = [-1, -2, -3, -4, -5, -6, -7];
 export const STAGES = [0, ...SHARP_ROUTE, ...FLAT_ROUTE];
@@ -36,10 +37,19 @@ export function changed(n) {
   return (n > 0 ? SHARP_ORDER : FLAT_ORDER).slice(0, Math.abs(n)).map((l) => ({ l, a: acc[l] }));
 }
 
-export function makeTile(acc, rng, id) {
+// The accidental of a fake on a letter the key does not change: the "black key" spelling for the
+// side of the key (sharps in sharp keys, flats in flat keys; in C major either), never E♯ B♯ C♭ F♭
+export function otherFakeAcc(n, l, rng) {
+  const up = l !== 2 && l !== 6, down = l !== 0 && l !== 3; // E, B have no ♯ here; C, F no ♭
+  if (n > 0) return up ? 1 : -1;
+  if (n < 0) return down ? -1 : 1;
+  return up && down ? (rng() < 0.5 ? 1 : -1) : up ? 1 : -1;
+}
+export function makeTile(stage, acc, rng, id, fake = C.FAKE[C.DEFAULT_DIFFICULTY]) {
   const l = Math.floor(rng() * 7), ka = acc[l];
-  if (ka !== 0 && rng() < C.FAKE) return { id, l, a: 0, ok: false };
-  return { id, l, a: ka, ok: true };
+  if (ka !== 0) return rng() < fake.changed ? { id, l, a: 0, ok: false } : { id, l, a: ka, ok: true };
+  if (fake.other > 0 && rng() < fake.other) return { id, l, a: otherFakeAcc(stage, l, rng), ok: false };
+  return { id, l, a: 0, ok: true };
 }
 
 export function neighbors(r, c, n = C.N) {
@@ -90,13 +100,13 @@ export function hasMove(grid) {
 }
 
 // A full board with at least one move. from: the row each tile falls from (for the animation)
-export function fillBoard(acc, rng, nextId) {
+export function fillBoard(stage, acc, rng, nextId, fake) {
   let grid;
   do {
     grid = [];
     for (let r = 0; r < C.N; r++) {
       const row = [];
-      for (let c = 0; c < C.N; c++) { const t = makeTile(acc, rng, nextId()); t.from = r - C.N; row.push(t); }
+      for (let c = 0; c < C.N; c++) { const t = makeTile(stage, acc, rng, nextId(), fake); t.from = r - C.N; row.push(t); }
       grid.push(row);
     }
   } while (!hasMove(grid));
@@ -105,7 +115,7 @@ export function fillBoard(acc, rng, nextId) {
 
 // Clears the tiles in kill (a Set of tiles): the tiles above fall, new ones come in from the top.
 // Changes grid in place; new tiles get .from (the row they start from).
-export function collapse(grid, kill, acc, rng, nextId) {
+export function collapse(grid, kill, stage, acc, rng, nextId, fake) {
   const n = grid.length;
   for (let c = 0; c < n; c++) {
     const keep = [];
@@ -113,7 +123,7 @@ export function collapse(grid, kill, acc, rng, nextId) {
     const m = n - keep.length;
     for (let r = n - 1, i = 0; r >= 0; r--, i++) {
       if (i < keep.length) grid[r][c] = keep[i];
-      else { const t = makeTile(acc, rng, nextId()); t.from = r - m; grid[r][c] = t; }
+      else { const t = makeTile(stage, acc, rng, nextId(), fake); t.from = r - m; grid[r][c] = t; }
     }
   }
   return grid;
@@ -133,24 +143,8 @@ export function sweptFakes(grid, path) {
 // Points for a chain of n tiles (doubled from an octave) and the seconds it adds
 export const chainPoints = (n) => C.POINTS(n) * (n >= C.OCTAVE ? 2 : 1);
 export const timeBonus = (n) => (n >= C.TIME_BONUS_FROM ? n - 3 : 0);
-export const starsOf = (score) => C.STAR.filter((m) => score >= C.GOAL * m).length;
-export const starScore = (i) => Math.round(C.GOAL * C.STAR[i]);
-
-// Unlocking: C major is open; each stage opens when the one before it on its route has reached GOAL
-// (clearing C major opens both G major and F major)
-export const prevStage = (n) => (n === 0 ? null : n - Math.sign(n));
-export function unlocked(n, best) {
-  if (n === 0) return true;
-  return (best[prevStage(n)] || 0) >= C.GOAL;
-}
-// The stage after n on its route (from C major: G major; F major also opens), or null at the end
-export function nextStage(n) {
-  if (n === 0) return 1;
-  const m = n + Math.sign(n);
-  return Math.abs(m) <= 7 ? m : null;
-}
-// Stages a first clear of n opens
-export const opens = (n) => (n === 0 ? [1, -1] : nextStage(n) === null ? [] : [nextStage(n)]);
+// Records are kept per key and difficulty
+export const recordKey = (difficulty, stage) => difficulty + ":" + stage;
 
 // Pitch. A "step" is a diatonic position: 7 × octave + letter (C4 = 28, the same as on the staff).
 // The first tile of a chain starts between G3 and F4, so a chain that goes up and one that goes down

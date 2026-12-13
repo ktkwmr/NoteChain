@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // End-to-end check with Playwright (WEBAPP_BASELINE.md §12-9, 12-11): serves public/ on a local port with
 // the CSP of public/_headers, and at phone, small phone, computer, and landscape sizes:
-//  - the stage map, the first-time tutorial (trace C D E), real chains traced with the mouse, pause,
-//    the clock (Playwright's fake clock), the result screen, saved bests and unlocking after a reload
+//  - the key list (all 15 keys open), the first-time tutorial (trace C D E), real chains traced with the
+//    mouse, pause, the clock (Playwright's fake clock), the result screen, bests per key and difficulty
+//  - difficulty: Easy has no fakes in C major, Hard does; the old saved bests move to Normal
 //  - the play screen fits the window (no page scroll), the board is square
 //  - G major: F♯ is real, F is a fake that shakes; the key band lists the real sharps
 //  - settings (note names, colours), the Japanese page, the about / privacy pages
@@ -13,7 +14,7 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { GOAL, TIME } from "../../public/notechain/config.mjs";
+import { TIME } from "../../public/notechain/config.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const ROOT = fileURLToPath(new URL("../../public/", import.meta.url));
@@ -113,7 +114,8 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   const L = `${vp.width}×${vp.height}`;
   const { page, ctx, errors } = await newPage(vp);
   await page.waitForSelector(".st");
-  ok(await page.locator(".st:not(:disabled)").count() === 1, `${L}: only C major is open at first`);
+  ok(await page.locator(".st").count() === 15 && await page.locator(".st:disabled").count() === 0, `${L}: all 15 keys can be chosen`);
+  ok(await page.getAttribute('#diffSeg [data-v="normal"]', "aria-pressed") === "true", `${L}: Normal is the default difficulty`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/map-${vp.width}.png` });
   await page.click('.st[data-n="0"]');
   await tick(page, 400); await page.waitForTimeout(300);
@@ -162,24 +164,46 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok(!(await page.locator("#scrResult").isHidden()), `${L}: the result shows when time is up`);
   const score = parseInt(await txt(page, "endScore"));
   ok(score === before, `${L}: result score ${score}`);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.best") || "{}"));
-  ok(saved["0"] === score, `${L}: the best score is saved`);
-  ok(await page.locator("#nextBtn").isHidden() === (score < GOAL), `${L}: "Next stage" only after a clear`);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.records") || "{}"));
+  ok(saved["normal:0"] && saved["normal:0"].best === score && saved["normal:0"].plays === 1, `${L}: the best score and the play count are saved (normal:0)`);
+  ok(await txt(page, "endTitle") === "First record!", `${L}: the first game is a first record`);
+  ok((await txt(page, "endKey")).includes("C major · Normal · game 1"), `${L}: the result names the key, difficulty, and game`);
   ok(await page.evaluate(() => getComputedStyle(document.documentElement).overflow) !== "hidden", `${L}: the page scrolls again on the result`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/result-${vp.width}.png` });
+  // Play again: the HUD shows the best to beat
+  await page.click("#againBtn"); await tick(page, 300);
+  ok((await page.locator("#score em").textContent()).includes(String(score || "—")), `${L}: play again shows the best to beat`);
+  await page.click("#mapBtn");
+  ok((await page.locator('.st[data-n="0"] .bs').textContent()) === (score ? String(score) : "—"), `${L}: the key list shows the best`);
   ok(errors.length === 0, `${L}: no console errors or CSP violations ${errors.join(" | ")}`);
   await ctx.close();
 }
 
-// ---------- 2. Saved bests, unlocking, G major and fakes, settings ----------
+// ---------- 2. Old bests, difficulty, G major and fakes, settings ----------
 {
   const { page, ctx, errors } = await newPage({ width: 390, height: 844 }, "/notechain/", () => {
-    if (!localStorage.getItem("notechain.best")) { localStorage.setItem("notechain.best", JSON.stringify({ 0: 980 })); localStorage.setItem("notechain.tutorial", "true"); }
+    if (!localStorage.getItem("notechain.tutorial")) { localStorage.setItem("notechain.best", JSON.stringify({ 0: 980 })); localStorage.setItem("notechain.tutorial", "true"); }
   });
   await page.waitForSelector(".st");
-  const open = await page.$$eval(".st:not(:disabled)", (els) => els.map((e) => +e.dataset.n));
-  ok(JSON.stringify(open.sort()) === JSON.stringify([-1, 0, 1]), `clearing C major opens G major and F major (${open})`);
-  ok((await page.locator('.st[data-n="0"] .stars .s').count()) === 2, "980 points shows ★★");
+  ok((await page.locator('.st[data-n="0"] .bs').textContent()) === "980", "the first version's best (980) shows under Normal");
+  ok(await page.evaluate(() => localStorage.getItem("notechain.best") === null && JSON.parse(localStorage.getItem("notechain.records"))["normal:0"].best === 980), "the old bests move to notechain.records");
+  await page.click('#diffSeg [data-v="hard"]');
+  ok((await page.locator('.st[data-n="0"] .bs').textContent()) === "—" && (await txt(page, "diffNote")) === "Lots of fakes everywhere", "Hard: its own bests and its note");
+  // Hard: C major has ♯ / ♭ fakes
+  await page.click('.st[data-n="0"]'); await tick(page, 400); await page.waitForTimeout(300);
+  ok((await txt(page, "keyReal")) === "Every ♯ and ♭ is a fake · Hard", "Hard C major: the key band says every ♯ / ♭ is a fake");
+  let acc = false;
+  for (let i = 0; i < 5 && !acc; i++) {
+    acc = (await readBoard(page)).some((t) => /[♯♭]/.test(t.label));
+    if (!acc) { await page.click("#restartBtn"); await tick(page, 300); await page.waitForTimeout(300); }
+  }
+  ok(acc, "Hard C major: ♯ / ♭ fakes on the board");
+  await page.click("#mapBtn");
+  // Easy: C major has none
+  await page.click('#diffSeg [data-v="easy"]');
+  await page.click('.st[data-n="0"]'); await tick(page, 400); await page.waitForTimeout(300);
+  ok((await readBoard(page)).every((t) => !/[♯♭]/.test(t.label)) && (await txt(page, "keyReal")) === "No fakes in this key · Easy", "Easy C major: no fakes");
+  await page.click("#mapBtn");
   await page.click('.st[data-n="1"]');
   await tick(page, 400); await page.waitForTimeout(300);
   ok((await txt(page, "keyName")) === "G major" && (await txt(page, "keyReal")).includes("F♯"), "G major: key name and the real F♯");
@@ -207,7 +231,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   }
   ok(shook, "G major: tracing into a fake F shakes it");
   const labels = (await readBoard(page)).map((t) => t.label);
-  ok(labels.every((l) => !/♭/.test(l)), "G major: no flats on the board");
+  ok(labels.every((l) => !/♭/.test(l)), "Easy G major: no flats on the board");
   // Settings: Do Re Mi, colours off
   await page.click("#settingsBtn"); await page.click("#menuSettings");
   await page.click('#namesSeg [data-v="doremi"]'); await page.click('#colorsSeg [data-v="off"]');
@@ -220,7 +244,8 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   await page.click("#pauseOv #resumeBtn").catch(() => {});
   await page.reload(); await page.waitForSelector(".st");
   ok(await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.settings")).names) === "doremi", "settings are kept after a reload");
-  ok((await page.locator(".st.last").getAttribute("data-n")) === "1", "the last stage played is marked");
+  ok((await page.locator(".st.last").getAttribute("data-n")) === "1", "the last key played is marked");
+  ok(await page.getAttribute('#diffSeg [data-v="easy"]', "aria-pressed") === "true", "the difficulty is kept after a reload");
   ok(errors.length === 0, `stages and settings: no console errors ${errors.join(" | ")}`);
   await ctx.close();
 }
@@ -228,19 +253,20 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
 // ---------- 3. Japanese page, F♯ major with E♯, info pages ----------
 {
   const { page, ctx, errors } = await newPage({ width: 390, height: 844 }, "/notechain/ja/", () => {
-    localStorage.setItem("notechain.best", JSON.stringify({ 0: 700, 1: 700, 2: 700, 3: 700, 4: 700, 5: 700 }));
+    localStorage.setItem("notechain.records", JSON.stringify({ "normal:6": { best: 700, plays: 2 }, "bad:1": { best: 5 }, "hard:0": "x" }));
     localStorage.setItem("notechain.tutorial", "true");
   });
   await page.waitForSelector(".st");
   ok((await page.locator('.st[data-n="0"] b').textContent()) === "ハ長調", "ja: ハ長調 on the map");
   ok((await page.locator("h1").textContent()).startsWith("音楽パズルゲーム"), "ja: the description is Japanese in the HTML");
+  ok((await page.locator('.st[data-n="6"] .bs').textContent()) === "700" && (await page.locator('#diffSeg [aria-pressed="true"]').textContent()) === "ふつう", "ja: the saved best, ふつう");
   await page.click('.st[data-n="6"]');
   await tick(page, 400); await page.waitForTimeout(300);
   ok((await txt(page, "keyName")) === "嬰ヘ長調", "ja: 嬰ヘ長調");
   ok((await txt(page, "keyTonic")) === "主音：ファ♯（ファ♯から始まる音階）", "ja: the tonic line");
-  ok((await txt(page, "keyReal")) === "本物：ファ♯ ド♯ ソ♯ レ♯ ラ♯ ミ♯", "ja: the real notes, with ミ♯");
+  ok((await txt(page, "keyReal")) === "本物：ファ♯ ド♯ ソ♯ レ♯ ラ♯ ミ♯ · ふつう", "ja: the real notes, with ミ♯");
   const labels = new Set((await readBoard(page)).map((t) => t.label));
-  ok([...labels].every((l) => DRM.some((n) => l === n || l === n + "♯")), `ja: the tiles use ドレミ (${[...labels].join(" ")})`);
+  ok([...labels].every((l) => DRM.some((n) => l === n || l === n + "♯") || l === "シ♭"), `ja: the tiles use ドレミ (${[...labels].join(" ")})`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/ja-fsharp.png` });
   ok(errors.length === 0, `ja: no console errors ${errors.join(" | ")}`);
   for (const p of ["/notechain/about/", "/notechain/privacy/", "/notechain/ja/about/", "/notechain/ja/privacy/"]) {

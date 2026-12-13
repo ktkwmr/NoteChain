@@ -34,8 +34,8 @@ export default {
 <h2 id="storage">2. Data saved in your browser</h2>
 <p>The following data is saved in your browser's storage on your device (localStorage and the cache of the app's files). It is not sent to us.</p>
 <ul>
-  <li><b>Settings:</b> note names (C D E or Do Re Mi), colors, and sound on or off.</li>
-  <li><b>Records:</b> the best score of each stage (which also decides which stages are open), the last stage you played, and whether you have finished the tutorial.</li>
+  <li><b>Settings:</b> note names (C D E or Do Re Mi), colors, sound on or off, and the difficulty you chose.</li>
+  <li><b>Records:</b> the best score and the number of games for each key and difficulty, the last key you played, and whether you have finished the tutorial.</li>
   <li><b>App files:</b> the pages of this site you have opened, so the app starts quickly and works offline.</li>
 </ul>
 <p>“Reset all records” in Settings removes the records. To delete everything, clear this site's data (site data, cookies, and storage for ktkwmr.com) in your browser settings.</p>
@@ -92,8 +92,8 @@ export default {
 <h2 id="storage">2. ブラウザに保存するデータ</h2>
 <p>次のデータを、お使いの端末のブラウザ（localStorage とアプリのファイルのキャッシュ）に保存します。運営者には送られません。</p>
 <ul>
-  <li><b>設定:</b> 音名の表記（ドレミ／CDE）、色分け、音のオン・オフ。</li>
-  <li><b>記録:</b> ステージごとのベストスコア（どのステージが開いているかもこれで決まります）、最後に遊んだステージ、チュートリアルを終えたかどうか。</li>
+  <li><b>設定:</b> 音名の表記（ドレミ／CDE）、色分け、音のオン・オフ、選んだ難易度。</li>
+  <li><b>記録:</b> 調と難易度ごとのベストスコアと遊んだ回数、最後に遊んだ調、チュートリアルを終えたかどうか。</li>
   <li><b>アプリのファイル:</b> 開いたことのある本サイトのページ（すばやく起動し、オフラインでも使えるようにするため）。</li>
 </ul>
 <p>記録は設定の「記録をすべて消す」で消せます。すべてを消すには、ブラウザの設定で本サイト（ktkwmr.com）のデータ（サイトデータ・Cookie・ストレージ）を消してください。</p>

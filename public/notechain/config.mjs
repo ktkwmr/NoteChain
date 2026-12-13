@@ -1,11 +1,21 @@
-// Game constants. The goal, the share of fake tiles, and the time limit are still being tuned
-// (NOTECHAIN_SPEC §2): change them here only. The about / guide pages read them from this file too.
+// Game constants. The share of fake tiles and the time limit are still being tuned: change them here only.
+// There is no "clear": every key is open, and you play to beat your own best score (per key and difficulty).
 
 export const N = 6; // the board is N × N
 export const TIME = 90; // seconds per game
-export const GOAL = 600; // points to clear a stage (★1)
-export const STAR = [1, 1.6, 2.5]; // ★1 / ★2 / ★3 at GOAL × these (600 / 960 / 1500)
-export const FAKE = 0.32; // share of fake tiles among the letters the key signature changes
+
+// Difficulty: how many fake tiles ("unclearable" tiles that do not link).
+//  changed: share of fakes among the letters the key signature changes (the letter without its ♯ / ♭:
+//           F in G major)
+//  other:   share of fakes among the other letters (the letter with a ♯ / ♭ the key does not have:
+//           F♯ or B♭ in C major), so C major gets fakes too
+export const DIFFICULTIES = ["easy", "normal", "hard"];
+export const DEFAULT_DIFFICULTY = "normal";
+export const FAKE = {
+  easy: { changed: 0.15, other: 0 },
+  normal: { changed: 0.32, other: 0.06 },
+  hard: { changed: 0.45, other: 0.16 },
+};
 
 // Tracing
 export const MIN_CHAIN = 3; // tiles needed to clear

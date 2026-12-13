@@ -27,7 +27,7 @@ export default {
 
 <h2 id="contact">Contact</h2>
 <p>For questions, bug reports, and suggestions, please email <a href="mailto:ktkwmrdev@gmail.com">ktkwmrdev@gmail.com</a>, or open an issue on <a href="${ISSUES}" rel="noopener">GitHub Issues</a> (a GitHub account, free, is required).</p>
-<p>Issues are public. Do not include personal information. For a problem, your browser, your device, and the stage (key) you were playing help.</p>
+<p>Issues are public. Do not include personal information. For a problem, your browser, your device, and the key and difficulty you were playing help.</p>
 
 <h2 id="disclaimer">Disclaimer</h2>
 <ul>
@@ -68,7 +68,7 @@ export default {
 
 <h2 id="contact">お問い合わせ</h2>
 <p>ご質問・不具合の報告・ご要望は、<a href="mailto:ktkwmrdev@gmail.com">ktkwmrdev@gmail.com</a> へのメール、または <a href="${ISSUES}" rel="noopener">GitHub Issues</a>（GitHub のアカウント（無料）が必要です）でお送りください。</p>
-<p>Issues は公開されます。個人情報は書かないでください。不具合のときは、ブラウザ・端末と、遊んでいたステージ（調）を書いていただけると助かります。</p>
+<p>Issues は公開されます。個人情報は書かないでください。不具合のときは、ブラウザ・端末と、遊んでいた調と難易度を書いていただけると助かります。</p>
 
 <h2 id="disclaimer">免責事項</h2>
 <ul>
