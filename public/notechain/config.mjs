@@ -2,7 +2,7 @@
 // There is no "clear": every key is open, and you play to beat your own best score (per key and difficulty).
 
 export const N = 6; // the board is N × N
-export const TIME = 90; // seconds per game
+export const TIME = 60; // seconds per game
 
 // Difficulty: the share of fakes ("unclearable" tiles that do not link) among the tiles of the letters
 // the key signature changes (the letter without its ♯ / ♭: F in G major). Other letters are never fakes,
@@ -20,7 +20,6 @@ export const POINTS = (n) => 10 * n * (n - 1); // 3 → 60, 4 → 120, 5 → 200
 export const OCTAVE = 8; // a chain this long (or longer) scores double
 export const SWEEP_FROM = 5; // a chain this long also clears the fake tiles next to it
 export const SWEEP_POINTS = 30; // per fake tile cleared that way
-export const TIME_BONUS_FROM = 4; // a chain of n ≥ 4 adds n − 3 seconds
 
 // Animation (ms)
 export const POP_MS = 180;

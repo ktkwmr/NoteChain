@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // End-to-end check with Playwright (WEBAPP_BASELINE.md §12-9, 12-11): serves public/ on a local port with
 // the CSP of public/_headers, and at phone, small phone, computer, and landscape sizes:
-//  - the key list (all 15 keys open), the first-time tutorial (trace C D E), real chains traced with the
+//  - home (start, key, difficulty), the key list (all 15 keys), the key pages, the first-time tutorial (trace C D E), real chains traced with the
 //    mouse, pause, the clock (Playwright's fake clock), the result screen, bests per key and difficulty
 //  - difficulty: Normal has no fakes, Hard has fakes on the letters the key changes
 //  - the play screen fits the window (no page scroll), the board is square
@@ -50,6 +50,11 @@ async function newPage(viewport, path = "/notechain/", init = null) {
   return { page, ctx, errors };
 }
 const tick = (page, ms) => page.clock.runFor(ms);
+// Home → key list → the key's page → play
+async function playKey(page, n) {
+  await page.click("#homeKey"); await page.click(`.st[data-n="${n}"]`); await page.click("#kpPlay");
+  await tick(page, 400); await page.waitForTimeout(300);
+}
 const txt = (page, id) => page.evaluate((i) => document.getElementById(i).textContent, id);
 
 // The board as the page shows it: [{ r, c, label }] (positions from each tile's transform)
@@ -113,11 +118,15 @@ async function fits(page, label) {
 for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { width: 1280, height: 800 }, { width: 844, height: 390 }]) {
   const L = `${vp.width}×${vp.height}`;
   const { page, ctx, errors } = await newPage(vp);
-  await page.waitForSelector(".st");
-  ok(await page.locator(".st").count() === 15 && await page.locator(".st:disabled").count() === 0, `${L}: all 15 keys can be chosen`);
+  await page.waitForSelector("#startBtn");
+  ok(await txt(page, "homeName") === "C major" && await page.isVisible("#startBtn"), `${L}: home shows C major and Start`);
   ok(await page.getAttribute('#diffSeg [data-v="normal"]', "aria-pressed") === "true", `${L}: Normal is the default difficulty`);
+  await page.click("#homeKey");
+  ok(await page.locator(".st").count() === 15 && await page.locator(".st:disabled").count() === 0, `${L}: all 15 keys can be chosen`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/keys-${vp.width}.png` });
+  await page.click("#keysBack");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/map-${vp.width}.png` });
-  await page.click('.st[data-n="0"]');
+  await page.click("#startBtn");
   await tick(page, 400); await page.waitForTimeout(300);
   await fits(page, L);
   ok(!(await page.locator("#tip").isHidden()), `${L}: the tutorial tip shows`);
@@ -174,7 +183,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   await page.click("#againBtn"); await tick(page, 300);
   ok((await page.locator("#score em").textContent()).includes(String(score || "—")), `${L}: play again shows the best to beat`);
   await page.click("#mapBtn");
-  ok((await page.locator('.st[data-n="0"] .bs').textContent()) === (score ? String(score) : "—"), `${L}: the key list shows the best`);
+  ok(await txt(page, "homeBest") === (score ? `Best ${score}` : "No record yet"), `${L}: home shows the best`);
   ok(errors.length === 0, `${L}: no console errors or CSP violations ${errors.join(" | ")}`);
   await ctx.close();
 }
@@ -184,10 +193,10 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   const { page, ctx, errors } = await newPage({ width: 390, height: 844 }, "/notechain/", () => {
     if (!localStorage.getItem("notechain.tutorial")) { localStorage.setItem("notechain.records", JSON.stringify({ "normal:0": { best: 980, plays: 3 } })); localStorage.setItem("notechain.tutorial", "true"); }
   });
-  await page.waitForSelector(".st");
-  ok((await page.locator('.st[data-n="0"] .bs').textContent()) === "980", "Normal: the saved best (980)");
+  await page.waitForSelector("#startBtn");
+  ok(await txt(page, "homeBest") === "Best 980", "Normal: the saved best (980)");
   // Normal: G major has no fakes
-  await page.click('.st[data-n="1"]'); await tick(page, 400); await page.waitForTimeout(300);
+  await playKey(page, 1);
   ok((await txt(page, "keyReal")) === "No fakes in this key · Normal", "Normal G major: the key band says no fakes");
   let plain = false;
   for (let i = 0; i < 4; i++) {
@@ -197,8 +206,8 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok(!plain, "Normal G major: no plain F (fake) on the board");
   await page.click("#mapBtn");
   await page.click('#diffSeg [data-v="hard"]');
-  ok((await page.locator('.st[data-n="0"] .bs').textContent()) === "—" && (await txt(page, "diffNote")).includes("15%"), "Hard: its own bests and its note");
-  await page.click('.st[data-n="1"]');
+  ok(await txt(page, "homeName") === "G major" && await txt(page, "homeBest") === "No record yet", "Hard: its own bests; home keeps the last key");
+  await page.click("#startBtn");
   await tick(page, 400); await page.waitForTimeout(300);
   ok((await txt(page, "keyName")) === "G major" && (await txt(page, "keyReal")) === "Real: F♯ · Hard", "Hard G major: key name and the real F♯");
   ok(await page.locator("#keySig svg path").count() >= 3, "G major: the key band draws the clef, the sharp, and the tonic");
@@ -236,7 +245,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok(colours === 1, "colours off: every tile has the same colour");
   ok((await txt(page, "keyName")) === "Sol major", "key name follows the names (Sol major)");
   await page.click("#pauseOv #resumeBtn").catch(() => {});
-  await page.reload(); await page.waitForSelector(".st");
+  await page.reload(); await page.waitForSelector("#startBtn"); await page.click("#homeKey");
   ok(await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.settings")).names) === "doremi", "settings are kept after a reload");
   ok((await page.locator(".st.last").getAttribute("data-n")) === "1", "the last key played is marked");
   ok(await page.getAttribute('#diffSeg [data-v="hard"]', "aria-pressed") === "true", "the difficulty is kept after a reload");
@@ -251,11 +260,23 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
     localStorage.setItem("notechain.difficulty", JSON.stringify("veryhard"));
     localStorage.setItem("notechain.tutorial", "true");
   });
-  await page.waitForSelector(".st");
-  ok((await page.locator('.st[data-n="0"] b').textContent()) === "ハ長調", "ja: ハ長調 on the map");
+  await page.waitForSelector("#startBtn");
+  ok(await txt(page, "homeName") === "ハ長調" && await txt(page, "startBtn") === "スタート", "ja: home");
+  await page.click("#homeKey");
   ok((await page.locator("h1").textContent()).startsWith("音楽パズルゲーム"), "ja: the description is Japanese in the HTML");
   ok((await page.locator('.st[data-n="6"] .bs').textContent()) === "700" && (await page.locator('#diffSeg [aria-pressed="true"]').textContent()) === "ベリーハード", "ja: the saved best, ベリーハード");
   await page.click('.st[data-n="6"]');
+  // The key's page
+  ok(await txt(page, "kpName") === "嬰ヘ長調" && await txt(page, "kpFrom") === "ロ長調のミをミ♯にすると、嬰ヘ長調", "ja key page: name and how it differs from B major");
+  ok((await page.$$eval("#kpScale button", (b) => b.map((x) => x.textContent))).join(" ") === "ファ♯ ソ♯ ラ♯ シ ド♯ レ♯ ミ♯ ファ♯", "ja key page: the scale from the tonic");
+  ok((await txt(page, "kpFun")).includes("変ト長調"), "ja key page: the same sound as G♭ major");
+  await page.click("#kpNext");
+  ok(await txt(page, "kpName") === "嬰ハ長調" && (await txt(page, "kpFun")).includes("ミ♯"), "ja key page: next key");
+  await page.click("#kpListen"); await tick(page, 600);
+  ok(await page.locator("#kpScale button.on").count() === 1, "ja key page: listening lights the notes one by one");
+  await page.click("#kpPrev");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/ja-key6.png` });
+  await page.click("#kpPlay");
   await tick(page, 400); await page.waitForTimeout(300);
   ok((await txt(page, "keyName")) === "嬰ヘ長調", "ja: 嬰ヘ長調");
   ok((await txt(page, "keyTonic")) === "主音：ファ♯（ファ♯から始まる音階）", "ja: the tonic line");

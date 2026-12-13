@@ -131,9 +131,8 @@ export function sweptFakes(grid, path) {
   return out;
 }
 
-// Points for a chain of n tiles (doubled from an octave) and the seconds it adds
+// Points for a chain of n tiles (doubled from an octave)
 export const chainPoints = (n) => C.POINTS(n) * (n >= C.OCTAVE ? 2 : 1);
-export const timeBonus = (n) => (n >= C.TIME_BONUS_FROM ? n - 3 : 0);
 // Records are kept per key and difficulty
 export const recordKey = (difficulty, stage) => difficulty + ":" + stage;
 

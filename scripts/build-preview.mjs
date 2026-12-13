@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 const SLUG = "notechain";
 const NAME = "NoteChain";
 // For the Artifact gallery's search: what the page is and does
-const SEARCH = "A music puzzle game: trace neighbouring note tiles on a 6×6 board in scale order (C D E… or Do Re Mi, up or down) to clear them, against a 90-second clock. Pick any of the 15 major keys and a difficulty and beat your best score; on Hard and Very hard, fake notes that look the same but lack the key's sharp or flat are mixed in. The traced notes appear on a staff and play as tones. Similar to match-and-trace puzzles like Boggle.";
+const SEARCH = "A music puzzle game: trace neighbouring note tiles on a 6×6 board in scale order (C D E… or Do Re Mi, up or down) to clear them, against a 60-second clock. Pick any of the 15 major keys and a difficulty and beat your best score; on Hard and Very hard, fake notes that look the same but lack the key's sharp or flat are mixed in. The traced notes appear on a staff and play as tones. Similar to match-and-trace puzzles like Boggle.";
 // Files the page fetches or starts with a relative URL
 const FILES = ["THIRD_PARTY_LICENSES.md", "icons/icon.svg", "config.mjs", "game.mjs", "staff.mjs", "audio.mjs", "storage.mjs", "glyphs.mjs"];
 
