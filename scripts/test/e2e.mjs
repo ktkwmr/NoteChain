@@ -53,7 +53,8 @@ const tick = (page, ms) => page.clock.runFor(ms);
 // Home → key list → the key's page → play
 async function playKey(page, n) {
   await page.click("#homeKey"); await page.click(`.st[data-n="${n}"]`); await page.click("#kpPlay");
-  await tick(page, 400); await page.waitForTimeout(300);
+  await tick(page, 3400); await page.waitForTimeout(300); // after the 3-2-1
+
 }
 const txt = (page, id) => page.evaluate((i) => document.getElementById(i).textContent, id);
 
@@ -138,8 +139,9 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   await settle(page);
   ok((await txt(page, "score")).startsWith("60"), `${L}: C D E scores 60`);
   ok(await page.evaluate(() => localStorage.getItem("notechain.tutorial")) === "true", `${L}: the tutorial is saved as done`);
-  await tick(page, 2000);
-  ok(+(await txt(page, "timeNum")) < TIME, `${L}: the clock runs after the tutorial`);
+  ok(!(await page.locator("#countOv").isHidden()) && await txt(page, "timeNum") === String(TIME), `${L}: after the tutorial, a 3-2-1 countdown (clock still)`);
+  await tick(page, 5000);
+  ok(await page.locator("#countOv").isHidden() && +(await txt(page, "timeNum")) < TIME, `${L}: the clock runs after the countdown`);
   // Real chains
   let before = parseInt(await txt(page, "score"));
   for (let i = 0; i < 4; i++) {
@@ -196,20 +198,31 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   await page.waitForSelector("#startBtn");
   ok(await txt(page, "homeBest") === "Best 980", "Normal: the saved best (980)");
   // Normal: G major has no fakes
-  await playKey(page, 1);
-  ok((await txt(page, "keyReal")) === "No fakes in this key · Normal", "Normal G major: the key band says no fakes");
+  await page.click("#homeKey"); await page.click('.st[data-n="1"]'); await page.click("#kpPlay");
+  await tick(page, 400);
+  ok(!(await page.locator("#countOv").isHidden()) && await txt(page, "countNum") === "3", "start: the countdown shows 3");
+  await tick(page, 1000);
+  ok(await txt(page, "countNum") === "2" && await txt(page, "timeNum") === String(TIME), "countdown: 2, the clock waits");
+  const box0 = await page.locator("#board").boundingBox();
+  await page.mouse.click(box0.x + 20, box0.y + 20);
+  ok(!(await page.locator(".tile.on").count()), "countdown: the board does not take input");
+  await tick(page, 2000); await page.waitForTimeout(300);
+  ok(await page.locator("#countOv").isHidden(), "countdown: gone after 3 seconds");
+  await tick(page, 1100);
+  ok(+(await txt(page, "timeNum")) < TIME, "the clock runs after the countdown");
+  ok(!(await page.$("#keyReal")), "no fake hint on the play screen");
   let plain = false;
   for (let i = 0; i < 4; i++) {
     plain = plain || (await readBoard(page)).some((t) => t.label === "F");
-    await page.click("#restartBtn"); await tick(page, 300); await page.waitForTimeout(300);
+    await page.click("#restartBtn"); await tick(page, 3300); await page.waitForTimeout(300);
   }
   ok(!plain, "Normal G major: no plain F (fake) on the board");
   await page.click("#mapBtn");
   await page.click('#diffSeg [data-v="hard"]');
   ok(await txt(page, "homeName") === "G major" && await txt(page, "homeBest") === "No record yet", "Hard: its own bests; home keeps the last key");
   await page.click("#startBtn");
-  await tick(page, 400); await page.waitForTimeout(300);
-  ok((await txt(page, "keyName")) === "G major" && (await txt(page, "keyReal")) === "Real: F♯ · Hard", "Hard G major: key name and the real F♯");
+  await tick(page, 3400); await page.waitForTimeout(300);
+  ok((await txt(page, "keyName")) === "G major", "Hard G major: key name");
   ok(await page.locator("#keySig svg path").count() >= 3, "G major: the key band draws the clef, the sharp, and the tonic");
   // Find a fake F next to a real E or G (fits the order): it shakes
   let shook = false;
@@ -230,7 +243,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
         }
       }
     }
-    if (!shook) { await page.click("#restartBtn"); await tick(page, 300); await page.waitForTimeout(300); }
+    if (!shook) { await page.click("#restartBtn"); await tick(page, 3300); await page.waitForTimeout(300); }
   }
   ok(shook, "G major: tracing into a fake F shakes it");
   const labels = (await readBoard(page)).map((t) => t.label);
@@ -277,10 +290,9 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   await page.click("#kpPrev");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/ja-key6.png` });
   await page.click("#kpPlay");
-  await tick(page, 400); await page.waitForTimeout(300);
+  await tick(page, 3400); await page.waitForTimeout(300);
   ok((await txt(page, "keyName")) === "嬰ヘ長調", "ja: 嬰ヘ長調");
   ok((await txt(page, "keyTonic")) === "主音：ファ♯（ファ♯から始まる音階）", "ja: the tonic line");
-  ok((await txt(page, "keyReal")) === "本物：ファ♯ ド♯ ソ♯ レ♯ ラ♯ ミ♯ · ベリーハード", "ja: the real notes, with ミ♯");
   const labels = new Set((await readBoard(page)).map((t) => t.label));
   ok([...labels].every((l) => DRM.some((n) => l === n || l === n + "♯")), `ja: the tiles use ドレミ (${[...labels].join(" ")})`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/ja-fsharp.png` });

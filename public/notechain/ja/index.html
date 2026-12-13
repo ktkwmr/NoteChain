@@ -181,7 +181,6 @@
     .keytext { min-width: 0; line-height: 1.3; }
     .keytext b { display: block; font-size: 19px; line-height: 1.15; }
     .keytext span { display: block; font-size: 12px; color: var(--g-sub); }
-    .keytext .real { color: var(--gold); }
     .hud { display: flex; align-items: flex-end; gap: 8px; }
     .hud small { display: block; font-size: 11px; color: var(--g-sub); line-height: 1.2; }
     .hud .score { flex: 1 1 auto; min-width: 0; }
@@ -215,6 +214,12 @@
     @keyframes up { to { opacity: 0; margin-top: -50px; } }
     .board-ov { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; gap: 10px; padding: 16px; text-align: center; background: rgba(18, 12, 24, .92); }
     .board-ov h2 { margin: 0 0 4px; font-size: 26px; }
+    /* Countdown before the clock starts: the board shows faintly through it */
+    .board-ov.count { background: rgba(18, 12, 24, .62); }
+    .count b { font-size: min(40cqw, 140px); line-height: 1; font-weight: 800; color: var(--gold); text-shadow: 0 6px 0 rgba(0,0,0,.35); }
+    .count b.tick { animation: count .9s ease-out both; }
+    @keyframes count { from { transform: scale(1.6); opacity: 0; } 25% { transform: scale(1); opacity: 1; } to { transform: scale(.85); opacity: .85; } }
+    @media (prefers-reduced-motion: reduce) { .count b.tick { animation: none; } }
     .tip { position: absolute; left: 6px; right: 6px; top: 6px; z-index: 3; pointer-events: none; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.95); color: #1d1320; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
     .tip.bottom { top: auto; bottom: 6px; }
     .chain { grid-area: chain; background: var(--case2); border-radius: 14px; padding: 4px 8px 2px; min-width: 0; }
@@ -372,7 +377,7 @@
         <div class="side">
           <div class="keyband">
             <div class="keysig" id="keySig"></div>
-            <div class="keytext"><b id="keyName"></b><span id="keyTonic"></span><span class="real" id="keyReal"></span></div>
+            <div class="keytext"><b id="keyName"></b><span id="keyTonic"></span></div>
           </div>
           <div class="hud">
             <div class="score"><small data-i18n="hud.score">スコア / ベスト</small><b id="score">0</b></div>
@@ -387,6 +392,7 @@
           <div id="board" role="img" aria-label="盤面：タイルをドレミの順になぞります" data-i18n-attr="aria-label:board.label">
             <svg id="line" aria-hidden="true"></svg>
             <p class="tip" id="tip" hidden></p>
+            <div class="board-ov count" id="countOv" hidden><b id="countNum" aria-live="assertive">3</b></div>
             <div class="board-ov" id="pauseOv" hidden>
               <h2 data-i18n="pause.title">一時停止中</h2>
               <button type="button" class="gbtn go" id="resumeBtn" data-i18n="pause.resume">つづける</button>
@@ -447,7 +453,7 @@
     <div class="help-body">
       <ol class="help-list" data-i18n-html="help.body"><li><b>なぞる</b> – タイルから押し始め、となり合うタイル（ななめもOK）へ、<b>ドレミの順</b>に指をすべらせます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもOK。シ→ド、ド→シもつながります。向きは2枚目で決まります。1つ前のタイルに戻ると、最後の1枚を取り消せます。</li>
         <li><b>消す</b> – 3枚以上つないで指を離すと消えます。上のタイルが落ちて、新しいタイルが補充されます。つなげる手がなくなると自動でシャッフルします。</li>
-        <li><b>ニセモノ</b> – ハードとベリーハードでは、調号で変わる音に<b>変わる前のニセモノ</b>が本物と同じ色で混ざります（ト長調なら「ファ♯」が本物で「ファ」がニセモノ）。ニセモノにはつなげられません（赤く揺れてブザーが鳴ります）。本物の♯・♭は盤面の上に出ています。</li>
+        <li><b>ニセモノ</b> – ハードとベリーハードでは、調号で変わる音に<b>変わる前のニセモノ</b>が本物と同じ色で混ざります（ト長調なら「ファ♯」が本物で「ファ」がニセモノ）。ニセモノにはつなげられません（赤く揺れてブザーが鳴ります）。どの音に♯・♭がつくかは、盤面の上の調号で分かります。</li>
         <li><b>得点</b> – n枚で 10 × n × (n − 1) 点（3枚60、4枚120、5枚200…）。8枚以上（1オクターブ）は2倍。5枚以上で、となりのニセモノもまとめて消えます（1枚30点）。</li>
         <li><b>調と難易度</b> – 15の長調から好きな調を選び、難易度（ノーマル：ニセモノなし、ハード：調号で変わる音の15%がニセモノ、ベリーハード：32%）を選びます。1回60秒。調と難易度ごとにベストスコアを記録するので、それを超えることを目指します。調の一覧で調を選ぶと、その調の音階を見て、聞くことができます。</li>
         <li><b>設定</b> – 音名の表記（ドレミ／CDE）、色分け、音。色や音がなくても遊べます。</li></ol>
@@ -560,8 +566,6 @@
           "sig.flat": "{n}♭",
           "key.major": "{t} major",
           "key.tonic": "Tonic: {t} (the scale starts on {t})",
-          "key.real": "Real: {list}",
-          "key.noFake": "No fakes in this key",
           "key.title": "{key}: key signature and tonic",
           "hud.score": "Score / best",
           "hud.time": "Time",
@@ -609,7 +613,7 @@
           "names.doremi": "Do,Re,Mi,Fa,Sol,La,Ti",
           "key.sharpNames": "C,G,D,A,E,B,F♯,C♯",
           "key.flatNames": "C,F,B♭,E♭,A♭,D♭,G♭,C♭",
-          "help.body": "<li><b>Trace</b> – Start on a tile and slide to a neighbouring tile (diagonals too) whose note is next in the scale: C → D → E, or down: G → F → E. B → C and C → B link too. The second tile sets the direction. Slide back one tile to undo it.</li>\n        <li><b>Clear</b> – Lift your finger on three or more tiles to clear them. The tiles above fall and new ones come in. If no chain is left on the board, it is shuffled.</li>\n        <li><b>Fakes</b> – On Hard and Very hard, some tiles are fakes, in the same colour as the real ones: the notes the key changes also appear without the change. in G major, F♯ is real and F is a fake. A fake does not link (it shakes red and buzzes). The key's real sharps or flats are shown above the board.</li>\n        <li><b>Score</b> – 10 × n × (n − 1) points for n tiles (3: 60, 4: 120, 5: 200 …). 8 or more: double (octave). 5 or more also clear the fakes next to the chain (30 each).</li>\n        <li><b>Keys and difficulty</b> – Pick any of the 15 major keys and a difficulty (Normal: no fakes; Hard: 15% of the notes the key changes are fakes; Very hard: 32%). 60 seconds per game. Your best score is kept for each key and difficulty: try to beat it. In the key list, tap a key to see and hear its scale.</li>\n        <li><b>Settings</b> – Note names (C D E or Do Re Mi), colours, sound. Without colours or sound everything still works.</li>",
+          "help.body": "<li><b>Trace</b> – Start on a tile and slide to a neighbouring tile (diagonals too) whose note is next in the scale: C → D → E, or down: G → F → E. B → C and C → B link too. The second tile sets the direction. Slide back one tile to undo it.</li>\n        <li><b>Clear</b> – Lift your finger on three or more tiles to clear them. The tiles above fall and new ones come in. If no chain is left on the board, it is shuffled.</li>\n        <li><b>Fakes</b> – On Hard and Very hard, some tiles are fakes, in the same colour as the real ones: the notes the key changes also appear without the change. in G major, F♯ is real and F is a fake. A fake does not link (it shakes red and buzzes). The key signature above the board tells you which notes take a sharp or flat.</li>\n        <li><b>Score</b> – 10 × n × (n − 1) points for n tiles (3: 60, 4: 120, 5: 200 …). 8 or more: double (octave). 5 or more also clear the fakes next to the chain (30 each).</li>\n        <li><b>Keys and difficulty</b> – Pick any of the 15 major keys and a difficulty (Normal: no fakes; Hard: 15% of the notes the key changes are fakes; Very hard: 32%). 60 seconds per game. Your best score is kept for each key and difficulty: try to beat it. In the key list, tap a key to see and hear its scale.</li>\n        <li><b>Settings</b> – Note names (C D E or Do Re Mi), colours, sound. Without colours or sound everything still works.</li>",
           "privacy.body": "<li><b>No accounts, nothing uploaded</b> – The game runs in your browser. Nothing you do in it is sent anywhere.</li>\n        <li><b>Saved in your browser</b> – Your settings, the difficulty and the key you last played, and your best score and number of games for each key and difficulty are saved in this browser (localStorage) so they are there next time. “Reset all records” in Settings removes the records; clearing this site's data in your browser removes everything.</li>\n        <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>\n        <li><b>Contact</b> – Questions and feedback: <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>.</li>\n        <li><b>Full policy</b> – See the <a href=\"/notechain/privacy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">about this site</a>.</li>",
           "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/NoteChain/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT License</a> · Music symbols from Bravura (SIL Open Font License) · <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>",
           "intro.title": "Music puzzle game: trace the notes of the scale and learn every major key",
@@ -673,8 +677,6 @@
           "sig.flat": "♭{n}",
           "key.major": "{t} major",
           "key.tonic": "主音：{t}（{t}から始まる音階）",
-          "key.real": "本物：{list}",
-          "key.noFake": "この調にニセモノはありません",
           "key.title": "{key}の調号と主音",
           "hud.score": "スコア / ベスト",
           "hud.time": "残り",
@@ -722,7 +724,7 @@
           "names.doremi": "ド,レ,ミ,ファ,ソ,ラ,シ",
           "key.sharpNames": "ハ長調,ト長調,ニ長調,イ長調,ホ長調,ロ長調,嬰ヘ長調,嬰ハ長調",
           "key.flatNames": "ハ長調,ヘ長調,変ロ長調,変ホ長調,変イ長調,変ニ長調,変ト長調,変ハ長調",
-          "help.body": "<li><b>なぞる</b> – タイルから押し始め、となり合うタイル（ななめもOK）へ、<b>ドレミの順</b>に指をすべらせます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもOK。シ→ド、ド→シもつながります。向きは2枚目で決まります。1つ前のタイルに戻ると、最後の1枚を取り消せます。</li>\n        <li><b>消す</b> – 3枚以上つないで指を離すと消えます。上のタイルが落ちて、新しいタイルが補充されます。つなげる手がなくなると自動でシャッフルします。</li>\n        <li><b>ニセモノ</b> – ハードとベリーハードでは、調号で変わる音に<b>変わる前のニセモノ</b>が本物と同じ色で混ざります（ト長調なら「ファ♯」が本物で「ファ」がニセモノ）。ニセモノにはつなげられません（赤く揺れてブザーが鳴ります）。本物の♯・♭は盤面の上に出ています。</li>\n        <li><b>得点</b> – n枚で 10 × n × (n − 1) 点（3枚60、4枚120、5枚200…）。8枚以上（1オクターブ）は2倍。5枚以上で、となりのニセモノもまとめて消えます（1枚30点）。</li>\n        <li><b>調と難易度</b> – 15の長調から好きな調を選び、難易度（ノーマル：ニセモノなし、ハード：調号で変わる音の15%がニセモノ、ベリーハード：32%）を選びます。1回60秒。調と難易度ごとにベストスコアを記録するので、それを超えることを目指します。調の一覧で調を選ぶと、その調の音階を見て、聞くことができます。</li>\n        <li><b>設定</b> – 音名の表記（ドレミ／CDE）、色分け、音。色や音がなくても遊べます。</li>",
+          "help.body": "<li><b>なぞる</b> – タイルから押し始め、となり合うタイル（ななめもOK）へ、<b>ドレミの順</b>に指をすべらせます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもOK。シ→ド、ド→シもつながります。向きは2枚目で決まります。1つ前のタイルに戻ると、最後の1枚を取り消せます。</li>\n        <li><b>消す</b> – 3枚以上つないで指を離すと消えます。上のタイルが落ちて、新しいタイルが補充されます。つなげる手がなくなると自動でシャッフルします。</li>\n        <li><b>ニセモノ</b> – ハードとベリーハードでは、調号で変わる音に<b>変わる前のニセモノ</b>が本物と同じ色で混ざります（ト長調なら「ファ♯」が本物で「ファ」がニセモノ）。ニセモノにはつなげられません（赤く揺れてブザーが鳴ります）。どの音に♯・♭がつくかは、盤面の上の調号で分かります。</li>\n        <li><b>得点</b> – n枚で 10 × n × (n − 1) 点（3枚60、4枚120、5枚200…）。8枚以上（1オクターブ）は2倍。5枚以上で、となりのニセモノもまとめて消えます（1枚30点）。</li>\n        <li><b>調と難易度</b> – 15の長調から好きな調を選び、難易度（ノーマル：ニセモノなし、ハード：調号で変わる音の15%がニセモノ、ベリーハード：32%）を選びます。1回60秒。調と難易度ごとにベストスコアを記録するので、それを超えることを目指します。調の一覧で調を選ぶと、その調の音階を見て、聞くことができます。</li>\n        <li><b>設定</b> – 音名の表記（ドレミ／CDE）、色分け、音。色や音がなくても遊べます。</li>",
           "privacy.body": "<li><b>アカウントなし・送信なし</b> – ゲームはブラウザの中で動きます。遊んだ内容はどこにも送りません。</li>\n        <li><b>ブラウザに保存するもの</b> – 設定、最後に遊んだ調と難易度、調と難易度ごとのベストスコアと遊んだ回数を、次回のためにこのブラウザ（localStorage）に保存します。設定の「記録をすべて消す」で記録を消せます。ブラウザでこのサイトのデータを消すと、すべて消えます。</li>\n        <li><b>サーバーのログと閲覧数</b> – このサイトは Cloudflare で配信しています。運営とセキュリティのため、通常のアクセスログ（IP アドレス、日時、開いたページなど）が残ります。Cloudflare Web Analytics で、Cookie を使わずに閲覧数を数えています（ページの URL、参照元、ブラウザの情報、読み込み時間）。</li>\n        <li><b>お問い合わせ</b> – ご質問・ご意見は <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a> へ。</li>\n        <li><b>詳しくは</b> – <a href=\"/notechain/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>と<a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>をご覧ください。</li>",
           "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/NoteChain/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT ライセンス</a> · 音楽記号は Bravura（SIL Open Font License）の字形 · <a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>",
           "intro.title": "音楽パズルゲーム：ドレミの順になぞって、すべての長調の音階を覚える",
@@ -828,7 +830,7 @@
         $("diffSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === diff)));
       }
       function showHome() {
-        stopClock(); phase = "map"; paused = false; $("pauseOv").hidden = true;
+        stopClock(); stopCount(); phase = "map"; paused = false; $("pauseOv").hidden = true;
         clearPath(); renderHome(); show("scrHome");
       }
       $("diffSeg").addEventListener("click", (e) => {
@@ -940,9 +942,6 @@
         $("keySig").innerHTML = ST.renderKey(stage, tn, { colors: S.colors, title: t("key.title", { key: keyName(stage) }) });
         $("keyName").textContent = keyName(stage);
         $("keyTonic").textContent = t("key.tonic", { t: tonicName(stage) });
-        const ch = G.changed(stage).map((x) => noteName(x.l, x.a));
-        const real = ch.length && C.FAKE[diff] > 0 ? t("key.real", { list: ch.join(" ") }) : t("key.noFake");
-        $("keyReal").textContent = real + " · " + diffName();
       }
 
       // ---------- Board ----------
@@ -1021,7 +1020,7 @@
         else drawChain(lastChain, true);
       }
       function clearPath() { path.forEach((p) => setOn(p.t, false)); path = []; dir = 0; drawLine(); }
-      const canTrace = () => phase === "play" && !busy && !over && !paused;
+      const canTrace = () => phase === "play" && !busy && !over && !paused && !counting;
 
       board.addEventListener("pointerdown", (e) => {
         if (!canTrace() || e.button > 0) return;
@@ -1108,10 +1107,31 @@
       function endTutorial() {
         tutorial = false; guideIds = []; markGuide();
         STO.setTutorialDone();
-        $("tip").textContent = t("tut.2", { s: C.TIME });
-        setTimeout(() => { if (!tutorial) $("tip").hidden = true; }, 2600);
-        floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.go"), true);
-        startClock();
+        $("tip").hidden = true;
+        countdown(() => {
+          $("tip").textContent = t("tut.2", { s: C.TIME }); $("tip").hidden = false;
+          setTimeout(() => { if (!tutorial) $("tip").hidden = true; }, 2600);
+        });
+      }
+
+      // ---------- Countdown: 3, 2, 1, then the clock starts ----------
+      let counting = false, countTimers = [];
+      function stopCount() { countTimers.forEach(clearTimeout); countTimers = []; counting = false; $("countOv").hidden = true; }
+      function countdown(then) {
+        stopCount(); counting = true; $("countOv").hidden = false;
+        const num = $("countNum");
+        [3, 2, 1].forEach((k, i) => countTimers.push(setTimeout(() => {
+          num.textContent = k; num.classList.remove("tick"); void num.offsetWidth; num.classList.add("tick");
+          AU.tone(G.freq(32, 0), 0, 0.18, 0.14);
+        }, i * 1000)));
+        countTimers.push(setTimeout(() => {
+          stopCount();
+          AU.tone(G.freq(35, 0), 0, 0.35, 0.16);
+          floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.go"), true);
+          startClock();
+          if (then) then();
+          if (document.hidden) pause();
+        }, 3000));
       }
 
       // ---------- Clock ----------
@@ -1150,7 +1170,7 @@
         if (!busy) setTimeout(finish, 700);
       }
       function pause() {
-        if (phase !== "play" || over || paused || tutorial) return;
+        if (phase !== "play" || over || paused || tutorial || counting) return;
         paused = true; clearPath(); showChain();
         $("pauseOv").hidden = false; $("resumeBtn").focus();
       }
@@ -1168,7 +1188,7 @@
       function start(n) {
         if (n !== undefined) { stage = n; STO.saveStage(n); }
         acc = G.accOf(stage);
-        stopClock();
+        stopClock(); stopCount();
         score = 0; timeLeft = C.TIME; maxChain = 0; clears = 0; lastChain = null; busy = false; over = false; paused = false; prevBest = recOf(stage).best; bestShown = false; tutorial = false;
         path = []; dir = 0; guideIds = [];
         $("pauseOv").hidden = true; $("tip").hidden = true; $("tip").classList.remove("bottom");
@@ -1177,7 +1197,7 @@
         clearEls(); grid = G.fillBoard(acc, rng, newId, C.FAKE[diff]);
         render(); drawLine(); showChain(); drawKey(); updHud();
         if (stage === 0 && !STO.tutorialDone()) startTutorial();
-        else startClock();
+        else countdown();
       }
       function finish() {
         if (phase !== "play") return;
