@@ -48,8 +48,8 @@
 - 保存は `storage.mjs`（キーは `notechain.settings`・`.stage`・`.difficulty`・`.records`（`"<難易度>:<調>": { best, plays }`）・`.tutorial`。読み込んだ値は検証してから使う。仕様 §8 の指示で、ベースライン 9-3 の `<slug>-state` 1 つではなく `notechain.` 接頭辞のキーに分けた）。
 - 音（`audio.mjs`）は NoteFlash と同じ iPhone のマナーモード対策と context の作り直し（ベースライン 9-19・9-22）。音オフでは何も始めない。iPhone の実機での確認はユーザーに頼む。
 - 外部ホストを足したら `public/_headers` の CSP と、プライバシーの説明（`scripts/pages/privacy.mjs`、アプリ内の `privacy.body`、README）を同じ PR で直す。
-- 関連アプリへのリンク（ベースライン §9-18）: NoteFlash と Chord Transposer。定義の正本 `webapp-baseline/related-apps.json` への追加と、ほかのアプリから NoteChain へのリンクはまだ（ユーザーの了承待ち）。
-- トップページ（https://ktkwmr.com/）のアプリ一覧に載せる（`ktkwmr/ktkwmr.com` の `scripts/pages/home.mjs` の `APPS`・`ICON`、`public/robots.txt` の `Sitemap:` 行）。まだ（公開時に PR）。
+- 関連アプリへのリンク（ベースライン §9-18）: NoteFlash と Chord Transposer。定義の正本は `webapp-baseline/related-apps.json`（変えたらそちらも直す）。NoteChain へのリンク元は Vocal Ladder の 1 つ目。
+- トップページ（https://ktkwmr.com/）のアプリ一覧に載っている（`ktkwmr/ktkwmr.com` の `scripts/pages/home.mjs` の `APPS`・`ICON`・`PREVIEW`）。アプリ名・説明・アイコン・画面を変えたら、そちらを直す PR を別に出す（ベースライン §2-16）。
 - 作業はブランチ → PR → Cloudflare のプレビュービルド確認 → squash マージ。
 - 動作確認: `npm test`、`npm run check`、`NODE_PATH=$(npm root -g) node scripts/test/e2e.mjs`（Playwright。`_headers` の CSP を付けて配信、390×844・375×667・1280×800・844×390。CSP 違反・コンソールエラー 0 件。時計は Playwright の fake clock）。
 - 初回作成時のプレビュー（Artifact）: https://claude.ai/artifact/N89YRnHRaHbscZTC8YpWjA（`node scripts/build-preview.mjs` → `.preview/`）。
