@@ -208,7 +208,10 @@
     .bar.low i { background: var(--acc); }
     .boardwrap { grid-area: board; min-width: 0; container-type: inline-size; display: flex; justify-content: center; }
     #board { position: relative; width: min(100cqw, var(--board-max, 100cqw)); height: min(100cqw, var(--board-max, 100cqw)); border-radius: 18px; background: var(--well); box-shadow: inset 0 3px 10px rgba(0,0,0,.5); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; overscroll-behavior: none; }
-    .tile { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); transition: transform .26s cubic-bezier(.3, 1.35, .5, 1); will-change: transform; }
+    .tile { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); transition: transform .38s cubic-bezier(.3, 1.6, .45, 1); will-change: transform; }
+    /* Landing: squash at the bottom of the fall, then a small stretch (the tile is a bit soft) */
+    .tile.land .t { transform-origin: 50% 100%; animation: land .5s ease-out; }
+    @keyframes land { 0%, 42% { transform: none; } 58% { transform: scale(1.14, .78); } 74% { transform: scale(.94, 1.08); } 88% { transform: scale(1.03, .97); } 100% { transform: none; } }
     .tile .t { position: absolute; inset: 5%; border-radius: 24%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(var(--cs) * .34); line-height: 1; color: #1d1320; background: var(--c); box-shadow: inset 0 calc(var(--cs) * -.07) 0 rgba(0,0,0,.16), inset 0 calc(var(--cs) * .04) 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); transition: transform .12s, box-shadow .12s; letter-spacing: -.02em; white-space: nowrap; }
     .tile .t .a { font-size: 1.15em; margin-left: .02em; }
     .tile.l2 .t { font-size: calc(var(--cs) * .28); }
@@ -221,8 +224,10 @@
     @keyframes glow { from { box-shadow: 0 0 0 2px rgba(255,255,255,.4); } to { box-shadow: 0 0 0 4px #fff, 0 0 18px #fff; } }
     /* The tiles of the chain's first note, waiting for the sparkles from the score */
     .tile.twin .t { transform: scale(1.08); box-shadow: 0 0 0 3px #fff, 0 0 18px var(--gold); }
-    .tile.pop { transition: transform .18s, opacity .18s; opacity: 0; }
-    .tile.pop .t { transform: scale(1.4); }
+    /* Clearing: the tile swells, then shrinks away */
+    .tile.pop { opacity: 0; transition: opacity .1s .12s; }
+    .tile.pop .t { animation: popout .22s ease-in forwards; }
+    @keyframes popout { 0% { transform: scale(1.12); } 45% { transform: scale(1.38); } 100% { transform: scale(.35); } }
     #line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .float { position: absolute; pointer-events: none; font-weight: 800; font-size: 24px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.55); animation: up .9s ease-out forwards; white-space: nowrap; transform: translate(-50%, -50%); z-index: 3; }
     .float.big { font-size: 30px; color: var(--gold); }
@@ -1023,6 +1028,10 @@
             board.insertBefore(el, line); els.set(tile.id, el);
             el.getBoundingClientRect(); el.style.transition = "";
           }
+          // A tile that falls (new, or moved down) squashes as it lands
+          const was = tile.from ?? (el.dataset.r === undefined ? r : +el.dataset.r);
+          if (was < r) { el.classList.remove("land"); void el.offsetWidth; el.classList.add("land"); }
+          el.dataset.r = r;
           delete tile.from;
           el.style.transform = "translate(" + c * s + "px," + r * s + "px)";
         }
@@ -1154,9 +1163,10 @@
           render();
           setTimeout(() => { if (alive()) next(); }, C.FALL_MS);
         }, C.POP_MS);
-        drop(kill, () => {
+        drop(kill, () => setTimeout(() => {
+          if (!alive()) return;
           if (!twins.size) { done(); return; }
-          // The sparkles reached the score (POP_MS + FALL_MS ≥ SPARK_MS): now from the score to every tile of the first note
+          // The sparkles have reached the score: now from the score to every tile of the first note
           const k = twins.size, more = k * C.MATCH_POINTS;
           fromScore([...twins].map((tile) => tileCentre(tile)).filter(Boolean), first.l);
           setTimeout(() => {
@@ -1170,7 +1180,7 @@
             for (const tile of twins) { const el = els.get(tile.id); if (el) { el.classList.remove("twin"); el.classList.add("pop"); } }
             drop(twins, done);
           }, C.SPARK_MS);
-        });
+        }, Math.max(0, C.SPARK_MS - C.POP_MS - C.FALL_MS)));
       }
       function checkBest(delay) {
         if (!bestShown && prevBest > 0 && score > prevBest) { bestShown = true; setTimeout(() => floatAt(board.clientWidth / 2, board.clientHeight * 0.62, t("float.best"), true), delay); }

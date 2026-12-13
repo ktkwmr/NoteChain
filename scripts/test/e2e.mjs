@@ -101,7 +101,7 @@ async function trace(page, cells) {
   await page.mouse.up();
 }
 // Wait for the falling tiles (CSS transitions run in real time) and the clear's timers (fake clock)
-async function settle(page) { await tick(page, 1500); await page.waitForTimeout(400); }
+async function settle(page) { await tick(page, 2600); await page.waitForTimeout(500); }
 
 const CDE = ["C", "D", "E", "F", "G", "A", "B"], DRM = ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"];
 const C_MAJOR = [0, 0, 0, 0, 0, 0, 0], G_MAJOR = [0, 0, 0, 1, 0, 0, 0];

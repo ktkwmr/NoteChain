@@ -23,6 +23,6 @@ export const SWEEP_POINTS = 30; // per fake tile cleared that way
 export const MATCH_POINTS = 30; // per tile of the chain's first note cleared after the chain (every tile of that note on the board)
 
 // Animation (ms)
-export const POP_MS = 180;
-export const FALL_MS = 260;
-export const SPARK_MS = 440; // sparkles fly from the cleared tiles to the score; the score shown goes up when they arrive
+export const POP_MS = 220;
+export const FALL_MS = 380; // the fall overshoots a little and the tile squashes as it lands
+export const SPARK_MS = 700; // sparkles fly from the cleared tiles to the score; the score shown goes up when they arrive
