@@ -170,7 +170,7 @@
     @media (hover: hover) { .dseg button[aria-pressed="false"]:hover { background: var(--case3); } }
 
     /* Play screen: fills the screen under the toolbar (no scrolling); the board is the largest square that fits */
-    #scrPlay { height: calc(100dvh - var(--top-h) - 8px - 12px - env(safe-area-inset-bottom, 0px)); min-height: 300px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "side" "board" "chain"; gap: 8px; }
+    #scrPlay { height: calc(100dvh - var(--top-h) - 8px - 12px - env(safe-area-inset-bottom, 0px)); min-height: 300px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "side" "board"; gap: 8px; }
     .game.on-play { padding: 10px; border-radius: 20px; }
     .side { grid-area: side; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .keyband { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -220,21 +220,18 @@
     @media (prefers-reduced-motion: reduce) { .count b.tick { animation: none; } }
     .tip { position: absolute; left: 6px; right: 6px; top: 6px; z-index: 3; pointer-events: none; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.95); color: #1d1320; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
     .tip.bottom { top: auto; bottom: 6px; }
-    .chain { grid-area: chain; background: var(--case2); border-radius: 14px; padding: 4px 8px 2px; min-width: 0; }
-    .chain p { margin: 0 2px; font-size: 12px; color: var(--g-sub); display: flex; justify-content: space-between; gap: 8px; line-height: 1.5; }
-    .chain p b { color: var(--g-ink); }
-    #chainStaff { height: clamp(44px, 9dvh, 76px); color: var(--g-ink); }
-    #chainStaff svg { display: block; width: 100%; height: 100%; }
+    /* The longest chain of the game, on the result screen */
+    .endstaff { background: var(--case2); border-radius: 14px; padding: 2px 8px; color: var(--g-ink); }
+    .endstaff svg { display: block; width: 100%; height: auto; }
     /* Landscape phones, tablets, and computers: the board on the left, the rest on the right */
     @media (orientation: landscape) and (min-width: 560px) {
-      #scrPlay { grid-template-columns: minmax(0, 1fr) minmax(250px, 340px); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "board side" "board chain" "board ."; column-gap: 14px; }
+      #scrPlay { grid-template-columns: minmax(0, 1fr) minmax(250px, 340px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "board side" "board ."; column-gap: 14px; }
       .boardwrap { justify-content: flex-end; }
       .keysig { width: 116px; height: 59px; }
     }
     @media (orientation: landscape) and (max-height: 430px) {
       .keytext b { font-size: 16px; }
       .hud b { font-size: 21px; }
-      #chainStaff { height: 56px; }
     }
 
     /* Result */
@@ -398,10 +395,6 @@
             </div>
           </div>
         </div>
-        <div class="chain">
-          <p><span id="chainInfo"></span><span id="maxInfo"></span></p>
-          <div id="chainStaff"></div>
-        </div>
       </div>
 
       <!-- 3. Result -->
@@ -411,6 +404,7 @@
           <p class="rk" id="endKey"></p>
           <div class="big" id="endScore">0</div>
           <p id="endNew"></p>
+          <div class="endstaff" id="endStaff"></div>
           <p id="endStats"></p>
           <button type="button" class="gbtn go" id="againBtn" data-i18n="end.again">Play again</button>
           <button type="button" class="gbtn" id="toMapBtn" data-i18n="end.map">Choose a key</button>
@@ -430,7 +424,7 @@
         <p>NoteChain is a free puzzle game for learning keys and scales. The board is full of note tiles. Slide your finger (or the mouse) over neighbouring tiles, diagonals too, in scale order – C D E F, or down G F E – and lift it to clear three or more. B goes on to C, and C back to B. Longer chains score much more, and eight notes or more make an octave for double points.</p>
         <p>There are fifteen keys to choose from: C major, the sharp keys (G, D, A, E, B, F♯, C♯ major) and the flat keys (F, B♭, E♭, A♭, D♭, G♭, C♭ major), each at three difficulties (Normal, Hard, Very hard). A game lasts 60 seconds, and your best score is kept for each key and difficulty, so you can play the same key again and again and try to beat it.</p>
         <p>The catch: in each key, the notes the key signature changes also appear without the change, in the same colour. In G major, F♯ is real and plain F is a fake that will not link. Fakes appear from Hard up, and Very hard has more. Reading the ♯ and ♭ is the only way to tell them apart, so the order of sharps and flats and the notes of each scale stick – even E♯, B♯, C♭, and F♭.</p>
-        <p>The notes you trace appear on a staff as you go, and each tile plays its note. You can play with the sound off, too: everything is on screen. Note names can be C D E or Do Re Mi, and the colours can be turned off.</p>
+        <p>Each tile plays its note as you trace, and after the game your longest chain is shown on a staff. You can play with the sound off, too: everything is on screen. Note names can be C D E or Do Re Mi, and the colours can be turned off.</p>
         <p>It runs in the browser on phones, tablets, and computers. No sign-up; your best scores stay in your browser.</p>
       </div>
     </section>
@@ -579,12 +573,6 @@
           "hud.restart": "Start over",
           "hud.stages": "Home",
           "board.label": "Board: trace the tiles in scale order",
-          "chain.idle": "The notes you trace appear here",
-          "chain.one": "1 note",
-          "chain.n": "{n} notes",
-          "chain.pts": "{n} notes → +{p}",
-          "chain.done": "{n} notes +{p}",
-          "chain.max": "Longest {n}",
           "float.octave": "Octave!",
           "float.shuffle": "Shuffle",
           "float.timeup": "Time up!",
@@ -602,6 +590,7 @@
           "end.key": "{key} · {diff} · game {n}",
           "float.best": "New best!",
           "end.stats": "Longest chain {n} · Chains cleared {c}",
+          "end.chain": "Longest chain: {list}",
           "end.again": "Play again",
           "end.map": "Choose a key",
           "set.names": "Note names",
@@ -623,7 +612,7 @@
           "privacy.body": "<li><b>No accounts, nothing uploaded</b> – The game runs in your browser. Nothing you do in it is sent anywhere.</li>\n        <li><b>Saved in your browser</b> – Your settings, the difficulty and the key you last played, and your best score and number of games for each key and difficulty are saved in this browser (localStorage) so they are there next time. “Reset all records” in Settings removes the records; clearing this site's data in your browser removes everything.</li>\n        <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>\n        <li><b>Contact</b> – Questions and feedback: <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>.</li>\n        <li><b>Full policy</b> – See the <a href=\"/notechain/privacy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">about this site</a>.</li>",
           "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/NoteChain/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT License</a> · Music symbols from Bravura (SIL Open Font License) · <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>",
           "intro.title": "Music puzzle game: trace the notes of the scale and learn every major key",
-          "intro.body": "<p>NoteChain is a free puzzle game for learning keys and scales. The board is full of note tiles. Slide your finger (or the mouse) over neighbouring tiles, diagonals too, in scale order – C D E F, or down G F E – and lift it to clear three or more. B goes on to C, and C back to B. Longer chains score much more, and eight notes or more make an octave for double points.</p>\n        <p>There are fifteen keys to choose from: C major, the sharp keys (G, D, A, E, B, F♯, C♯ major) and the flat keys (F, B♭, E♭, A♭, D♭, G♭, C♭ major), each at three difficulties (Normal, Hard, Very hard). A game lasts 60 seconds, and your best score is kept for each key and difficulty, so you can play the same key again and again and try to beat it.</p>\n        <p>The catch: in each key, the notes the key signature changes also appear without the change, in the same colour. In G major, F♯ is real and plain F is a fake that will not link. Fakes appear from Hard up, and Very hard has more. Reading the ♯ and ♭ is the only way to tell them apart, so the order of sharps and flats and the notes of each scale stick – even E♯, B♯, C♭, and F♭.</p>\n        <p>The notes you trace appear on a staff as you go, and each tile plays its note. You can play with the sound off, too: everything is on screen. Note names can be C D E or Do Re Mi, and the colours can be turned off.</p>\n        <p>It runs in the browser on phones, tablets, and computers. No sign-up; your best scores stay in your browser.</p>",
+          "intro.body": "<p>NoteChain is a free puzzle game for learning keys and scales. The board is full of note tiles. Slide your finger (or the mouse) over neighbouring tiles, diagonals too, in scale order – C D E F, or down G F E – and lift it to clear three or more. B goes on to C, and C back to B. Longer chains score much more, and eight notes or more make an octave for double points.</p>\n        <p>There are fifteen keys to choose from: C major, the sharp keys (G, D, A, E, B, F♯, C♯ major) and the flat keys (F, B♭, E♭, A♭, D♭, G♭, C♭ major), each at three difficulties (Normal, Hard, Very hard). A game lasts 60 seconds, and your best score is kept for each key and difficulty, so you can play the same key again and again and try to beat it.</p>\n        <p>The catch: in each key, the notes the key signature changes also appear without the change, in the same colour. In G major, F♯ is real and plain F is a fake that will not link. Fakes appear from Hard up, and Very hard has more. Reading the ♯ and ♭ is the only way to tell them apart, so the order of sharps and flats and the notes of each scale stick – even E♯, B♯, C♭, and F♭.</p>\n        <p>Each tile plays its note as you trace, and after the game your longest chain is shown on a staff. You can play with the sound off, too: everything is on screen. Note names can be C D E or Do Re Mi, and the colours can be turned off.</p>\n        <p>It runs in the browser on phones, tablets, and computers. No sign-up; your best scores stay in your browser.</p>",
           "foot.meta": "<span>NoteChain · © 2026 ktkwmr</span>\n        <a href=\"/notechain/privacy/\" target=\"_blank\" rel=\"noopener\">Privacy policy</a>\n        <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain\" target=\"_blank\" rel=\"noopener\">Source code on GitHub</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">Feedback</a>\n        <a href=\"https://ktkwmr.com/\" target=\"_blank\" rel=\"noopener\">More apps by ktkwmr</a>",
         },
         ja: {
@@ -690,12 +679,6 @@
           "hud.restart": "やり直す",
           "hud.stages": "ホーム",
           "board.label": "盤面：タイルをドレミの順になぞります",
-          "chain.idle": "なぞった音がここに出ます",
-          "chain.one": "1音",
-          "chain.n": "{n}音",
-          "chain.pts": "{n}音 → +{p}",
-          "chain.done": "{n}音 +{p}",
-          "chain.max": "最長 {n}音",
           "float.octave": "オクターブ！",
           "float.shuffle": "シャッフル",
           "float.timeup": "タイムアップ！",
@@ -713,6 +696,7 @@
           "end.key": "{key} ・ {diff} ・ {n}回目",
           "float.best": "ベスト更新！",
           "end.stats": "最長 {n}音 ・ 消した回数 {c}",
+          "end.chain": "いちばん長いつながり：{list}",
           "end.again": "もう一回",
           "end.map": "調を選ぶ",
           "set.names": "音名の表記",
@@ -734,7 +718,7 @@
           "privacy.body": "<li><b>アカウントなし・送信なし</b> – ゲームはブラウザの中で動きます。遊んだ内容はどこにも送りません。</li>\n        <li><b>ブラウザに保存するもの</b> – 設定、最後に遊んだ調と難易度、調と難易度ごとのベストスコアと遊んだ回数を、次回のためにこのブラウザ（localStorage）に保存します。設定の「記録をすべて消す」で記録を消せます。ブラウザでこのサイトのデータを消すと、すべて消えます。</li>\n        <li><b>サーバーのログと閲覧数</b> – このサイトは Cloudflare で配信しています。運営とセキュリティのため、通常のアクセスログ（IP アドレス、日時、開いたページなど）が残ります。Cloudflare Web Analytics で、Cookie を使わずに閲覧数を数えています（ページの URL、参照元、ブラウザの情報、読み込み時間）。</li>\n        <li><b>お問い合わせ</b> – ご質問・ご意見は <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a> へ。</li>\n        <li><b>詳しくは</b> – <a href=\"/notechain/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>と<a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>をご覧ください。</li>",
           "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/NoteChain/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT ライセンス</a> · 音楽記号は Bravura（SIL Open Font License）の字形 · <a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>",
           "intro.title": "音楽パズルゲーム：ドレミの順になぞって、すべての長調の音階を覚える",
-          "intro.body": "<p>NoteChain（ドレミつなぎ）は、調と音階が身につく無料のパズルゲームです。盤面には音名のタイルが並んでいます。となり合うタイル（ななめもOK）を、指やマウスで<b>ドレミの順</b>になぞり、3枚以上つないで指を離すと消えます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもよく、シ→ド、ド→シもつながります。長くつなぐほど得点が大きく増え、8音（1オクターブ）以上は得点が2倍です。</p>\n        <p>調は15。ハ長調、♯の調（ト・ニ・イ・ホ・ロ・嬰ヘ・嬰ハ長調）、♭の調（ヘ・変ロ・変ホ・変イ・変ニ・変ト・変ハ長調）から好きな調を選び、難易度もノーマル・ハード・ベリーハードの3段階から選べます。1回60秒で、調と難易度ごとにベストスコアが残るので、同じ調を何度も遊んで自己ベストの更新を目指せます。</p>\n        <p>ポイントは「ニセモノ」です。調号で変わる音には、変わる前の音が<b>同じ色で</b>混ざっています。ト長調なら「ファ♯」が本物で、ただの「ファ」はつながらないニセモノ。ニセモノはハードから出てきて、ベリーハードではさらに増えます。見分ける手がかりは♯・♭の表記だけなので、遊ぶうちに♯・♭のつく順番と各調の音階が身につきます。ミ♯、シ♯、ド♭、ファ♭も省略せずに出てきます。</p>\n        <p>なぞった音はその場で五線譜に並び、タイルごとに音も鳴ります。音を消しても、すべて画面で分かるので遊べます。音名はドレミとCDEを切り替えられ、色分けも消せます。</p>\n        <p>スマホ・タブレット・パソコンのブラウザで動きます。登録は不要で、ベストスコアはブラウザの中に保存されます。</p>",
+          "intro.body": "<p>NoteChain（ドレミつなぎ）は、調と音階が身につく無料のパズルゲームです。盤面には音名のタイルが並んでいます。となり合うタイル（ななめもOK）を、指やマウスで<b>ドレミの順</b>になぞり、3枚以上つないで指を離すと消えます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもよく、シ→ド、ド→シもつながります。長くつなぐほど得点が大きく増え、8音（1オクターブ）以上は得点が2倍です。</p>\n        <p>調は15。ハ長調、♯の調（ト・ニ・イ・ホ・ロ・嬰ヘ・嬰ハ長調）、♭の調（ヘ・変ロ・変ホ・変イ・変ニ・変ト・変ハ長調）から好きな調を選び、難易度もノーマル・ハード・ベリーハードの3段階から選べます。1回60秒で、調と難易度ごとにベストスコアが残るので、同じ調を何度も遊んで自己ベストの更新を目指せます。</p>\n        <p>ポイントは「ニセモノ」です。調号で変わる音には、変わる前の音が<b>同じ色で</b>混ざっています。ト長調なら「ファ♯」が本物で、ただの「ファ」はつながらないニセモノ。ニセモノはハードから出てきて、ベリーハードではさらに増えます。見分ける手がかりは♯・♭の表記だけなので、遊ぶうちに♯・♭のつく順番と各調の音階が身につきます。ミ♯、シ♯、ド♭、ファ♭も省略せずに出てきます。</p>\n        <p>なぞるとタイルごとに音が鳴り、ゲームのあとには、いちばん長くつないだ音が五線譜で見られます。音を消しても、すべて画面で分かるので遊べます。音名はドレミとCDEを切り替えられ、色分けも消せます。</p>\n        <p>スマホ・タブレット・パソコンのブラウザで動きます。登録は不要で、ベストスコアはブラウザの中に保存されます。</p>",
           "foot.meta": "<span>NoteChain · © 2026 ktkwmr</span>\n        <a href=\"/notechain/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>\n        <a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain\" target=\"_blank\" rel=\"noopener\">GitHub のソースコード</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">ご意見・ご質問</a>\n        <a href=\"https://ktkwmr.com/ja/\" target=\"_blank\" rel=\"noopener\">ktkwmr のほかのアプリ</a>",
         },
       };
@@ -793,7 +777,7 @@
       let nextId = 1;
       const newId = () => nextId++;
       let acc = G.accOf(stage);
-      let grid = [], path = [], dir = 0, lastBad = null, lastChain = null;
+      let grid = [], path = [], dir = 0, lastBad = null, bestChain = null;
       // phase: "map" (home, keys, key page) | "play" | "result"; running: the clock runs; busy: a clear is animating
       let phase = "map", running = false, paused = false, busy = false, over = false, tutorial = false;
       let score = 0, timeLeft = C.TIME, maxChain = 0, clears = 0, prevBest = 0, bestShown = false, lastT = 0, rafId = 0;
@@ -1016,15 +1000,6 @@
         line.innerHTML = path.length > 1 ? '<polyline points="' + path.map((p) => (p.c + 0.5) * s + "," + (p.r + 0.5) * s).join(" ") + '" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="' + s * 0.12 + '" stroke-linecap="round" stroke-linejoin="round"/>' : "";
       }
       const steps = () => G.chainSteps(path, dir);
-      function drawChain(ch, dim) {
-        $("chainStaff").innerHTML = ST.renderChain(ch ? ch.tiles : null, ch ? ch.steps : null, { colors: S.colors, dim, title: ch ? ch.tiles.map((x) => noteName(x.l, x.a)).join(" ") : t("chain.idle") });
-      }
-      function showChain() {
-        const n = path.length;
-        $("chainInfo").textContent = n ? (n >= C.MIN_CHAIN ? t("chain.pts", { n, p: G.chainPoints(n) }) : n === 1 ? t("chain.one") : t("chain.n", { n })) : lastChain ? t("chain.done", { n: lastChain.tiles.length, p: lastChain.gain }) : t("chain.idle");
-        if (n) drawChain({ tiles: path.map((p) => p.t), steps: steps() }, false);
-        else drawChain(lastChain, true);
-      }
       function clearPath() { path.forEach((p) => setOn(p.t, false)); path = []; dir = 0; drawLine(); }
       const canTrace = () => phase === "play" && !busy && !over && !paused && !counting;
 
@@ -1036,7 +1011,7 @@
         try { board.setPointerCapture(e.pointerId); } catch (err) {}
         path = [p]; dir = 0; setOn(p.t, true);
         AU.tone(G.freq(G.startStep(p.t.l), p.t.a));
-        drawLine(); showChain();
+        drawLine();
       });
       board.addEventListener("pointermove", (e) => {
         if (!path.length || !canTrace()) return;
@@ -1044,7 +1019,7 @@
         // Back onto the tile before the last: undo the last one
         if (path.length > 1 && path[path.length - 2].t === p.t) {
           const q = path.pop(); setOn(q.t, false); if (path.length === 1) dir = 0;
-          drawLine(); showChain(); return;
+          drawLine(); return;
         }
         if (!p.t.ok) { if (p.t !== lastBad && G.fits(path, dir, p)) { lastBad = p.t; bad(p.t); } return; }
         if (!G.fits(path, dir, p)) return;
@@ -1052,12 +1027,12 @@
         lastBad = null;
         path.push(p); setOn(p.t, true);
         const st = steps(); AU.tone(G.freq(st[st.length - 1], p.t.a));
-        drawLine(); showChain();
+        drawLine();
       });
       function endDrag() {
         if (!path.length) return;
         if (path.length >= C.MIN_CHAIN && canTrace()) clearChain();
-        else { clearPath(); showChain(); }
+        else { clearPath(); }
       }
       board.addEventListener("pointerup", endDrag);
       board.addEventListener("pointercancel", endDrag);
@@ -1071,7 +1046,7 @@
         const swept = G.sweptFakes(grid, path);
         let gain = G.chainPoints(n) + swept.size * C.SWEEP_POINTS;
         swept.forEach((x) => kill.add(x));
-        lastChain = { tiles: path.map((p) => p.t), steps: st, gain };
+        if (!bestChain || n > bestChain.tiles.length) bestChain = { tiles: path.map((p) => ({ l: p.t.l, a: p.t.a })), steps: st };
         score += gain; maxChain = Math.max(maxChain, n); clears++;
         const L = path[path.length - 1], lx = (L.c + 0.5) * s, ly = (L.r + 0.5) * s;
         floatAt(lx, ly, "+" + gain, n >= C.OCTAVE);
@@ -1081,7 +1056,7 @@
         const d = dir || 1, root = st[0];
         AU.notes([0, 2, 4].map((k, i) => { const step = root + k * d; return [G.freq(step, acc[G.letterOf(step)]), 0.02 + i * 0.06]; }));
         for (const tile of kill) { const el = els.get(tile.id); if (el) el.classList.add("pop"); }
-        path = []; dir = 0; drawLine(); showChain(); updHud();
+        path = []; dir = 0; drawLine(); updHud();
         const wasTutorial = tutorial;
         setTimeout(() => {
           for (const tile of kill) { const el = els.get(tile.id); if (el) { el.remove(); els.delete(tile.id); } }
@@ -1152,7 +1127,6 @@
         $("barFill").style.transform = "scaleX(" + Math.max(0, Math.min(1, timeLeft / C.TIME)) + ")";
         const low = timeLeft <= 10;
         $("timeBox").classList.toggle("low", low); $("bar").classList.toggle("low", low);
-        $("maxInfo").textContent = maxChain ? t("chain.max", { n: maxChain }) : "";
       }
       function tick(now) {
         rafId = 0;
@@ -1170,14 +1144,14 @@
       function stopClock() { running = false; if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
       function timeUp() {
         stopClock(); over = true;
-        clearPath(); showChain();
+        clearPath();
         floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.timeup"), true);
         // A clear still animating finishes first (its points count); otherwise end after the "Time up!"
         if (!busy) setTimeout(finish, 700);
       }
       function pause() {
         if (phase !== "play" || over || paused || tutorial || counting) return;
-        paused = true; clearPath(); showChain();
+        paused = true; clearPath();
         $("pauseOv").hidden = false; $("resumeBtn").focus();
       }
       function resume() {
@@ -1195,15 +1169,21 @@
         if (n !== undefined) { stage = n; STO.saveStage(n); }
         acc = G.accOf(stage);
         stopClock(); stopCount();
-        score = 0; timeLeft = C.TIME; maxChain = 0; clears = 0; lastChain = null; busy = false; over = false; paused = false; prevBest = recOf(stage).best; bestShown = false; tutorial = false;
+        score = 0; timeLeft = C.TIME; maxChain = 0; clears = 0; bestChain = null; busy = false; over = false; paused = false; prevBest = recOf(stage).best; bestShown = false; tutorial = false;
         path = []; dir = 0; guideIds = [];
         $("pauseOv").hidden = true; $("tip").hidden = true; $("tip").classList.remove("bottom");
         phase = "play";
         show("scrPlay");
         clearEls(); grid = G.fillBoard(acc, rng, newId, C.FAKE[diff]);
-        render(); drawLine(); showChain(); drawKey(); updHud();
+        render(); drawLine(); drawKey(); updHud();
         if (stage === 0 && !STO.tutorialDone()) startTutorial();
         else countdown();
+      }
+      // The longest chain of the game on a staff (none: nothing shown)
+      function drawEndStaff() {
+        const el = $("endStaff"), ch = bestChain;
+        el.hidden = !ch;
+        el.innerHTML = ch ? ST.renderChain(ch.tiles, ch.steps, { colors: S.colors, title: t("end.chain", { list: ch.tiles.map((x) => noteName(x.l, x.a)).join(" ") }) }) : "";
       }
       function finish() {
         if (phase !== "play") return;
@@ -1217,6 +1197,7 @@
         $("endScore").textContent = score;
         $("endNew").textContent = t("end.prev", { b: records[key].best });
         $("endStats").textContent = t("end.stats", { n: maxChain, c: clears });
+        drawEndStaff();
         show("scrResult");
         $("againBtn").focus({ preventScroll: true });
         AU.notes([0, 2, 4, 7].map((k2, i) => [G.freq(28 + k2, 0), i * 0.09]), 0.8, 0.14);
@@ -1234,8 +1215,8 @@
       }
       function settingsChanged() {
         STO.saveSettings(S); syncSettings();
-        if (phase === "play") { repaintAll(); drawKey(); showChain(); if (tutorial) $("tip").textContent = t("tut.1", { a: noteName(0, 0), b: noteName(1, 0), c: noteName(2, 0) }); }
-        if (phase === "result") { const r = recOf(stage); $("endKey").textContent = t("end.key", { key: keyName(stage), diff: diffName(), n: r.plays }); }
+        if (phase === "play") { repaintAll(); drawKey(); if (tutorial) $("tip").textContent = t("tut.1", { a: noteName(0, 0), b: noteName(1, 0), c: noteName(2, 0) }); }
+        if (phase === "result") { drawEndStaff(); const r = recOf(stage); $("endKey").textContent = t("end.key", { key: keyName(stage), diff: diffName(), n: r.plays }); }
         if (phase === "map") { renderHome(); renderKeys(); if (!$("scrKey").hidden) renderKey(); }
       }
       $("namesSeg").addEventListener("click", (e) => { const v = e.target.dataset.v; if (!v) return; S.names = v; settingsChanged(); });

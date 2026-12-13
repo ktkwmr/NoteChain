@@ -27,7 +27,7 @@ A music puzzle game. Trace note tiles in scale order (C D E… or Do Re Mi) to c
 | `public/notechain/index.html` | The app: markup, styles, `I18N` (en / ja), screens, tracing / アプリ本体 |
 | `config.mjs` | Board size, time, fake share per difficulty, scoring / 定数（調整用） |
 | `game.mjs` | Keys, tiles, linking, refills, scoring (no DOM) / ルール |
-| `staff.mjs`, `glyphs.mjs` | The key signature and the traced notes on a staff, as SVG; symbols are outlines from Bravura (`scripts/build-glyphs.py`) / 五線譜 |
+| `staff.mjs`, `glyphs.mjs` | The key signature and the longest chain (result screen) on a staff, as SVG (treble clef, written from middle C up); symbols are outlines from Bravura (`scripts/build-glyphs.py`) / 五線譜 |
 | `audio.mjs`, `storage.mjs` | Sound (Web Audio), saved data / 音・保存 |
 | `scripts/build-ja.mjs` | Generates `ja/index.html` / 日本語ページを生成 |
 | `scripts/build-pages.mjs`, `scripts/pages/` | About and privacy pages (en / ja) and `sitemap.xml` / 運営者情報・プライバシーポリシー・sitemap |

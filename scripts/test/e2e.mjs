@@ -4,7 +4,8 @@
 //  - home (start, key, difficulty), the key list (all 15 keys), the key pages, the first-time tutorial (trace C D E), real chains traced with the
 //    mouse, pause, the clock (Playwright's fake clock), the result screen, bests per key and difficulty
 //  - difficulty: Normal has no fakes, Hard has fakes on the letters the key changes
-//  - the play screen fits the window (no page scroll), the board is square
+//  - the play screen fits the window (no page scroll), the board is square, no staff under the board
+//  - the result shows the longest chain on a staff (from middle C up)
 //  - G major: F♯ is real, F is a fake that shakes; the key band lists the real sharps
 //  - settings (note names, colours), the Japanese page, the about / privacy pages
 // Fails on any console error or CSP violation.
@@ -113,6 +114,7 @@ async function fits(page, label) {
   ok(m.bottom <= m.ih + 0.5 && m.bb <= m.ih && m.sw <= m.iw, `${label}: the play screen fits the window (bottom ${Math.round(m.bottom)} ≤ ${m.ih})`);
   ok(Math.abs(m.bw - m.bh) < 1 && m.bw > 200, `${label}: the board is square (${Math.round(m.bw)}px)`);
   ok(m.overflow === "hidden", `${label}: the page does not scroll while playing`);
+  ok(!(await page.$("#chainStaff")), `${label}: no staff under the board`);
 }
 
 // ---------- 1. First visit, every size: tutorial, chains, pause, end, bests ----------
@@ -178,6 +180,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.records") || "{}"));
   ok(saved["normal:0"] && saved["normal:0"].best === score && saved["normal:0"].plays === 1, `${L}: the best score and the play count are saved (normal:0)`);
   ok(await txt(page, "endTitle") === "First record!", `${L}: the first game is a first record`);
+  ok(await page.locator("#endStaff svg").count() === 1 && (await page.getAttribute("#endStaff svg title", "textContent") ?? (await page.locator("#endStaff svg title").textContent())).startsWith("Longest chain: "), `${L}: the longest chain is drawn on a staff`);
   ok((await txt(page, "endKey")).includes("C major · Normal · game 1"), `${L}: the result names the key, difficulty, and game`);
   ok(await page.evaluate(() => getComputedStyle(document.documentElement).overflow) !== "hidden", `${L}: the page scrolls again on the result`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/result-${vp.width}.png` });
