@@ -7,7 +7,7 @@
 | # | 項目 | 状態 | メモ |
 |---|---|---|---|
 | 1-4 | Claude の GitHub App に新リポジトリを許可 | ✅ | このセッションで push できた |
-| 1-8 | Cloudflare の GitHub App に新リポジトリを許可 | 👤 待ち | |
+| 1-8 | Cloudflare の GitHub App に新リポジトリを許可 | ✅ | 2026-12-13 |
 | 2-1 | `wrangler.jsonc`（assets・404・observability・build・`previews`） | ✅ | |
 | 2-2 | `/` → `/<slug>/` の 301 | 対象外 | 2 つ目以降のアプリ（ドメイン直下は ktkwmr/ktkwmr.com）。`/notechain/en/` → `/notechain/` の 301 だけ `public/_redirects` に置いた |
 | 2-3 | `404.html` | ✅ | `public/404.html`（このアプリの Worker のパスでだけ使われる） |
@@ -17,15 +17,15 @@
 | 2-7 | README（英日） | ✅ | |
 | 2-8 | LICENSE（MIT） | ✅ | |
 | 2-9 | CLAUDE.md | ✅ | |
-| 2-11 | Cloudflare に接続（Workers Builds）・ルート | 👤 待ち | Worker 名 `notechain`、ルート `ktkwmr.com/notechain*`（`wrangler.jsonc` に記載済み） |
-| 2-13 | 自動デプロイの確認 | 🤝 待ち | 接続後 |
+| 2-11 | Cloudflare に接続（Workers Builds）・ルート | ✅ | Worker 名 `notechain`、ルート `ktkwmr.com/notechain*`（2026-12-13） |
+| 2-13 | 自動デプロイの確認 | ✅ | `main` へのマージで本番に反映、PR ごとにプレビュー URL（2026-12-13） |
 | 2-14 | 2 つ目以降のアプリの Worker 設定（routes・`workers_dev: false`・`preview_urls: true`） | ✅ | |
-| 2-16 | トップページへの追加 | ❌ | ktkwmr/ktkwmr.com の `home.mjs`・`robots.txt`。公開時に PR |
+| 2-16 | トップページへの追加 | ✅ | ktkwmr/ktkwmr.com#41（追加）・#42（名前を「Note Chain」に、絵を実際の画面に近づける） |
 | 2-18 | 最初の push は `main` | ✅ | README だけの初期コミット |
 | 3-1〜3-5 | manifest・アイコン・PWA meta・sw.js・SW 登録 | ✅ | アイコンは `icons/icon.svg` から生成 |
 | 3-6 | `file://` で開かないことを README に | ✅ | |
 | 4-1〜4-3 | I18N・言語の決め方・日本語ページの自動生成 | ✅ | 日英のみ（韓国語はあとで） |
-| 4-4 | 日本語の検索用タイトル・説明 | 🤝 確認待ち | `build-ja.mjs` 冒頭の案を確認してほしい |
+| 4-4 | 日本語の検索用タイトル・説明 | ✅ | `build-ja.mjs` 冒頭の案でユーザーが了承（2026-12-13） |
 | 4-7 | `document.baseURI` 基準 | ✅ | `importApp` |
 | 5-1〜5-6 | title・canonical・hreflang・OGP・og-image・JSON-LD・sitemap | ✅ | robots.txt はドメイン直下（ktkwmr/ktkwmr.com）に `Sitemap:` 行を足す |
 | 5-7・5-8 | h1 とアプリの下の説明 | ✅ | `intro` |
@@ -33,7 +33,7 @@
 | 6-1〜6-4 | `_headers`（CSP など）・違反 0 件 | ✅ | e2e で CSP を付けて確認 |
 | 7-1〜7-3 | プライバシー（ダイアログ・ポリシー）・運営者情報 | ✅ | 日英 |
 | 7-4 | 問い合わせ窓口 | ✅ | メール（公開用）と GitHub Issues |
-| 7-7 | ポリシーの外部リンクを本番で確認 | 👤 待ち | |
+| 7-7 | ポリシーの外部リンクを本番で確認 | ✅ | ユーザーが確認（2026-12-13） |
 | 8-1〜8-3 | THIRD_PARTY_LICENSES（Bravura）・更新スクリプト・About ダイアログ | ✅ | |
 | 9-1 | 設定メニュー（設定 / 遊び方 / プライバシー / このアプリについて / ほかのアプリ） | ✅ | 記事がないのでガイドの項目はない |
 | 9-2 | 遊び方のダイアログ | ✅ | ほかに初回のチュートリアルと「？」ボタン |
@@ -51,5 +51,5 @@
 | 11-1・11-2 | Cloudflare Web Analytics | ✅ | 同じ token |
 | 12-12 | 初回は Artifact で見せる | ✅ | 上の URL |
 | 12-13・12-15 | 人間の動作確認の方法とタイミング | ✅ | 作業報告に記載 |
-| 13・14 | 公開時・公開後 | 👤 待ち | |
+| 13・14 | 公開時・公開後 | ✅ | 本番の表示・iPhone での音・なぞり・シェアをユーザーが確認。Search Console に sitemap を送信（2026-12-13） |
 | 17 | GA4 | 対象外 | 初回作成では入れない |
