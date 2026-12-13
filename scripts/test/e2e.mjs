@@ -206,7 +206,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok(score === before, `${L}: result score ${score}`);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.records") || "{}"));
   ok(saved["normal:0"] && saved["normal:0"].best === score && saved["normal:0"].plays === 1, `${L}: the best score and the play count are saved (normal:0)`);
-  ok(await txt(page, "endTitle") === "First record!", `${L}: the first game is a first record`);
+  ok(await txt(page, "endTitle") === "New Record!", `${L}: the first game is a new record`);
   ok(await page.locator("#endStaff svg").count() === 1 && (await page.getAttribute("#endStaff svg title", "textContent") ?? (await page.locator("#endStaff svg title").textContent())).startsWith("Longest chain: "), `${L}: the longest chain is drawn on a staff`);
   ok((await txt(page, "endKey")) === "C major · Normal", `${L}: the result names the key and difficulty (no game count)`);
   ok(await page.evaluate(() => getComputedStyle(document.documentElement).overflow) !== "hidden", `${L}: the page scrolls again on the result`);

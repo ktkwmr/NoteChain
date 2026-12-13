@@ -208,11 +208,11 @@
     .bar.low i { background: var(--acc); }
     .boardwrap { grid-area: board; min-width: 0; container-type: inline-size; display: flex; justify-content: center; }
     #board { position: relative; width: min(100cqw, var(--board-max, 100cqw)); height: min(100cqw, var(--board-max, 100cqw)); border-radius: 18px; background: var(--well); box-shadow: inset 0 3px 10px rgba(0,0,0,.5); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; overscroll-behavior: none; }
-    .tile { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); transition: transform .38s cubic-bezier(.3, 1.6, .45, 1); will-change: transform; }
-    /* Landing: squash at the bottom of the fall, then a small stretch (the tile is a bit soft) */
-    .tile.land .t { transform-origin: 50% 100%; animation: land .5s ease-out; }
+    .tile { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); transition: transform .4s cubic-bezier(.3, 1.6, .45, 1); will-change: transform; }
+    /* Landing: squash at the bottom of the fall, then a small stretch (the tile is a bit soft; render() removes .land after FALL_MS) */
+    .tile.land .t { transform-origin: 50% 100%; animation: land .45s ease-out; }
     @keyframes land { 0%, 42% { transform: none; } 58% { transform: scale(1.14, .78); } 74% { transform: scale(.94, 1.08); } 88% { transform: scale(1.03, .97); } 100% { transform: none; } }
-    .tile .t { position: absolute; inset: 5%; border-radius: 24%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(var(--cs) * .34); line-height: 1; color: #1d1320; background: var(--c); box-shadow: inset 0 calc(var(--cs) * -.07) 0 rgba(0,0,0,.16), inset 0 calc(var(--cs) * .04) 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); transition: transform .12s, box-shadow .12s; letter-spacing: -.02em; white-space: nowrap; }
+    .tile .t { position: absolute; inset: 5%; border-radius: 24%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(var(--cs) * .34); line-height: 1; color: #1d1320; background: var(--c); box-shadow: inset 0 calc(var(--cs) * -.07) 0 rgba(0,0,0,.16), inset 0 calc(var(--cs) * .04) 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); transition: transform .24s cubic-bezier(.34, 1.9, .5, 1), box-shadow .12s; letter-spacing: -.02em; white-space: nowrap; }
     .tile .t .a { font-size: 1.15em; margin-left: .02em; }
     .tile.l2 .t { font-size: calc(var(--cs) * .28); }
     .tile.l3 .t { font-size: calc(var(--cs) * .24); }
@@ -625,8 +625,8 @@
           "tut.twins": "The chain started on {n}, so every other {n} on the board clears too!",
           "tut.shuffle": "Can't find a chain? Press Shuffle to mix up the board – any time, as often as you like.",
           "tut.2": "Nice! Now score as much as you can in {s} seconds",
-          "end.best": "New best!",
-          "end.first": "First record!",
+          "end.best": "New Record!",
+          "end.first": "New Record!",
           "end.toBest": "{d} more to beat your best",
           "end.tie": "Same as your best!",
           "end.prev": "Best {b}",
@@ -637,7 +637,7 @@
           "share.copied": "Link copied.",
           "share.image": "Image saved.",
           "share.fail": "Could not share.",
-          "float.best": "New best!",
+          "float.best": "New Record!",
           "end.stats": "Longest chain {n} · Chains cleared {c}",
           "end.chain": "Longest chain: {list}",
           "end.again": "Play again",
@@ -743,8 +743,8 @@
           "tut.twins": "最初が{n}だったので、盤面のほかの{n}も全部消えるよ！",
           "tut.shuffle": "つなげるところが見つからないときは「シャッフル」で並べ替えよう。いつでも何度でも使えるよ！",
           "tut.2": "その調子！ {s}秒でできるだけ高い得点を目指そう",
-          "end.best": "ベスト更新！",
-          "end.first": "初めての記録！",
+          "end.best": "New Record!",
+          "end.first": "New Record!",
           "end.toBest": "ベストまであと {d}",
           "end.tie": "ベストと同点！",
           "end.prev": "ベスト {b}",
@@ -755,7 +755,7 @@
           "share.copied": "リンクをコピーしました。",
           "share.image": "画像を保存しました。",
           "share.fail": "シェアできませんでした。",
-          "float.best": "ベスト更新！",
+          "float.best": "New Record!",
           "end.stats": "最長 {n}音 ・ 消した回数 {c}",
           "end.chain": "いちばん長いつながり：{list}",
           "end.again": "もう一回",
@@ -1033,11 +1033,10 @@
             board.insertBefore(el, line); els.set(tile.id, el);
             el.getBoundingClientRect(); el.style.transition = "";
           }
-          // A tile that falls (new, or moved down) squashes as it lands
-          const was = tile.from ?? (el.dataset.r === undefined ? r : +el.dataset.r);
-          if (was < r) { el.classList.remove("land"); void el.offsetWidth; el.classList.add("land"); }
-          el.dataset.r = r;
+          const fell = tile.from != null || (el.dataset.r != null && +el.dataset.r < r);
           delete tile.from;
+          el.dataset.r = r;
+          if (fell) { el.classList.remove("land"); void el.offsetWidth; el.classList.add("land"); clearTimeout(el._land); el._land = setTimeout(() => el.classList.remove("land"), C.FALL_MS + 50); }
           el.style.transform = "translate(" + c * s + "px," + r * s + "px)";
         }
         for (const [id, el] of els) if (!seen.has(id) && !el.classList.contains("pop")) { el.remove(); els.delete(id); }
@@ -1295,17 +1294,22 @@
 
       // ---------- Countdown: 3, 2, 1, then the clock starts ----------
       let counting = false, countTimers = [];
+      // The chords of the countdown in the key of the game: V on 3, 2, 1 (below the tonic) and I on the start
+      function chord(deg, dur, vol) {
+        const root = G.startStep(G.tonic(stage).l) + deg;
+        AU.notes([0, 2, 4].map((k) => { const step = root + k; return [G.freq(step, acc[G.letterOf(step)]), 0]; }), dur, vol);
+      }
       function stopCount() { countTimers.forEach(clearTimeout); countTimers = []; counting = false; $("countOv").hidden = true; }
       function countdown(then) {
         stopCount(); counting = true; $("countOv").hidden = false;
         const num = $("countNum");
         [3, 2, 1].forEach((k, i) => countTimers.push(setTimeout(() => {
           num.textContent = k; num.classList.remove("tick"); void num.offsetWidth; num.classList.add("tick");
-          AU.tone(G.freq(32, 0), 0, 0.18, 0.14);
+          chord(-3, 0.22, 0.08);
         }, i * 1000)));
         countTimers.push(setTimeout(() => {
           stopCount();
-          AU.tone(G.freq(35, 0), 0, 0.35, 0.16);
+          chord(0, 0.6, 0.09);
           floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.go"), true);
           startClock();
           if (then) then();
