@@ -103,9 +103,8 @@ test("fillBoard always has a move", () => {
   for (const d of C.DIFFICULTIES) for (const n of G.STAGES) for (let i = 0; i < 20; i++) assert.ok(G.hasMove(G.fillBoard(G.accOf(n), rng, () => id++, C.FAKE[d])));
 });
 
-test("scoring: 10·n·(n−1), double from an octave, sweep of fakes from 5", () => {
-  assert.deepEqual([3, 4, 5, 6, 7].map(G.chainPoints), [60, 120, 200, 300, 420]);
-  assert.equal(G.chainPoints(8), 1120);
+test("scoring: 10·n·(n−1) (no double for an octave), sweep of fakes from 5", () => {
+  assert.deepEqual([3, 4, 5, 6, 7, 8, 9].map(G.chainPoints), [60, 120, 200, 300, 420, 560, 720]);
   const grid = Array.from({ length: 6 }, () => Array.from({ length: 6 }, () => tile(0)));
   grid[0][4] = tile(3, false); grid[5][5] = tile(3, false);
   const path4 = [0, 1, 2, 3].map((c) => ({ r: 1, c, t: grid[1][c] }));
@@ -128,4 +127,37 @@ test("pitch: the first note does not depend on the direction; a chain goes up or
   assert.ok(Math.abs(G.freq(33, 0) - 440) < 1e-9); // A4
   assert.ok(Math.abs(G.freq(34, 1) - G.freq(35, 0)) < 1e-9); // B♯4 = C5
   assert.ok(Math.abs(G.freq(28, -1) - G.freq(27, 0)) < 1e-9); // C♭4 = B3
+});
+
+test("note names: the fixed systems of Note Namer, German with its own sharps and flats", async () => {
+  const NM = await import("../public/notechain/names.mjs");
+  assert.deepEqual(NM.SYSTEM_IDS, ["katakana", "letter", "solfege", "korean", "german", "cyrillic"]);
+  assert.equal(NM.noteName(3, 1, "katakana"), "ファ♯");
+  assert.equal(NM.noteName(6, -1, "letter"), "B♭");
+  assert.equal(NM.noteName(6, 0, "solfege"), "Si");
+  assert.equal(NM.noteName(4, 0, "korean"), "솔");
+  assert.equal(NM.noteName(4, 1, "cyrillic"), "Соль♯");
+  // German: H for B, B for B♭, and the sharp or flat in the name (no separate sign)
+  const de = (l, a) => NM.nameParts(l, a, "german");
+  assert.deepEqual(de(6, 0), { base: "H", acc: "" });
+  assert.deepEqual(de(6, -1), { base: "B", acc: "" });
+  assert.deepEqual([de(3, 1).base, de(2, -1).base, de(5, -1).base, de(2, 1).base, de(0, -1).base], ["Fis", "Es", "As", "Eis", "Ces"]);
+  // A fake (no ♯ / ♭) and the real tile never share a name, in any system
+  for (const s of NM.SYSTEM_IDS) for (let l = 0; l < 7; l++) for (const a of [1, -1]) assert.notEqual(NM.noteName(l, 0, s), NM.noteName(l, a, s), s);
+  assert.equal(NM.defaultSystem("ja"), "katakana");
+  assert.equal(NM.defaultSystem("en"), "letter");
+  assert.equal(NM.fromLegacy("doremi", "ja"), "katakana");
+  assert.equal(NM.fromLegacy("doremi", "en"), "solfege");
+  assert.equal(NM.fromLegacy("cde", "ja"), "letter");
+  assert.equal(NM.fromLegacy("x", "ja"), undefined);
+});
+
+test("after a chain, every real tile of its first note clears (not the chain's own, not fakes)", () => {
+  const T = (l, a = 0, ok = true) => ({ l, a, ok });
+  const fs = T(3, 1), grid = [[fs, T(4), T(5)], [T(3, 1), T(3, 0, false), T(3, 1)], [T(0), T(3, 1), T(6)]];
+  const chain = new Set([fs, grid[0][1], grid[0][2]]);
+  const got = G.sameNote(grid, fs, chain);
+  assert.equal(got.size, 3);
+  for (const t of got) { assert.ok(t.ok && t.l === 3 && t.a === 1); assert.ok(!chain.has(t)); }
+  assert.equal(G.sameNote(grid, T(1), chain).size, 0);
 });

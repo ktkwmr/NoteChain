@@ -101,7 +101,7 @@ async function trace(page, cells) {
   await page.mouse.up();
 }
 // Wait for the falling tiles (CSS transitions run in real time) and the clear's timers (fake clock)
-async function settle(page) { await tick(page, 600); await page.waitForTimeout(350); }
+async function settle(page) { await tick(page, 2600); await page.waitForTimeout(500); }
 
 const CDE = ["C", "D", "E", "F", "G", "A", "B"], DRM = ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"];
 const C_MAJOR = [0, 0, 0, 0, 0, 0, 0], G_MAJOR = [0, 0, 0, 1, 0, 0, 0];
@@ -137,9 +137,19 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   await tick(page, 3000);
   ok(await txt(page, "timeNum") === String(TIME), `${L}: the clock waits during the tutorial`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/tutorial-${vp.width}.png` });
-  await trace(page, [[3, 1], [3, 2], [3, 3]]);
-  await settle(page);
-  ok((await txt(page, "score")).startsWith("60"), `${L}: C D E scores 60`);
+  ok((await txt(page, "tip")).includes("Diagonals link too"), `${L}: the tutorial says diagonals link`);
+  await trace(page, [[3, 1], [3, 2], [2, 3]]);
+  // The tutorial stops to explain that the other C tiles clear too (C at three more places at least)
+  await tick(page, 1000);
+  ok((await txt(page, "tip")).includes("every other C") && await page.locator(".tile.twin").count() >= 3, `${L}: the tutorial stops to explain that every other C clears`);
+  await tick(page, 2000);
+  ok(await page.locator(".tile.twin").count() >= 3 && await page.locator(".spark").count() === 0, `${L}: …and waits (the other C tiles still glow)`);
+  await tick(page, 2000); await page.waitForTimeout(500);
+  // …then one more stop for the Shuffle button, before the countdown
+  ok((await txt(page, "tip")).includes("Shuffle") && await page.locator("#shuffleBtn.hint").count() === 1 && await page.locator("#countOv").isHidden(), `${L}: the tutorial points out the Shuffle button`);
+  await tick(page, 2700);
+  ok(parseInt(await txt(page, "score")) === 0, `${L}: the tutorial's chain adds no points`);
+  ok(await page.locator(".tile.pop, .tile.twin, .spark").count() === 0, `${L}: the clear is over (no tiles left popping, no sparkles)`);
   ok(await page.evaluate(() => localStorage.getItem("notechain.tutorial")) === "true", `${L}: the tutorial is saved as done`);
   ok(!(await page.locator("#countOv").isHidden()) && await txt(page, "timeNum") === String(TIME), `${L}: after the tutorial, a 3-2-1 countdown (clock still)`);
   await tick(page, 5000);
@@ -149,10 +159,21 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   for (let i = 0; i < 4; i++) {
     const { chain } = findChain(await readBoard(page), CDE, C_MAJOR);
     if (chain.length < 3) { await settle(page); continue; }
+    // Every other tile with the first tile's note clears after the chain (C major: no fakes)
+    const seen = await readBoard(page), at = (r, c) => seen.find((x) => x.r === r && x.c === c).label;
+    const firstNote = at(...chain[0]), onChain = new Set(chain.map(([r, c]) => r * 6 + c));
+    const expTwins = seen.filter((x) => x.label === firstNote && !onChain.has(x.r * 6 + x.c)).length;
     await trace(page, chain);
+    ok(await page.locator(".tile.twin").count() === expTwins, `${L}: the other ${expTwins} ${firstNote} tiles light up`);
+    if (i === 0) {
+      ok(await page.locator(".spark").count() >= chain.length, `${L}: clearing sends sparkles to the score`);
+      ok(parseInt(await txt(page, "score")) === before, `${L}: the score shown waits for the sparkles`);
+    }
+    if (expTwins) { await tick(page, 1500); ok(await page.locator(".float.small").count() === expTwins, `${L}: "+10" on each of the ${expTwins} ${firstNote} tiles`); }
     await settle(page);
     const now = parseInt(await txt(page, "score"));
-    ok(now - before >= 10 * chain.length * (chain.length - 1), `${L}: a chain of ${chain.length} scores (+${now - before})`);
+    const exp = 10 * chain.length * (chain.length - 1) + 10 * expTwins;
+    ok(now - before === exp, `${L}: a chain of ${chain.length} from ${firstNote} and ${expTwins} more ${firstNote}: +${now - before} (expected +${exp})`);
     before = now;
   }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/play-${vp.width}.png` });
@@ -196,6 +217,12 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   const file = await dl;
   ok(file && file.suggestedFilename() === "notechain.png" && /^Image saved/.test(await txt(page, "shareMsg")), `${L}: share saves a picture of the result`);
   if (SHOTS && file && vp.width === 390) await file.saveAs(`${SHOTS}/share.png`);
+  // Home from the result
+  ok(await page.isVisible("#toHomeBtn") && await page.isVisible("#toMapBtn"), `${L}: the result has Choose a key and Home`);
+  await page.click("#toHomeBtn");
+  ok(await page.isVisible("#startBtn") && await page.locator("#scrResult").isHidden(), `${L}: Home on the result goes home`);
+  await page.click("#startBtn"); await tick(page, 3400); await page.waitForTimeout(200);
+  await tick(page, (TIME + 30) * 1000); await page.waitForTimeout(200); await tick(page, 1000);
   // Play again: the HUD shows the best to beat
   await page.click("#againBtn"); await tick(page, 300);
   ok((await page.locator("#score em").textContent()).includes(String(score || "—")), `${L}: play again shows the best to beat`);
@@ -263,18 +290,22 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok(shook, "G major: tracing into a fake F shakes it");
   const labels = (await readBoard(page)).map((t) => t.label);
   ok(labels.every((l) => !/♭/.test(l)), "G major: no flats on the board");
-  // Settings: Do Re Mi, colours off
+  // Settings: German names (F♯ is Fis, B is H), then Do Re Mi (fixed Do), colours off
   await page.click("#settingsBtn"); await page.click("#menuSettings");
-  await page.click('#namesSeg [data-v="doremi"]'); await page.click('#colorsSeg [data-v="off"]');
+  ok(await page.inputValue("#namesSel") === "letter", "English: C D E by default");
+  await page.selectOption("#namesSel", "german");
+  const labelsDe = (await readBoard(page)).map((t) => t.label);
+  ok(labelsDe.every((l) => /^(C|D|E|F|Fis|G|A|H)$/.test(l)) && labelsDe.some((l) => l === "Fis" || l === "H"), "German names on the tiles (Fis, H)");
+  await page.selectOption("#namesSel", "solfege"); await page.click('#colorsSeg [data-v="off"]');
   await page.click("#settingsClose");
   const labels2 = (await readBoard(page)).map((t) => t.label);
-  ok(labels2.every((l) => /^(Do|Re|Mi|Fa|Sol|La|Ti)[♯]?$/.test(l)), "Do Re Mi names on the tiles");
+  ok(labels2.every((l) => /^(Do|Re|Mi|Fa|Sol|La|Si)[♯]?$/.test(l)), "Do Re Mi names on the tiles");
   const colours = await page.$$eval("#board .tile", (els) => new Set(els.map((e) => e.style.getPropertyValue("--c"))).size);
   ok(colours === 1, "colours off: every tile has the same colour");
   ok((await txt(page, "keyName")) === "Sol major", "key name follows the names (Sol major)");
   await page.click("#pauseOv #resumeBtn").catch(() => {});
   await page.reload(); await page.waitForSelector("#startBtn"); await page.click("#homeKey");
-  ok(await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.settings")).names) === "doremi", "settings are kept after a reload");
+  ok(await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.settings")).names) === "solfege", "settings are kept after a reload");
   ok((await page.locator(".st.last").getAttribute("data-n")) === "1", "the last key played is marked");
   ok(await page.getAttribute('#diffSeg [data-v="hard"]', "aria-pressed") === "true", "the difficulty is kept after a reload");
   ok(errors.length === 0, `stages and settings: no console errors ${errors.join(" | ")}`);
@@ -287,8 +318,10 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
     localStorage.setItem("notechain.records", JSON.stringify({ "veryhard:6": { best: 700, plays: 2 }, "bad:1": { best: 5 }, "hard:0": "x" }));
     localStorage.setItem("notechain.difficulty", JSON.stringify("veryhard"));
     localStorage.setItem("notechain.tutorial", "true");
+    localStorage.setItem("notechain.settings", JSON.stringify({ names: "doremi", colors: true, sound: true })); // the setting before there were several systems
   });
   await page.waitForSelector("#startBtn");
+  ok(await page.inputValue("#namesSel") === "katakana", "ja: the old “doremi” setting is read as ドレミ");
   ok(await txt(page, "homeName") === "ハ長調" && await txt(page, "startBtn") === "スタート", "ja: home");
   await page.click("#homeKey");
   ok((await page.locator("h1").textContent()).startsWith("音楽パズルゲーム"), "ja: the description is Japanese in the HTML");

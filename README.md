@@ -1,6 +1,6 @@
 # NoteChain
 
-A music puzzle game. Trace note tiles in scale order (C D E… or Do Re Mi) to clear them, and learn the sharps and flats of every major key.
+A music puzzle game. Trace note tiles in scale order (C D E…, Do Re Mi, ドレミ, 도레미, German, or До Ре Ми) to clear them, and learn the sharps and flats of every major key.
 
 音名のタイルをドレミの順になぞって消すパズルゲーム（ドレミつなぎ）。遊ぶうちに♯・♭の順番と各調の音階が身につきます。
 
@@ -8,16 +8,16 @@ A music puzzle game. Trace note tiles in scale order (C D E… or Do Re Mi) to c
 
 ## Rules / ルール
 
-- 6×6 board. Start on a tile and slide to a neighbouring tile (8 directions) whose letter is next in the scale, up or down (B → C and C → B link). The second tile sets the direction; sliding back one tile undoes it. Lift on 3 or more tiles to clear them; tiles above fall and new ones come in. With no move left, the board is shuffled.
-  6×6 の盤面。となり合うタイル（ななめも）をドレミの順になぞる。上り下りどちらも、シ→ド・ド→シもOK。向きは 2 枚目で決まり、1 つ戻ると取り消し。3 枚以上で消え、上が落ちて補充。手がなければシャッフル。
+- 6×6 board. Start on a tile and slide to a neighbouring tile (8 directions) whose letter is next in the scale, up or down (B → C and C → B link). The second tile sets the direction; sliding back one tile undoes it. Lift on 3 or more tiles to clear them; then every real tile on the board with the same note as the chain's first tile (letter and ♯ / ♭) clears too (`sameNote` in `game.mjs`). Sparkles fly from the chain to the score, then from the score to those tiles. Tiles above fall and new ones come in. With no move left, the board is shuffled.
+  6×6 の盤面。となり合うタイル（ななめも）をドレミの順になぞる。上り下りどちらも、シ→ド・ド→シもOK。向きは 2 枚目で決まり、1 つ戻ると取り消し。3 枚以上で消え、続けて最初のタイルと同じ音（♯・♭も同じ本物）が盤面から全部消える（キラキラが得点へ、得点からその音のタイルへ飛ぶ）。上が落ちて補充。手がなければシャッフル。
 - **Fakes / ニセモノ**: tiles that look the same as the real ones but do not link (they shake red and buzz): the letters the key signature changes, without the change (in G major, F is a fake and F♯ is real). Share of those letters' tiles: `FAKE` per difficulty in `config.mjs` (Normal 0%, Hard 15%, Very hard 32%). C major has none.
   本物と同じ見た目でつながらないタイル。調号で変わる音名に、変わる前の音が混ざる（ト長調のファ）。割合は難易度ごと（ノーマル 0%・ハード 15%・ベリーハード 32%）。
-- **Score / 得点**: 10 × n × (n − 1); 8 or more ×2 (octave); 5 or more also clear the neighbouring fakes (30 each); no time bonus. 60 seconds per game.
+- **Score / 得点**: 10 × n × (n − 1) (no bonus for an octave; 8 or more only shows “Octave!”); 5 or more also clear the neighbouring fakes (30 each); each tile of the first note cleared after the chain: 10 (`MATCH_POINTS`); no time bonus. 60 seconds per game.
 - **Keys and difficulty / 調と難易度**: all 15 major keys (C; G D A E B F♯ C♯; F B♭ E♭ A♭ D♭ G♭ C♭ major) are open from the start, each at three difficulties (Normal, Hard, Very hard: more fakes). No clears and no unlocking: the best score and the number of games are kept per key and difficulty, and the goal is to beat your best.
   15 の長調はすべて最初から選べる。難易度は 3 段階（ノーマル・ハード・ベリーハード。上ほどニセモノが多い）。クリアや開放はなく、調×難易度ごとのベストスコアを超えるのが目標。
 - The share of fakes and the time limit are still being tuned: they are in `public/notechain/config.mjs`.
   ニセモノの率・制限時間は調整中の仮の値。`config.mjs` にまとめてある。
-- **Screens / 画面**: home (key, difficulty, Start) → key list → a page for each key (key signature, what changed from the neighbouring key, its scale to tap and hear, a short note) → play → result.
+- **Screens / 画面**: home (key, difficulty, Start) → key list → a page for each key (key signature, what changed from the neighbouring key, its scale to tap and hear, a short note) → play → result (play again, choose a key, or home). Clearing tiles sends sparkles to the score.
 - English / Japanese (`/notechain/ja/` is generated from `index.html`). Installable PWA, works offline. No accounts, no ads; settings and best scores stay in the browser (localStorage, keys `notechain.*`). Works with the sound off and with the colours off.
 
 ## Files / ファイル
@@ -28,6 +28,7 @@ A music puzzle game. Trace note tiles in scale order (C D E… or Do Re Mi) to c
 | `config.mjs` | Board size, time, fake share per difficulty, scoring / 定数（調整用） |
 | `game.mjs` | Keys, tiles, linking, refills, scoring (no DOM) / ルール |
 | `staff.mjs`, `glyphs.mjs` | The key signature and the longest chain (result screen) on a staff, as SVG (treble clef, written from middle C up); symbols are outlines from Bravura (`scripts/build-glyphs.py`) / 五線譜 |
+| `names.mjs` | Note name systems: ドレミ, C D E, Do Re Mi, 도레미, German (Fis, Es, H), До Ре Ми – Note Namer's fixed systems (no DOM) / 音名の表記 |
 | `audio.mjs`, `storage.mjs` | Sound (Web Audio), saved data / 音・保存 |
 | `scripts/build-ja.mjs` | Generates `ja/index.html` / 日本語ページを生成 |
 | `scripts/build-pages.mjs`, `scripts/pages/` | About and privacy pages (en / ja) and `sitemap.xml` / 運営者情報・プライバシーポリシー・sitemap |
