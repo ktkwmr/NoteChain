@@ -17,14 +17,15 @@ export const HIT_RADIUS = 0.44; // pointermove only picks a cell within this sha
 
 // Scoring
 export const POINTS = (n) => 10 * n * (n - 1); // 3 → 60, 4 → 120, 5 → 200, 6 → 300
-export const OCTAVE = 8; // a chain this long (or longer) scores double
+export const OCTAVE = 8; // a chain this long (or longer) shows "Octave!" (no extra points since 2026-12-13)
 export const SWEEP_FROM = 5; // a chain this long also clears the fake tiles next to it
 export const SWEEP_POINTS = 30; // per fake tile cleared that way
-export const MATCH_POINTS = 30; // per tile of the chain's first note cleared after the chain (every tile of that note on the board)
+export const MATCH_POINTS = 10; // per tile of the chain's first note cleared after the chain (every tile of that note on the board)
 
 // Animation (ms)
 export const POP_MS = 220;
 export const FALL_MS = 380; // the fall overshoots a little and the tile squashes as it lands
 export const SPARK_MS = 700;
 export const FLOAT_MS = 1800; // messages over the board ("+60", "Octave!", "New best!" …): fully visible for about two thirds of it, then they fade
+export const TUT_PAUSE_MS = 2600; // the tutorial stops this long to explain that every tile of the first note clears
 export const TIMEUP_MS = 1500; // "Time up!" stays this long before the result // sparkles fly from the cleared tiles to the score; the score shown goes up when they arrive

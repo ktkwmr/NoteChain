@@ -137,10 +137,18 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   await tick(page, 3000);
   ok(await txt(page, "timeNum") === String(TIME), `${L}: the clock waits during the tutorial`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/tutorial-${vp.width}.png` });
-  await trace(page, [[3, 1], [3, 2], [3, 3]]);
-  await settle(page);
-  const tut = parseInt(await txt(page, "score"));
-  ok(tut >= 60 && (tut - 60) % 30 === 0, `${L}: C D E scores 60, and 30 for each other C (${tut})`);
+  ok((await txt(page, "tip")).includes("Diagonals link too"), `${L}: the tutorial says diagonals link`);
+  await trace(page, [[3, 1], [3, 2], [2, 3]]);
+  // The tutorial stops to explain that the other C tiles clear too (C at three more places at least)
+  await tick(page, 1000);
+  ok((await txt(page, "tip")).includes("every other C") && await page.locator(".tile.twin").count() >= 3, `${L}: the tutorial stops to explain that every other C clears`);
+  await tick(page, 2000);
+  ok(await page.locator(".tile.twin").count() >= 3 && await page.locator(".spark").count() === 0, `${L}: …and waits (the other C tiles still glow)`);
+  await tick(page, 2000); await page.waitForTimeout(500);
+  // …then one more stop for the Shuffle button, before the countdown
+  ok((await txt(page, "tip")).includes("Shuffle") && await page.locator("#shuffleBtn.hint").count() === 1 && await page.locator("#countOv").isHidden(), `${L}: the tutorial points out the Shuffle button`);
+  await tick(page, 2700);
+  ok(parseInt(await txt(page, "score")) === 0, `${L}: the tutorial's chain adds no points`);
   ok(await page.locator(".tile.pop, .tile.twin, .spark").count() === 0, `${L}: the clear is over (no tiles left popping, no sparkles)`);
   ok(await page.evaluate(() => localStorage.getItem("notechain.tutorial")) === "true", `${L}: the tutorial is saved as done`);
   ok(!(await page.locator("#countOv").isHidden()) && await txt(page, "timeNum") === String(TIME), `${L}: after the tutorial, a 3-2-1 countdown (clock still)`);
@@ -161,9 +169,10 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
       ok(await page.locator(".spark").count() >= chain.length, `${L}: clearing sends sparkles to the score`);
       ok(parseInt(await txt(page, "score")) === before, `${L}: the score shown waits for the sparkles`);
     }
+    if (expTwins) { await tick(page, 1500); ok(await page.locator(".float.small").count() === expTwins, `${L}: "+10" on each of the ${expTwins} ${firstNote} tiles`); }
     await settle(page);
     const now = parseInt(await txt(page, "score"));
-    const exp = 10 * chain.length * (chain.length - 1) * (chain.length >= 8 ? 2 : 1) + 30 * expTwins;
+    const exp = 10 * chain.length * (chain.length - 1) + 10 * expTwins;
     ok(now - before === exp, `${L}: a chain of ${chain.length} from ${firstNote} and ${expTwins} more ${firstNote}: +${now - before} (expected +${exp})`);
     before = now;
   }

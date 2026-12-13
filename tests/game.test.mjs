@@ -103,9 +103,8 @@ test("fillBoard always has a move", () => {
   for (const d of C.DIFFICULTIES) for (const n of G.STAGES) for (let i = 0; i < 20; i++) assert.ok(G.hasMove(G.fillBoard(G.accOf(n), rng, () => id++, C.FAKE[d])));
 });
 
-test("scoring: 10·n·(n−1), double from an octave, sweep of fakes from 5", () => {
-  assert.deepEqual([3, 4, 5, 6, 7].map(G.chainPoints), [60, 120, 200, 300, 420]);
-  assert.equal(G.chainPoints(8), 1120);
+test("scoring: 10·n·(n−1) (no double for an octave), sweep of fakes from 5", () => {
+  assert.deepEqual([3, 4, 5, 6, 7, 8, 9].map(G.chainPoints), [60, 120, 200, 300, 420, 560, 720]);
   const grid = Array.from({ length: 6 }, () => Array.from({ length: 6 }, () => tile(0)));
   grid[0][4] = tile(3, false); grid[5][5] = tile(3, false);
   const path4 = [0, 1, 2, 3].map((c) => ({ r: 1, c, t: grid[1][c] }));

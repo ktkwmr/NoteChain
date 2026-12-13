@@ -139,8 +139,8 @@ export function sameNote(grid, first, except = new Set()) {
   return out;
 }
 
-// Points for a chain of n tiles (doubled from an octave)
-export const chainPoints = (n) => C.POINTS(n) * (n >= C.OCTAVE ? 2 : 1);
+// Points for a chain of n tiles (an octave is not doubled any more)
+export const chainPoints = (n) => C.POINTS(n);
 // Records are kept per key and difficulty
 export const recordKey = (difficulty, stage) => difficulty + ":" + stage;
 
