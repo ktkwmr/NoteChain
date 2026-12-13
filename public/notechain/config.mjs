@@ -25,4 +25,6 @@ export const MATCH_POINTS = 30; // per tile of the chain's first note cleared af
 // Animation (ms)
 export const POP_MS = 220;
 export const FALL_MS = 380; // the fall overshoots a little and the tile squashes as it lands
-export const SPARK_MS = 700; // sparkles fly from the cleared tiles to the score; the score shown goes up when they arrive
+export const SPARK_MS = 700;
+export const FLOAT_MS = 1800; // messages over the board ("+60", "Octave!", "New best!" …): fully visible for about two thirds of it, then they fade
+export const TIMEUP_MS = 1500; // "Time up!" stays this long before the result // sparkles fly from the cleared tiles to the score; the score shown goes up when they arrive

@@ -227,9 +227,10 @@
     .tile.pop .t { animation: popout .22s ease-in forwards; }
     @keyframes popout { 0% { transform: scale(1.12); } 45% { transform: scale(1.38); } 100% { transform: scale(.35); } }
     #line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .float { position: absolute; pointer-events: none; font-weight: 800; font-size: 24px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.55); animation: up .9s ease-out forwards; white-space: nowrap; transform: translate(-50%, -50%); z-index: 3; }
+    .float { position: absolute; pointer-events: none; font-weight: 800; font-size: 24px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.55); animation: up 1.8s ease-out forwards; white-space: nowrap; transform: translate(-50%, -50%); z-index: 3; }
     .float.big { font-size: 30px; color: var(--gold); }
-    @keyframes up { to { opacity: 0; margin-top: -50px; } }
+    /* Pops in, stays readable, then floats up and fades (1.8s = FLOAT_MS) */
+    @keyframes up { 0% { opacity: 0; margin-top: 10px; } 10% { opacity: 1; margin-top: 0; } 68% { opacity: 1; margin-top: -16px; } 100% { opacity: 0; margin-top: -40px; } }
     .board-ov { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; gap: 10px; padding: 16px; text-align: center; background: rgba(18, 12, 24, .92); }
     .board-ov h2 { margin: 0 0 4px; font-size: 26px; }
     /* Countdown before the clock starts: the board shows faintly through it */
@@ -639,7 +640,6 @@
           "share.image": "Image saved.",
           "share.fail": "Could not share.",
           "float.best": "New best!",
-          "float.match": "Every {n}! {k} tiles +{p}",
           "end.stats": "Longest chain {n} · Chains cleared {c}",
           "end.chain": "Longest chain: {list}",
           "end.again": "Play again",
@@ -756,7 +756,6 @@
           "share.image": "画像を保存しました。",
           "share.fail": "シェアできませんでした。",
           "float.best": "ベスト更新！",
-          "float.match": "{n}が全部消えた！ {k}枚 +{p}",
           "end.stats": "最長 {n}音 ・ 消した回数 {c}",
           "end.chain": "いちばん長いつながり：{list}",
           "end.again": "もう一回",
@@ -1051,7 +1050,7 @@
       function floatAt(x, y, txt, big) {
         const f = document.createElement("div"); f.className = "float" + (big ? " big" : ""); f.textContent = txt;
         f.style.left = x + "px"; f.style.top = y + "px"; board.appendChild(f);
-        setTimeout(() => f.remove(), 900);
+        setTimeout(() => f.remove(), C.FLOAT_MS);
       }
       function shuffle() {
         clearEls(); grid = G.fillBoard(acc, rng, newId, C.FAKE[diff]); render();
@@ -1129,7 +1128,7 @@
       //  3. if the board has other tiles of the chain's first note: sparkles fly from the score to them,
       //     and they pop (MATCH_POINTS each), and the tiles fall again
       // gen changes when a game starts or ends, so the timers of an earlier game do nothing.
-      let gen = 0;
+      let gen = 0, upAt = 0;
       function clearChain() {
         busy = true;
         const g0 = gen, alive = () => g0 === gen && phase === "play";
@@ -1157,7 +1156,8 @@
         const wasTutorial = tutorial;
         const done = () => {
           busy = false;
-          if (over) { finish(); return; }
+          // Time ran out during the clear: the result once "Time up!" has been there for TIMEUP_MS
+          if (over) { setTimeout(() => { if (g0 === gen) finish(); }, Math.max(0, upAt + C.TIMEUP_MS - performance.now())); return; }
           if (phase === "play" && !G.hasMove(grid)) shuffle();
           if (wasTutorial) endTutorial();
         };
@@ -1179,7 +1179,6 @@
             if (!alive()) return;
             score += more;
             shown = Math.max(shown, score); updHud(); bump();
-            floatAt(board.clientWidth / 2, board.clientHeight * 0.5, t("float.match", { n: noteName(first.l, first.a), k, p: more }), true);
             checkBest(200);
             const f = G.freq(G.startStep(first.l), first.a);
             AU.notes([...Array(Math.min(k, 6))].map((_, i) => [f * (i % 2 ? 2 : 1), 0.02 + i * 0.05]), 0.35, 0.12);
@@ -1311,11 +1310,11 @@
       function startClock() { running = true; lastT = performance.now(); if (!rafId) rafId = requestAnimationFrame(tick); }
       function stopClock() { running = false; if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
       function timeUp() {
-        stopClock(); over = true;
+        stopClock(); over = true; upAt = performance.now();
         clearPath();
         floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.timeup"), true);
         // A clear still animating finishes first (its points count); otherwise end after the "Time up!"
-        if (!busy) setTimeout(finish, 700);
+        if (!busy) setTimeout(finish, C.TIMEUP_MS);
       }
       function pause() {
         if (phase !== "play" || over || paused || tutorial || counting) return;
