@@ -603,7 +603,7 @@
           "pause.quit": "Back to home",
           "tut.1": "Trace the glowing {a} → {b} → {c}, then lift your finger",
           "tut.2": "Nice! Now score as much as you can in {s} seconds",
-          "end.best": "New best!",
+          "end.best": "New Record!",
           "end.first": "New Record!",
           "end.toBest": "{d} more to beat your best",
           "end.tie": "Same as your best!",
@@ -615,7 +615,7 @@
           "share.copied": "Link copied.",
           "share.image": "Image saved.",
           "share.fail": "Could not share.",
-          "float.best": "New best!",
+          "float.best": "New Record!",
           "end.stats": "Longest chain {n} · Chains cleared {c}",
           "end.chain": "Longest chain: {list}",
           "end.again": "Play again",
@@ -716,7 +716,7 @@
           "pause.quit": "ホームにもどる",
           "tut.1": "光っている {a}→{b}→{c} を順になぞって、指を離そう",
           "tut.2": "その調子！ {s}秒でできるだけ高い得点を目指そう",
-          "end.best": "ベスト更新！",
+          "end.best": "New Record!",
           "end.first": "New Record!",
           "end.toBest": "ベストまであと {d}",
           "end.tie": "ベストと同点！",
@@ -728,7 +728,7 @@
           "share.copied": "リンクをコピーしました。",
           "share.image": "画像を保存しました。",
           "share.fail": "シェアできませんでした。",
-          "float.best": "ベスト更新！",
+          "float.best": "New Record!",
           "end.stats": "最長 {n}音 ・ 消した回数 {c}",
           "end.chain": "いちばん長いつながり：{list}",
           "end.again": "もう一回",
@@ -1146,17 +1146,22 @@
 
       // ---------- Countdown: 3, 2, 1, then the clock starts ----------
       let counting = false, countTimers = [];
+      // The chords of the countdown in the key of the game: V on 3, 2, 1 (below the tonic) and I on the start
+      function chord(deg, dur, vol) {
+        const root = G.startStep(G.tonic(stage).l) + deg;
+        AU.notes([0, 2, 4].map((k) => { const step = root + k; return [G.freq(step, acc[G.letterOf(step)]), 0]; }), dur, vol);
+      }
       function stopCount() { countTimers.forEach(clearTimeout); countTimers = []; counting = false; $("countOv").hidden = true; }
       function countdown(then) {
         stopCount(); counting = true; $("countOv").hidden = false;
         const num = $("countNum");
         [3, 2, 1].forEach((k, i) => countTimers.push(setTimeout(() => {
           num.textContent = k; num.classList.remove("tick"); void num.offsetWidth; num.classList.add("tick");
-          AU.tone(G.freq(32, 0), 0, 0.18, 0.14);
+          chord(-3, 0.22, 0.08);
         }, i * 1000)));
         countTimers.push(setTimeout(() => {
           stopCount();
-          AU.tone(G.freq(35, 0), 0, 0.35, 0.16);
+          chord(0, 0.6, 0.09);
           floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.go"), true);
           startClock();
           if (then) then();
