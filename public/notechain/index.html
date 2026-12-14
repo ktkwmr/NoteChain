@@ -632,6 +632,7 @@
           "board.label": "Board: trace the tiles in scale order",
           "float.octave": "Octave!",
           "float.shuffle": "Shuffle",
+          "float.noMoves": "No chains – shuffled",
           "float.timeup": "Time up!",
           "float.go": "Go!",
           "pause.title": "Paused",
@@ -752,6 +753,7 @@
           "board.label": "盤面：タイルをドレミの順になぞります",
           "float.octave": "オクターブ！",
           "float.shuffle": "シャッフル",
+          "float.noMoves": "手がないのでシャッフル",
           "float.timeup": "タイムアップ！",
           "float.go": "スタート！",
           "pause.title": "一時停止中",
@@ -1071,9 +1073,10 @@
         f.style.left = x + "px"; f.style.top = y + "px"; board.appendChild(f);
         setTimeout(() => f.remove(), C.FLOAT_MS);
       }
-      function shuffle() {
+      // auto: no chain was left after a clear (says so, so it does not look like the button was pressed)
+      function shuffle(auto) {
         clearEls(); grid = G.fillBoard(acc, rng, newId, C.FAKE[diff]); render();
-        floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.shuffle"), true);
+        floatAt(board.clientWidth / 2, board.clientHeight / 2, t(auto ? "float.noMoves" : "float.shuffle"), !auto);
       }
 
       $("shuffleBtn").addEventListener("click", () => {
@@ -1181,7 +1184,7 @@
           busy = false;
           // Time ran out during the clear: the result once "Time up!" has been there for TIMEUP_MS
           if (over) { setTimeout(() => { if (g0 === gen) finish(); }, Math.max(0, upAt + C.TIMEUP_MS - performance.now())); return; }
-          if (phase === "play" && !G.hasMove(grid)) shuffle();
+          if (phase === "play" && !G.hasMove(grid)) shuffle(true);
           if (wasTutorial) endTutorial();
         };
         // Pops `set`, then the tiles fall; then `next`
