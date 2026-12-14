@@ -115,5 +115,22 @@ export function buzz() {
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
   o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.27);
 }
+// A referee's whistle for "Time up!": two short blasts and a long one (a high tone with a fast trill)
+export function whistle() {
+  if (!ctx || !master || volume <= 0) return;
+  const t0 = ctx.currentTime + 0.005;
+  [[0, 0.11], [0.17, 0.11], [0.34, 0.6]].forEach(([at, dur]) => {
+    const t = t0 + at, o = ctx.createOscillator(), lfo = ctx.createOscillator(), depth = ctx.createGain(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = 2300;
+    lfo.type = "sine"; lfo.frequency.value = 32; depth.gain.value = 90;
+    lfo.connect(depth); depth.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.07, t + 0.015);
+    g.gain.setValueAtTime(0.07, t + dur - 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  });
+}
 // Several notes one after another (the chord of a clear, the fanfare): [[freq, delay], …]
 export function notes(list, dur = 0.7, vol = 0.12) { list.forEach(([f, when]) => tone(f, when, dur, vol)); }
