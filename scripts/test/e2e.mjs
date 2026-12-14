@@ -207,7 +207,9 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: false, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
   await page.click("#resumeBtn");
   // To the end
-  await tick(page, (TIME + 30) * 1000); await page.waitForTimeout(200); await tick(page, 1000);
+  for (let i = 0; i < TIME * 4 + 20 && await page.locator("#timeupOv").isHidden(); i++) await tick(page, 250);
+  ok(!(await page.locator("#timeupOv").isHidden()) && (await txt(page, "timeupText")) === "Time up!" && await page.locator("#scrResult").isHidden(), `${L}: "Time up!" covers the play screen before the result`);
+  await tick(page, 30 * 1000); await page.waitForTimeout(200); await tick(page, 1000);
   ok(!(await page.locator("#scrResult").isHidden()), `${L}: the result shows when time is up`);
   const score = parseInt(await txt(page, "endScore"));
   ok(score === before, `${L}: result score ${score}`);

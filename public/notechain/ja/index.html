@@ -243,6 +243,18 @@
     .count b.tick { animation: count .9s ease-out both; }
     @keyframes count { from { transform: scale(1.6); opacity: 0; } 25% { transform: scale(1); opacity: 1; } to { transform: scale(.85); opacity: .85; } }
     @media (prefers-reduced-motion: reduce) { .count b.tick { animation: none; } }
+    /* "Time up!": the whole play screen goes dark and the words drop in with a burst */
+    #scrPlay { position: relative; }
+    .timeup { position: absolute; inset: -6px; z-index: 900; display: grid; place-items: center; pointer-events: none; background: rgba(10, 6, 16, .78); border-radius: 14px; animation: tu-dim .25s ease-out both; overflow: hidden; }
+    .timeup b { position: relative; font-size: min(15vw, 72px); line-height: 1.1; font-weight: 900; color: var(--gold); text-align: center; padding: 0 12px; -webkit-text-stroke: 2px #1d1320; paint-order: stroke fill; text-shadow: 0 6px 0 #b3304a, 0 0 28px rgba(255, 212, 59, .75); animation: tu-pop .6s cubic-bezier(.2, 1.6, .4, 1) both, tu-shake .4s .6s ease-in-out; }
+    .timeup::before { content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 6px solid var(--gold); opacity: 0; animation: tu-ring .7s .1s ease-out both; }
+    .timeup::after { content: ""; position: absolute; left: 50%; top: 50%; width: 200vmax; height: 200vmax; margin: -100vmax; background: repeating-conic-gradient(rgba(255, 212, 59, .14) 0 8deg, transparent 8deg 24deg); animation: tu-rays 1.6s linear both; }
+    @keyframes tu-dim { from { background: rgba(10, 6, 16, 0); } }
+    @keyframes tu-pop { from { transform: scale(3) rotate(-8deg); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
+    @keyframes tu-shake { 25% { transform: translateX(-6px) rotate(-2deg); } 75% { transform: translateX(6px) rotate(2deg); } }
+    @keyframes tu-ring { from { transform: scale(.5); opacity: 1; } to { transform: scale(9); opacity: 0; } }
+    @keyframes tu-rays { from { transform: rotate(0); opacity: 0; } 20% { opacity: 1; } to { transform: rotate(40deg); opacity: .6; } }
+    @media (prefers-reduced-motion: reduce) { .timeup::before, .timeup::after { display: none; } }
     .tip { position: absolute; left: 6px; right: 6px; top: 6px; z-index: 3; pointer-events: none; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.95); color: #1d1320; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
     .tip .tap { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: #6b5a70; }
     .tip.bottom { top: auto; bottom: 6px; }
@@ -404,6 +416,7 @@
 
       <!-- 2. Play -->
       <div id="scrPlay" hidden>
+        <div class="timeup" id="timeupOv" hidden><b id="timeupText" role="alert"></b></div>
         <div class="side">
           <div class="keyband">
             <div class="keysig" id="keySig"></div>
@@ -1373,7 +1386,10 @@
       function timeUp() {
         stopClock(); over = true; upAt = performance.now();
         clearPath();
-        floatAt(board.clientWidth / 2, board.clientHeight / 2, t("float.timeup"), true);
+        $("timeupText").textContent = t("float.timeup"); $("timeupOv").hidden = false;
+        // Down the tonic chord, in the key
+        const root = G.startStep(G.tonic(stage).l) + 7;
+        AU.notes([0, -3, -5, -7].map((k, i) => { const step = root + k; return [G.freq(step, acc[G.letterOf(step)]), i * 0.11]; }), 0.6, 0.14);
         // A clear still animating finishes first (its points count); otherwise end after the "Time up!"
         if (!busy) setTimeout(finish, C.TIMEUP_MS);
       }
@@ -1397,7 +1413,7 @@
         if (n !== undefined) { stage = n; STO.saveStage(n); }
         acc = G.accOf(stage);
         gen++; stopClock(); stopCount(); stopExplain();
-        score = 0; shown = 0; timeLeft = C.TIME; maxChain = 0; clears = 0; bestChain = null; busy = false; over = false; paused = false; prevBest = recOf(stage).best; bestShown = false; tutorial = false;
+        score = 0; shown = 0; timeLeft = C.TIME; maxChain = 0; clears = 0; bestChain = null; busy = false; over = false; $("timeupOv").hidden = true; paused = false; prevBest = recOf(stage).best; bestShown = false; tutorial = false;
         path = []; dir = 0; guideIds = [];
         $("pauseOv").hidden = true; $("tip").hidden = true; $("tip").classList.remove("bottom");
         phase = "play";
