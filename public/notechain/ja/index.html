@@ -244,6 +244,7 @@
     @keyframes count { from { transform: scale(1.6); opacity: 0; } 25% { transform: scale(1); opacity: 1; } to { transform: scale(.85); opacity: .85; } }
     @media (prefers-reduced-motion: reduce) { .count b.tick { animation: none; } }
     .tip { position: absolute; left: 6px; right: 6px; top: 6px; z-index: 3; pointer-events: none; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.95); color: #1d1320; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+    .tip .tap { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: #6b5a70; }
     .tip.bottom { top: auto; bottom: 6px; }
     /* The longest chain of the game, on the result screen */
     .endstaff { background: var(--case2); border-radius: 14px; padding: 2px 8px; color: var(--g-ink); }
@@ -631,6 +632,7 @@
           "tut.1": "Trace the glowing {a} → {b} → {c}, then lift your finger. Diagonals link too!",
           "tut.twins": "The chain started on {n}, so every other {n} on the board clears too!",
           "tut.shuffle": "Can't find a chain? Press Shuffle to mix up the board – any time, as often as you like.",
+          "tut.tap": "Tap to continue",
           "tut.2": "Nice! Now score as much as you can in {s} seconds",
           "end.best": "New Record!",
           "end.first": "New Record!",
@@ -751,6 +753,7 @@
           "tut.1": "光っている {a}→{b}→{c} を順になぞって、指を離そう。ななめにもつながるよ！",
           "tut.twins": "最初が{n}だったので、盤面のほかの{n}も全部消えるよ！",
           "tut.shuffle": "つなげるところが見つからないときは「シャッフル」で並べ替えよう。いつでも何度でも使えるよ！",
+          "tut.tap": "タップして次へ",
           "tut.2": "その調子！ {s}秒でできるだけ高い得点を目指そう",
           "end.best": "New Record!",
           "end.first": "New Record!",
@@ -909,7 +912,7 @@
         $("diffSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === diff)));
       }
       function showHome() {
-        gen++; stopClock(); stopCount(); phase = "map"; paused = false; $("pauseOv").hidden = true;
+        gen++; stopClock(); stopCount(); stopExplain(); phase = "map"; paused = false; $("pauseOv").hidden = true;
         clearPath(); renderHome(); show("scrHome");
       }
       $("diffSeg").addEventListener("click", (e) => {
@@ -1138,7 +1141,7 @@
       //  3. if the board has other tiles of the chain's first note: sparkles fly from the score to them,
       //     and they pop (MATCH_POINTS each), and the tiles fall again
       // gen changes when a game starts or ends, so the timers of an earlier game do nothing.
-      let gen = 0, upAt = 0, explaining = false;
+      let gen = 0, upAt = 0, explaining = false, unexplain = null;
       function clearChain() {
         busy = true;
         const g0 = gen, alive = () => g0 === gen && phase === "play";
@@ -1287,20 +1290,31 @@
       function endTutorial() {
         tutorial = false; guideIds = []; markGuide();
         STO.setTutorialDone();
-        // One more stop: the Shuffle button, for a board with no chain to be found (the board waits)
+        // One more stop: the Shuffle button, for a board with no chain to be found. The tip stays until a tap (or Enter / Space)
         const g0 = gen;
         explaining = true;
-        $("tip").textContent = t("tut.shuffle"); $("tip").hidden = false;
+        const tip = $("tip");
+        tip.textContent = t("tut.shuffle");
+        const more = document.createElement("span"); more.className = "tap"; more.textContent = t("tut.tap"); tip.append(more);
+        tip.hidden = false;
         $("shuffleBtn").classList.add("hint");
-        setTimeout(() => {
-          explaining = false; $("shuffleBtn").classList.remove("hint");
+        const go = () => {
+          stopExplain();
           if (g0 !== gen) return;
-          $("tip").hidden = true;
+          tip.hidden = true;
           countdown(() => {
-          $("tip").textContent = t("tut.2", { s: C.TIME }); $("tip").hidden = false;
-          setTimeout(() => { if (!tutorial) $("tip").hidden = true; }, 2600);
+          tip.textContent = t("tut.2", { s: C.TIME }); tip.hidden = false;
+          setTimeout(() => { if (!tutorial) tip.hidden = true; }, 2600);
           });
-        }, C.TUT_PAUSE_MS);
+        };
+        const onKey = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+        // Armed a moment later, so a tap still under way from the chain does not skip it
+        const arm = setTimeout(() => { $("scrPlay").addEventListener("click", go); document.addEventListener("keydown", onKey); }, C.TUT_TAP_ARM_MS);
+        unexplain = () => { clearTimeout(arm); $("scrPlay").removeEventListener("click", go); document.removeEventListener("keydown", onKey); };
+      }
+      function stopExplain() {
+        if (unexplain) unexplain(); unexplain = null;
+        explaining = false; $("shuffleBtn").classList.remove("hint");
       }
 
       // ---------- Countdown: 3, 2, 1, then the clock starts ----------
@@ -1381,7 +1395,7 @@
       function start(n) {
         if (n !== undefined) { stage = n; STO.saveStage(n); }
         acc = G.accOf(stage);
-        gen++; stopClock(); stopCount(); explaining = false; $("shuffleBtn").classList.remove("hint");
+        gen++; stopClock(); stopCount(); stopExplain();
         score = 0; shown = 0; timeLeft = C.TIME; maxChain = 0; clears = 0; bestChain = null; busy = false; over = false; paused = false; prevBest = recOf(stage).best; bestShown = false; tutorial = false;
         path = []; dir = 0; guideIds = [];
         $("pauseOv").hidden = true; $("tip").hidden = true; $("tip").classList.remove("bottom");
