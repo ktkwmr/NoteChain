@@ -97,6 +97,11 @@
     figure.staff { margin: 0 0 24px; overflow-x: auto; }
     figure.staff svg { display: block; max-width: 100%; height: auto; color: var(--ink); }
     figure.staff figcaption { margin-top: 4px; color: var(--subtle); font-size: 13px; }
+    figure.staff svg[viewBox^="0 0 300"] { width: 100%; max-width: 420px; }
+    figure.circle { margin: 0 0 24px; }
+    figure.circle svg { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 auto; color: var(--ink); }
+    figure.circle figcaption { margin-top: 6px; color: var(--subtle); font-size: 13px; text-align: center; }
+    table.scales td b { font-weight: 700; }
     .note { margin: 0 0 20px; padding: 12px 16px; border-left: 3px solid var(--ink); background: var(--fill); border-radius: 0 var(--radius) var(--radius) 0; }
     .note p:last-child, .note ul:last-child { margin-bottom: 0; }
     .toc { margin: 0 0 32px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 15px; }
@@ -223,6 +228,15 @@
   </main>
   <footer class="site-foot">
     <div class="inner">
+      <nav aria-labelledby="guides-title">
+        <h2 id="guides-title">Guides</h2>
+        <ul>
+          <li><a href="/notechain/guide/">How to play</a></li>
+          <li><a href="/notechain/faq/">FAQ</a></li>
+          <li><a href="/notechain/major-scales/">The 15 major scales</a></li>
+          <li><a href="/notechain/circle-of-fifths/">The circle of fifths</a></li>
+        </ul>
+      </nav>
       <p class="meta">
         <span>NoteChain · © 2026 ktkwmr</span>
         <a href="/notechain/about/" aria-current="page">About this site</a>
