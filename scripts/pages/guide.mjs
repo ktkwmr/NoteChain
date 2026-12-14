@@ -94,7 +94,8 @@ ${diffTable("en")}
 ${shot("en", "fakes", "Hard, G major: the key signature with one sharp above the board, and among the tiles F♯ and plain F, all in the same green.", "Hard, G major: the plain F tiles are fakes, the F♯ tiles are real.")}
 <ul>
   <li>A fake does not link: tracing onto it makes it shake red with a buzz, and it does not join the chain.</li>
-  <li>Only the notes the key changes can be fakes, so C major has no fakes at any difficulty. A sharp key never shows a flat, and a flat key never shows a sharp.</li>
+  <li>Only the notes the key changes can be fakes. A sharp key never shows a flat, and a flat key never shows a sharp.</li>
+  <li>C major changes no note, so its fakes work the other way round: F♯ and B♭ (the notes G major and F major change) are fakes, and plain F and B are real.</li>
   <li>The key signature at the top of the play screen shows which notes take a sharp or flat. In the keys with many sharps or flats, even E♯, B♯, C♭, and F♭ are real notes – see <a href="../major-scales/">the scales of the 15 major keys</a>.</li>
 </ul>
 
@@ -185,7 +186,8 @@ ${diffTable("ja")}
 ${shot("ja", "fakes", "ハードのト長調：盤面の上に♯1 つの調号。タイルの中にファ♯とただのファがあり、どれも同じ緑。", "ハードのト長調。ただの「ファ」がニセモノで、「ファ♯」が本物です。")}
 <ul>
   <li>ニセモノにはつなげられません。なぞると赤く揺れてブザーが鳴り、つながりには入りません。</li>
-  <li>ニセモノになるのは調号で変わる音だけなので、ハ長調ではどの難易度でもニセモノは出ません。♯の調に♭が出たり、♭の調に♯が出たりすることもありません。</li>
+  <li>ニセモノになるのは調号で変わる音だけです。♯の調に♭が出たり、♭の調に♯が出たりすることはありません。</li>
+  <li>ハ長調には変わる音がないので、反対に「ファ♯」と「シ♭」（ト長調とヘ長調で変わる音）がニセモノになります。ただの「ファ」と「シ」が本物です。</li>
   <li>どの音に♯・♭がつくかは、プレイ画面の上の調号で分かります。♯・♭の多い調では、ミ♯・シ♯・ド♭・ファ♭も本物の音として出てきます（<a href="../major-scales/">15の長調の音階</a>）。</li>
 </ul>
 

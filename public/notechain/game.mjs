@@ -3,7 +3,8 @@
 //
 // Letters are 0–6 = C D E F G A B. A tile is { id, l (letter), a (−1 flat, 0, +1 sharp), ok }.
 // ok = false is a fake: a letter the key signature changes, without the change (in G major, F is a
-// fake and F♯ is real). How many depends on the difficulty (C.FAKE).
+// fake and F♯ is real). C major changes no letter, so its fakes are F♯ and B♭ instead (the notes that
+// G major and F major change). How many depends on the difficulty (C.FAKE).
 
 import * as C from "./config.mjs";
 
@@ -36,11 +37,23 @@ export function changed(n) {
   return (n > 0 ? SHARP_ORDER : FLAT_ORDER).slice(0, Math.abs(n)).map((l) => ({ l, a: acc[l] }));
 }
 
-// A new tile: a letter at random; a letter the key changes is a fake with the chance `fake`
+// The fakes of C major: F♯ and B♭, the first sharp and the first flat (G major's and F major's change)
+export const C_MAJOR_FAKES = [{ l: 3, a: 1 }, { l: 6, a: -1 }];
+// For each letter, the accidental of its fake, or null when the letter is never a fake
+export function fakeAcc(acc) {
+  if (acc.every((a) => a === 0)) {
+    const f = acc.map(() => null);
+    for (const x of C_MAJOR_FAKES) f[x.l] = x.a;
+    return f;
+  }
+  return acc.map((a) => (a !== 0 ? 0 : null));
+}
+
+// A new tile: a letter at random; a letter that can be a fake (fakeAcc) is one with the chance `fake`
 export function makeTile(acc, rng, id, fake = C.FAKE[C.DEFAULT_DIFFICULTY]) {
-  const l = Math.floor(rng() * 7), ka = acc[l];
-  if (ka !== 0 && rng() < fake) return { id, l, a: 0, ok: false };
-  return { id, l, a: ka, ok: true };
+  const l = Math.floor(rng() * 7), fa = fakeAcc(acc)[l];
+  if (fa !== null && rng() < fake) return { id, l, a: fa, ok: false };
+  return { id, l, a: acc[l], ok: true };
 }
 
 export function neighbors(r, c, n = C.N) {

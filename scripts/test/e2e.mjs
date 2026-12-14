@@ -315,6 +315,17 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok(await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.settings")).names) === "solfege", "settings are kept after a reload");
   ok((await page.locator(".st.last").getAttribute("data-n")) === "1", "the last key played is marked");
   ok(await page.getAttribute('#diffSeg [data-v="hard"]', "aria-pressed") === "true", "the difficulty is kept after a reload");
+  // Hard C major: the fakes are F♯ and B♭ (C major changes no letter); no other ♯ / ♭
+  await page.click('.st[data-n="0"]'); await page.click("#kpPlay");
+  await tick(page, 3400); await page.waitForTimeout(300);
+  let cFakes = false, cOther = false;
+  for (let i = 0; i < 6 && !cFakes; i++) {
+    const ls = (await readBoard(page)).map((t) => t.label);
+    cFakes = ls.some((l) => l === "Fa♯" || l === "Si♭");
+    cOther = cOther || ls.some((l) => /[♯♭]/.test(l) && l !== "Fa♯" && l !== "Si♭");
+    if (!cFakes) { await page.click("#restartBtn"); await tick(page, 3300); await page.waitForTimeout(300); }
+  }
+  ok(cFakes && !cOther, "Hard C major: F♯ / B♭ fakes, no other sharps or flats");
   ok(errors.length === 0, `stages and settings: no console errors ${errors.join(" | ")}`);
   await ctx.close();
 }
