@@ -28,5 +28,6 @@ export const FALL_MS = 400; // the fall overshoots a little and the tile squashe
 export const SPARK_MS = 700; // sparkles fly from the cleared tiles to the score; the score shown goes up when they arrive
 export const TWIN_MS = 400; // then sparkles fly from the score to every tile of the chain's first note, which clear when they arrive
 export const FLOAT_MS = 1800; // messages over the board ("+60", "Octave!", "New Record!" …): fully visible for about two thirds of it, then they fade
-export const TUT_PAUSE_MS = 2600; // the tutorial stops this long to explain (every tile of the first note clears; Shuffle)
+export const TUT_PAUSE_MS = 2600; // the tutorial stops this long to explain that every tile of the first note clears
+export const TUT_TAP_ARM_MS = 400; // the Shuffle tip of the tutorial waits for a tap; taps this soon after it shows are ignored
 export const TIMEUP_MS = 1500; // "Time up!" stays this long before the result

@@ -147,7 +147,11 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   await tick(page, 2000); await page.waitForTimeout(500);
   // …then one more stop for the Shuffle button, before the countdown
   ok((await txt(page, "tip")).includes("Shuffle") && await page.locator("#shuffleBtn.hint").count() === 1 && await page.locator("#countOv").isHidden(), `${L}: the tutorial points out the Shuffle button`);
-  await tick(page, 2700);
+  ok((await txt(page, "tip")).includes("Tap to continue"), `${L}: the Shuffle tip says to tap`);
+  await tick(page, 10000);
+  ok((await txt(page, "tip")).includes("Shuffle") && await page.locator("#countOv").isHidden(), `${L}: the Shuffle tip stays until a tap`);
+  await page.click("#board");
+  await tick(page, 100);
   ok(parseInt(await txt(page, "score")) === 0, `${L}: the tutorial's chain adds no points`);
   ok(await page.locator(".tile.pop, .tile.twin, .spark").count() === 0, `${L}: the clear is over (no tiles left popping, no sparkles)`);
   ok(await page.evaluate(() => localStorage.getItem("notechain.tutorial")) === "true", `${L}: the tutorial is saved as done`);
