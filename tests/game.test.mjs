@@ -34,7 +34,7 @@ test("changed notes come in the order of the key signature", () => {
   assert.deepEqual(G.changed(0), []);
 });
 
-test("fakes per difficulty: only the changed letters, without the change; none on Normal or in C major", () => {
+test("fakes per difficulty: only the changed letters, without the change (C major: F♯ and B♭); none on Normal", () => {
   const rng = seeded(1);
   let id = 0;
   assert.deepEqual(C.DIFFICULTIES, ["normal", "hard", "veryhard"]);
@@ -45,10 +45,11 @@ test("fakes per difficulty: only the changed letters, without the change; none o
     for (let i = 0; i < 20000; i++) {
       const t = G.makeTile(acc, rng, id++, C.FAKE[d]);
       if (t.ok) assert.equal(t.a, acc[t.l]);
+      else if (n === 0) { assert.ok((t.l === 3 && t.a === 1) || (t.l === 6 && t.a === -1), "C major: fakes are F♯ and B♭"); fakes++; }
       else { assert.notEqual(acc[t.l], 0, "fake of an unchanged letter"); assert.equal(t.a, 0); fakes++; }
-      if (acc[t.l] !== 0) changedTiles++;
+      if (n === 0 ? t.l === 3 || t.l === 6 : acc[t.l] !== 0) changedTiles++;
     }
-    if (n === 0 || C.FAKE[d] === 0) assert.equal(fakes, 0, `${d} ${n}`);
+    if (C.FAKE[d] === 0) assert.equal(fakes, 0, `${d} ${n}`);
     else assert.ok(Math.abs(fakes / changedTiles - C.FAKE[d]) < 0.02, `${d} ${n}: ${fakes / changedTiles}`);
   }
   assert.ok(C.FAKE.normal < C.FAKE.hard && C.FAKE.hard < C.FAKE.veryhard);
