@@ -209,6 +209,12 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   // To the end
   for (let i = 0; i < TIME * 4 + 20 && await page.locator("#timeupOv").isHidden(); i++) await tick(page, 250);
   ok(!(await page.locator("#timeupOv").isHidden()) && (await txt(page, "timeupText")) === "Time up!" && await page.locator("#scrResult").isHidden(), `${L}: "Time up!" covers the play screen before the result`);
+  // One line, in both languages (it wrapped on a 390-wide iPhone in Japanese)
+  ok(await page.evaluate(() => {
+    const b = document.getElementById("timeupText"), was = b.textContent, one = [];
+    for (const w of [was, "タイムアップ！"]) { b.textContent = w; const r = b.getBoundingClientRect(), f = parseFloat(getComputedStyle(b).fontSize); one.push(r.height < f * 1.6 && r.width <= b.parentElement.getBoundingClientRect().width); }
+    b.textContent = was; return one.every(Boolean);
+  }), `${L}: "Time up!" fits on one line (en and ja)`);
   await tick(page, 30 * 1000); await page.waitForTimeout(200); await tick(page, 1000);
   ok(!(await page.locator("#scrResult").isHidden()), `${L}: the result shows when time is up`);
   const score = parseInt(await txt(page, "endScore"));
