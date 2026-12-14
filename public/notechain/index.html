@@ -641,7 +641,6 @@
           "tut.twins": "The chain started on {n}, so every other {n} on the board clears too!",
           "tut.shuffle": "Can't find a chain? Press Shuffle to mix up the board – any time, as often as you like.",
           "tut.tap": "Tap to continue",
-          "tut.2": "Nice! Now score as much as you can in {s} seconds",
           "end.best": "New Record!",
           "end.first": "New Record!",
           "end.toBest": "{d} more to beat your best",
@@ -762,7 +761,6 @@
           "tut.twins": "最初が{n}だったので、盤面のほかの{n}も全部消えるよ！",
           "tut.shuffle": "つなげるところが見つからないときは「シャッフル」で並べ替えよう。いつでも何度でも使えるよ！",
           "tut.tap": "タップして次へ",
-          "tut.2": "その調子！ {s}秒でできるだけ高い得点を目指そう",
           "end.best": "New Record!",
           "end.first": "New Record!",
           "end.toBest": "ベストまであと {d}",
@@ -1199,8 +1197,7 @@
           if (!twins.size) { done(); return; }
           // The tutorial stops here for a moment to say why the glowing tiles are about to clear
           if (wasTutorial) {
-            $("tip").textContent = t("tut.twins", { n: noteName(first.l, first.a) }); $("tip").hidden = false;
-            setTimeout(() => { if (!alive()) return; $("tip").hidden = true; twinStep(); }, C.TUT_PAUSE_MS);
+            waitTap(t("tut.twins", { n: noteName(first.l, first.a) }), () => { if (alive()) twinStep(); });
           } else twinStep();
         }, Math.max(0, C.SPARK_MS - C.POP_MS - C.FALL_MS)));
         // The sparkles have reached the score: now from the score to every tile of the first note
@@ -1298,22 +1295,23 @@
       function endTutorial() {
         tutorial = false; guideIds = []; markGuide();
         STO.setTutorialDone();
-        // One more stop: the Shuffle button, for a board with no chain to be found. The tip stays until a tap (or Enter / Space)
-        const g0 = gen;
+        // One more stop: the Shuffle button, for a board with no chain to be found
+        waitTap(t("tut.shuffle"), () => countdown());
+        $("shuffleBtn").classList.add("hint");
+      }
+      // The tutorial stops to explain: the tip stays (no tracing) until a tap (or Enter / Space), then `then`
+      function waitTap(text, then) {
+        stopExplain();
+        const g0 = gen, tip = $("tip");
         explaining = true;
-        const tip = $("tip");
-        tip.textContent = t("tut.shuffle");
+        tip.textContent = text;
         const more = document.createElement("span"); more.className = "tap"; more.textContent = t("tut.tap"); tip.append(more);
         tip.hidden = false;
-        $("shuffleBtn").classList.add("hint");
         const go = () => {
           stopExplain();
           if (g0 !== gen) return;
           tip.hidden = true;
-          countdown(() => {
-          tip.textContent = t("tut.2", { s: C.TIME }); tip.hidden = false;
-          setTimeout(() => { if (!tutorial) tip.hidden = true; }, 2600);
-          });
+          then();
         };
         const onKey = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
         // Armed a moment later, so a tap still under way from the chain does not skip it

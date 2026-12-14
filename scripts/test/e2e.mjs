@@ -142,9 +142,11 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   // The tutorial stops to explain that the other C tiles clear too (C at three more places at least)
   await tick(page, 1000);
   ok((await txt(page, "tip")).includes("every other C") && await page.locator(".tile.twin").count() >= 3, `${L}: the tutorial stops to explain that every other C clears`);
-  await tick(page, 2000);
-  ok(await page.locator(".tile.twin").count() >= 3 && await page.locator(".spark").count() === 0, `${L}: …and waits (the other C tiles still glow)`);
-  await tick(page, 2000); await page.waitForTimeout(500);
+  ok((await txt(page, "tip")).includes("Tap to continue"), `${L}: the tip says to tap`);
+  await tick(page, 10000);
+  ok((await txt(page, "tip")).includes("every other C") && await page.locator(".tile.twin").count() >= 3 && await page.locator(".spark").count() === 0, `${L}: …and waits for a tap (the other C tiles still glow)`);
+  await page.click("#board");
+  await tick(page, 4000); await page.waitForTimeout(500);
   // …then one more stop for the Shuffle button, before the countdown
   ok((await txt(page, "tip")).includes("Shuffle") && await page.locator("#shuffleBtn.hint").count() === 1 && await page.locator("#countOv").isHidden(), `${L}: the tutorial points out the Shuffle button`);
   ok((await txt(page, "tip")).includes("Tap to continue"), `${L}: the Shuffle tip says to tap`);
@@ -158,6 +160,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok(!(await page.locator("#countOv").isHidden()) && await txt(page, "timeNum") === String(TIME), `${L}: after the tutorial, a 3-2-1 countdown (clock still)`);
   await tick(page, 5000);
   ok(await page.locator("#countOv").isHidden() && +(await txt(page, "timeNum")) < TIME, `${L}: the clock runs after the countdown`);
+  ok(await page.locator("#tip").isHidden(), `${L}: no tip once the game starts`);
   // Real chains
   let before = parseInt(await txt(page, "score"));
   for (let i = 0; i < 4; i++) {
