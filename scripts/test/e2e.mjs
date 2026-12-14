@@ -211,8 +211,9 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok(!(await page.locator("#timeupOv").isHidden()) && (await txt(page, "timeupText")) === "Time up!" && await page.locator("#scrResult").isHidden(), `${L}: "Time up!" covers the play screen before the result`);
   // One line, in both languages (it wrapped on a 390-wide iPhone in Japanese)
   ok(await page.evaluate(() => {
+    // Layout sizes (offset*), not the box on screen: the words are still scaling in
     const b = document.getElementById("timeupText"), was = b.textContent, one = [];
-    for (const w of [was, "タイムアップ！"]) { b.textContent = w; const r = b.getBoundingClientRect(), f = parseFloat(getComputedStyle(b).fontSize); one.push(r.height < f * 1.6 && r.width <= b.parentElement.getBoundingClientRect().width); }
+    for (const w of [was, "タイムアップ！"]) { b.textContent = w; const f = parseFloat(getComputedStyle(b).fontSize); one.push(b.offsetHeight < f * 1.6 && b.offsetWidth <= b.parentElement.clientWidth); }
     b.textContent = was; return one.every(Boolean);
   }), `${L}: "Time up!" fits on one line (en and ja)`);
   await tick(page, 30 * 1000); await page.waitForTimeout(200); await tick(page, 1000);
