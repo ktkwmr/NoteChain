@@ -29,4 +29,4 @@ export const SPARK_MS = 700; // sparkles fly from the cleared tiles to the score
 export const TWIN_MS = 400; // then sparkles fly from the score to every tile of the chain's first note, which clear when they arrive
 export const FLOAT_MS = 1800; // messages over the board ("+60", "Octave!", "New Record!" …): fully visible for about two thirds of it, then they fade
 export const TUT_TAP_ARM_MS = 400; // the tutorial's tips (every other tile of the first note clears; Shuffle) wait for a tap; taps this soon after it shows are ignored
-export const TIMEUP_MS = 1500; // "Time up!" stays this long before the result
+export const TIMEUP_MS = 2000; // "Time up!" stays this long before the result
