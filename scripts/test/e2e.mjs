@@ -7,7 +7,7 @@
 //  - the play screen fits the window (no page scroll), the board is square, no staff under the board
 //  - the result shows the longest chain on a staff (from middle C up)
 //  - G major: F♯ is real, F is a fake that shakes; the key band lists the real sharps
-//  - settings (note names, colours), the Japanese page, the about / privacy pages
+//  - settings (note names, colours), the Japanese page, the guide pages and the about / privacy pages
 // Fails on any console error or CSP violation.
 //   NODE_PATH=$(npm root -g) node scripts/test/e2e.mjs [--shots <dir>]
 import { createServer } from "node:http";
@@ -345,11 +345,13 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok([...labels].every((l) => DRM.some((n) => l === n || l === n + "♯")), `ja: the tiles use ドレミ (${[...labels].join(" ")})`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/ja-fsharp.png` });
   ok(errors.length === 0, `ja: no console errors ${errors.join(" | ")}`);
-  for (const p of ["/notechain/about/", "/notechain/privacy/", "/notechain/ja/about/", "/notechain/ja/privacy/"]) {
+  for (const slug of ["about", "privacy", "guide", "faq", "major-scales", "circle-of-fifths"]) for (const lang of ["", "ja/"]) {
+    const p = `/notechain/${lang}${slug}/`;
     await page.goto(BASE + p);
-    ok((await page.locator("h1").count()) === 1, `${p} opens`);
+    const m = await page.evaluate(() => ({ h1: document.querySelectorAll("h1").length, sw: document.documentElement.scrollWidth, iw: innerWidth, broken: [...document.images].filter((i) => i.complete && !i.naturalWidth).length }));
+    ok(m.h1 === 1 && m.sw <= m.iw && m.broken === 0, `${p} opens (one h1, no sideways scroll, no broken image)`);
   }
-  ok(errors.length === 0, `info pages: no console errors ${errors.join(" | ")}`);
+  ok(errors.length === 0, `guide and info pages: no console errors ${errors.join(" | ")}`);
   await ctx.close();
 }
 

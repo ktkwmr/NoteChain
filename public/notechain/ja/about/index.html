@@ -97,6 +97,11 @@
     figure.staff { margin: 0 0 24px; overflow-x: auto; }
     figure.staff svg { display: block; max-width: 100%; height: auto; color: var(--ink); }
     figure.staff figcaption { margin-top: 4px; color: var(--subtle); font-size: 13px; }
+    figure.staff svg[viewBox^="0 0 300"] { width: 100%; max-width: 420px; }
+    figure.circle { margin: 0 0 24px; }
+    figure.circle svg { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 auto; color: var(--ink); }
+    figure.circle figcaption { margin-top: 6px; color: var(--subtle); font-size: 13px; text-align: center; }
+    table.scales td b { font-weight: 700; }
     .note { margin: 0 0 20px; padding: 12px 16px; border-left: 3px solid var(--ink); background: var(--fill); border-radius: 0 var(--radius) var(--radius) 0; }
     .note p:last-child, .note ul:last-child { margin-bottom: 0; }
     .toc { margin: 0 0 32px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 15px; }
@@ -223,6 +228,15 @@
   </main>
   <footer class="site-foot">
     <div class="inner">
+      <nav aria-labelledby="guides-title">
+        <h2 id="guides-title">ガイド</h2>
+        <ul>
+          <li><a href="/notechain/ja/guide/">遊び方</a></li>
+          <li><a href="/notechain/ja/faq/">よくある質問</a></li>
+          <li><a href="/notechain/ja/major-scales/">15の長調の音階</a></li>
+          <li><a href="/notechain/ja/circle-of-fifths/">五度圏</a></li>
+        </ul>
+      </nav>
       <p class="meta">
         <span>NoteChain · © 2026 ktkwmr</span>
         <a href="/notechain/ja/about/" aria-current="page">運営者情報</a>

@@ -25,7 +25,8 @@
 - 手で編集するのは `public/notechain/index.html`・`*.mjs`（`glyphs.mjs` を除く）・`sw.js`・`manifest.json`、`scripts/`、`tests/`。
   生成ファイルは編集しない:
   - `public/notechain/ja/index.html` → `node scripts/build-ja.mjs`
-  - `about/`・`privacy/`（と `ja/` の下）、`sitemap.xml` → `node scripts/build-pages.mjs`（文章は `scripts/pages/*.mjs`）
+  - 記事（`guide/`・`faq/`・`major-scales/`・`circle-of-fifths/`）・`about/`・`privacy/`（と `ja/` の下）、`sitemap.xml` → `node scripts/build-pages.mjs`（文章は `scripts/pages/*.mjs`）
+  - `img/guide/*.png`（記事の画面写真）→ `NODE_PATH=$(npm root -g) node scripts/render-guide-images.mjs`（乱数を固定）。画面の見た目を変えたら撮り直して `build-pages` も走らせる
   - `glyphs.mjs` → `python3 scripts/build-glyphs.py <Bravura.otf>`（fontTools が必要）
   - `og-image.png` → `node scripts/render-og-image.mjs`（`scripts/og-image.html`）、`icons/*.png` → `node scripts/render-icons.mjs`
   - 生成ファイルが最新かは `npm run check` で確かめる。
@@ -40,7 +41,8 @@
 - 音名の色: ド赤・レ橙・ミ黄・ファ緑・ソ水色・ラ青・シ紫（`staff.mjs` の `COLORS`、`scripts/og-image.html` も同じ）。
 - 五線譜はト音記号だけ。音符は下のド（C4）から上に書く（オクターブをずらして、いちばん低い音が C4〜B4）。ヘ音記号は今は使わない（入れるときは基準のファ＝F3 の近くに書く）。
 - 得点: つながり n 枚で 10 × n × (n − 1)。オクターブ（8 枚以上）の 2 倍はなし（2026-12-13 にユーザーの指示。「オクターブ！」の表示だけ残す）。
-- ルールの数値（難易度ごとのニセモノの率 `FAKE`、制限時間 `TIME` など）は調整中の仮の値。`config.mjs` だけで変える。遊び方（`help.body`）・紹介文（`intro.body`）・README に数値を書いているので、変えたら一緒に直す。
+- ルールの数値（難易度ごとのニセモノの率 `FAKE`、制限時間 `TIME` など）は調整中の仮の値。`config.mjs` だけで変える。遊び方（`help.body`）・紹介文（`intro.body`）・README に数値を書いているので、変えたら一緒に直す。記事は `config.mjs`・`game.mjs`・`names.mjs`・`I18N` から読む（`scripts/pages/common.mjs`）ので、`npm run build` だけでよい（文章の言い回しは読み直す）。
+- 記事（ベースライン §10。2026-12-14 にユーザーの指示）: 遊び方・よくある質問・15の長調の音階・五度圏。ほかのアプリの記事と重なる話題は書かずにリンクする（ユーザーの指示）: 調号の読み方 → NoteFlash `key-signatures`、音名の対応表 → Note Namer `note-name-chart`、コード譜の♯・♭ → Chord Transposer `sharps-and-flats`・`key-chart`（`common.mjs` の `OTHER`）。記事の追加・変更は PR にして、`docs/article-review.md` に確認してほしい点を書き、ユーザーが読んでからマージ。アプリからは `foot.guides`・`help.more`・`intro.body` でリンク。
 - ルール（`game.mjs`）は DOM を使わず、乱数を引数で受ける。単体テストは `tests/game.test.mjs`（15 調の音階と主音、♯・♭の順、難易度ごとのニセモノ、つながる条件、得点）。
 - デザイン: ゲーム部分（`#app` の中：盤面・タイル・HUD・調の表示・調の選択・結果）はサイト共通の白黒に合わせず、ポップな配色（仕様 §6）。それ以外（ツールバー・メニュー・ダイアログ・説明・フッター・関連アプリ）はベースラインの見た目。ニセモノは本物と同じ色・同じ見た目（見分ける手がかりは ♯・♭ だけ）。色だけに頼る情報を作らない。
 - スマホ縦のプレイ画面はスクロールしない（`html.playing` で `overflow: hidden`、`#scrPlay` の高さは `100dvh` − ツールバー）。盤面は container query（`min(100cqw, 100cqh)`）で正方形。マップと結果の画面ではページはスクロールでき、説明とフッターが見える（ベースライン 5-11）。
