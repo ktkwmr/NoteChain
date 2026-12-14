@@ -109,7 +109,10 @@ for (const lang of Object.keys(PATHS)) {
   await trace(page, [[3, 1], [3, 2], [2, 3]]);
   await tick(page, 1000); await page.waitForTimeout(800); // the tiles above fall (CSS, real time)
   await shot(page, lang, "tutorial-same");
-  await tick(page, 4000); await page.waitForTimeout(500); await tick(page, 2700);
+  await page.click("#board"); // the tip waits for a tap
+  await tick(page, 4000); await page.waitForTimeout(500);
+  await page.click("#board"); // the Shuffle tip too
+  await tick(page, 100);
   await tick(page, 3400); await page.waitForTimeout(300); // the countdown
 
   // 2. A few real chains; the fourth is shown while it is being traced
