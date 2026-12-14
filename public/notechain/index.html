@@ -1144,7 +1144,7 @@
       //  1. the chain pops; sparkles fly from it to the score, which goes up as they arrive (SPARK_MS)
       //  2. meanwhile the tiles above fall
       //  3. if the board has other tiles of the chain's first note: sparkles fly from the score to them,
-      //     and they pop (MATCH_POINTS each), and the tiles fall again
+      //     (TWIN_MS) and they pop (MATCH_POINTS each), and the tiles fall again
       // gen changes when a game starts or ends, so the timers of an earlier game do nothing.
       let gen = 0, upAt = 0, explaining = false;
       function clearChain() {
@@ -1219,7 +1219,7 @@
               el.classList.remove("twin"); el.classList.add("pop");
             }
             drop(twins, done);
-          }, C.SPARK_MS);
+          }, C.TWIN_MS);
         }
       }
       function checkBest(delay) {
@@ -1238,7 +1238,7 @@
       function scorePoint() { const r = $("score").getBoundingClientRect(); return { x: r.left + Math.min(r.width / 2, 28), y: r.top + r.height / 2 }; }
       function bump() { const b = $("score"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
       // One sparkle: a short burst at the start, then a curve to the end
-      function spark(x0, y0, x1, y1, l, delay, lift) {
+      function spark(x0, y0, x1, y1, l, delay, lift, ms = C.SPARK_MS) {
         const s = cs();
         const ang = Math.random() * Math.PI * 2, burst = s * (0.25 + Math.random() * 0.3);
         const bx = x0 + Math.cos(ang) * burst, by = y0 + Math.sin(ang) * burst;
@@ -1252,9 +1252,9 @@
         frames.push({ transform: `translate(${bx}px,${by}px) scale(1.5) rotate(60deg)`, opacity: 1, offset: 0.22 });
         [0.35, 0.6, 0.85].forEach((u, j) => { const q = pt(u); frames.push({ transform: `translate(${q[0]}px,${q[1]}px) scale(${1.2 - j * 0.2}) rotate(${120 + j * 60}deg)`, opacity: 1, offset: 0.22 + u * 0.78 }); });
         frames.push({ transform: `translate(${x1}px,${y1}px) scale(.5) rotate(320deg)`, opacity: 0.2 });
-        const a = el.animate(frames, { duration: C.SPARK_MS - delay, delay, easing: "cubic-bezier(.4,0,.7,1)", fill: "both" });
+        const a = el.animate(frames, { duration: ms - delay, delay, easing: "cubic-bezier(.4,0,.7,1)", fill: "both" });
         a.onfinish = a.oncancel = () => el.remove();
-        setTimeout(() => el.remove(), C.SPARK_MS + 400);
+        setTimeout(() => el.remove(), ms + 400);
       }
       // From the cleared tiles to the score; the score shown catches up on a timer (not the animations' end),
       // so it is the same with or without motion
@@ -1270,7 +1270,7 @@
       function fromScore(to, l) {
         if (!sparkOK()) return;
         const from = scorePoint();
-        to.forEach((p, i) => { for (let k = 0; k < 2; k++) spark(from.x, from.y, p.x, p.y, l, Math.min(i * 25 + k * 40, 160), false); });
+        to.forEach((p, i) => { for (let k = 0; k < 2; k++) spark(from.x, from.y, p.x, p.y, l, Math.min(i * 15 + k * 25, 100), false, C.TWIN_MS); });
       }
 
       // ---------- Tutorial (first game of C major) ----------
