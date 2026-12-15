@@ -334,6 +334,10 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
 {
   const { page, ctx, errors } = await newPage({ width: 390, height: 844 }, "/notechain/", () => {
     localStorage.setItem("notechain.tutorial", "true");
+    // The notes played (the main oscillator of each tone)
+    window.__tones = [];
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...x) { if (this.type === "triangle") window.__tones.push(this.frequency.value); return start.apply(this, x); };
     // A seeded Math.random (mulberry32): the same boards on every run
     let a = 7;
     Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -347,8 +351,9 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
     for (const t of tiles) g[t.r][t.c] = t.label === "★" ? G.makeWild(t.r * N + t.c) : { id: t.r * N + t.c, l: CDE.indexOf(t.label), a: 0, ok: true };
     return g;
   };
-  // A chain of 3 through the wild (as 2nd or 3rd tile)
+  // A chain of 3 through the wild (as 2nd or 3rd tile; 2nd if there is one)
   const wildChain = (g) => {
+    let third = null;
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
       if (g[r][c].wild) continue;
       const a = { r, c, t: g[r][c] };
@@ -357,11 +362,13 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
         if (!G.fits([a], 0, b)) continue;
         for (const [r3, c3] of G.neighbors(r2, c2)) {
           const e = { r: r3, c: c3, t: g[r3][c3] }, p = [a, b, e];
-          if ((b.t.wild || e.t.wild) && G.fits([a, b], G.pathDir([a, b]), e)) return p;
+          if (!G.fits([a, b], G.pathDir([a, b]), e)) continue;
+          if (b.t.wild) return p;
+          if (e.t.wild) third = third || p;
         }
       }
     }
-    return null;
+    return third;
   };
   let wildSeen = 0, chain = null, grid = null;
   for (let i = 0; i < 40 && !chain; i++) {
@@ -385,6 +392,18 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
     ok(await page.locator(".tile.on").count() === 0, "wild: a chain cannot start on the ★");
     await page.mouse.up();
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/wild-before.png` });
+    // A wild as the second tile: the notes above and below the first sound together (a harmony)
+    if (chain[1].t.wild) {
+      const at = (p) => [box.x + (p.c + 0.5) * s, box.y + (p.r + 0.5) * s];
+      await page.mouse.move(...at(chain[0])); await page.mouse.down();
+      const n0 = await page.evaluate(() => window.__tones.length);
+      await page.mouse.move(...at(chain[1]), { steps: 5 });
+      const two = await page.evaluate((n) => window.__tones.slice(n), n0);
+      const f0 = G.startStep(chain[0].t.l), want = [f0 - 1, f0 + 1].map((st) => G.freq(st, 0));
+      ok(two.length === 2 && want.every((f) => two.some((x) => Math.abs(x - f) < 0.5)), `wild: as the 2nd tile, both the note below and the note above sound (${two.map(Math.round).join(", ")} Hz)`);
+      await page.mouse.move(...at(chain[0]), { steps: 5 }); await page.mouse.up(); // back off the wild, then let go
+      await tick(page, 100);
+    } else console.log("note: the chain found has the wild as its 3rd tile (no harmony check)");
     await trace(page, chain.map((p) => [p.r, p.c]));
     ok(await page.locator(".tile.pop").count() === 3 + cross.size, `wild: the chain and its row and column (${cross.size} more) clear`);
     ok(await page.locator(".beam").count() === 2, "wild: a beam across the row and the column");

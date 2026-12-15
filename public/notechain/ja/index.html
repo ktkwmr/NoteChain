@@ -1144,12 +1144,11 @@
         lastBad = null;
         path.push(p); setOn(p.t, true);
         dir = G.pathDir(path);
-        // A wild right after the first tile has no note until the third tile sets the direction: then both sound
+        // A wild right after the first tile can still be the note above or below it (the third tile decides):
+        // both sound together, as a harmony
         const st = steps(), ns = G.pathNotes(path, acc, dir), k = path.length - 1;
-        if (ns[k].l != null) {
-          if (k === 2 && path[1].t.wild) AU.notes([[G.freq(st[1], ns[1].a), 0], [G.freq(st[2], ns[2].a), 0.09]], 0.45, 0.22);
-          else AU.tone(G.freq(st[k], ns[k].a));
-        }
+        if (ns[k].l != null) AU.tone(G.freq(st[k], ns[k].a));
+        else AU.notes([-1, 1].map((d) => { const step = st[0] + d; return [G.freq(step, acc[G.letterOf(step)]), 0]; }), 0.45, 0.16);
         drawLine();
       });
       function endDrag() {
