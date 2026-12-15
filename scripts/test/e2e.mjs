@@ -7,6 +7,7 @@
 //  - the play screen fits the window (no page scroll), the board is square, no staff under the board
 //  - the result shows the longest chain on a staff (from middle C up)
 //  - G major: F♯ is real, F is a fake that shakes; the key band lists the real sharps
+//  - a wild (★): it links as any note, and its chain clears its row and column too
 //  - settings (note names, colours), the Japanese page, the guide pages and the about / privacy pages
 // Fails on any console error or CSP violation.
 //   NODE_PATH=$(npm root -g) node scripts/test/e2e.mjs [--shots <dir>]
@@ -15,7 +16,8 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TIME } from "../../public/notechain/config.mjs";
+import { TIME, N } from "../../public/notechain/config.mjs";
+import * as G from "../../public/notechain/game.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const ROOT = fileURLToPath(new URL("../../public/", import.meta.url));
@@ -325,6 +327,74 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok((await page.locator(".st.last").getAttribute("data-n")) === "1", "the last key played is marked");
   ok(await page.getAttribute('#diffSeg [data-v="hard"]', "aria-pressed") === "true", "the difficulty is kept after a reload");
   ok(errors.length === 0, `stages and settings: no console errors ${errors.join(" | ")}`);
+  await ctx.close();
+}
+
+// ---------- 2b. A wild (★): links as any note; its chain clears its row and column ----------
+{
+  const { page, ctx, errors } = await newPage({ width: 390, height: 844 }, "/notechain/", () => {
+    localStorage.setItem("notechain.tutorial", "true");
+    // A seeded Math.random (mulberry32): the same boards on every run
+    let a = 7;
+    Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  });
+  await page.waitForSelector("#startBtn");
+  await page.click("#startBtn"); await tick(page, 3400); await page.waitForTimeout(300);
+  ok(await page.locator(".tile.wild").count() === 0, "wild: none on a new board");
+  // The board as rules: C major, ★ for the wild
+  const asGrid = (tiles) => {
+    const g = Array.from({ length: N }, () => Array(N).fill(null));
+    for (const t of tiles) g[t.r][t.c] = t.label === "★" ? G.makeWild(t.r * N + t.c) : { id: t.r * N + t.c, l: CDE.indexOf(t.label), a: 0, ok: true };
+    return g;
+  };
+  // A chain of 3 through the wild (as 2nd or 3rd tile)
+  const wildChain = (g) => {
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (g[r][c].wild) continue;
+      const a = { r, c, t: g[r][c] };
+      for (const [r2, c2] of G.neighbors(r, c)) {
+        const b = { r: r2, c: c2, t: g[r2][c2] };
+        if (!G.fits([a], 0, b)) continue;
+        for (const [r3, c3] of G.neighbors(r2, c2)) {
+          const e = { r: r3, c: c3, t: g[r3][c3] }, p = [a, b, e];
+          if ((b.t.wild || e.t.wild) && G.fits([a, b], G.pathDir([a, b]), e)) return p;
+        }
+      }
+    }
+    return null;
+  };
+  let wildSeen = 0, chain = null, grid = null;
+  for (let i = 0; i < 40 && !chain; i++) {
+    grid = asGrid(await readBoard(page));
+    if (grid.flat().some((t) => t.wild)) { wildSeen = Math.max(wildSeen, grid.flat().filter((t) => t.wild).length); chain = wildChain(grid); if (chain) break; }
+    const { chain: ch } = findChain(await readBoard(page), CDE, C_MAJOR);
+    if (ch.length >= 3) await trace(page, ch.slice(0, 3)); else await page.click("#shuffleBtn");
+    await settle(page);
+    if (+(await txt(page, "timeNum")) < 20) { await page.click("#restartBtn"); await tick(page, 3400); await page.waitForTimeout(300); }
+  }
+  ok(wildSeen === 1, "wild: a ★ comes in after clears (one at most)");
+  ok(!!chain, "wild: a chain through the ★ is found");
+  if (chain) {
+    const w = chain.find((p) => p.t.wild), onChain = new Set(chain.map((p) => p.t));
+    const cross = G.crossOf(grid, w, onChain);
+    const first = chain[0].t, twins = G.sameNote(grid, first, new Set([...onChain, ...cross]));
+    const before = parseInt(await txt(page, "score"));
+    // The wild cannot start a chain
+    const box = await page.locator("#board").boundingBox(), s = box.width / N;
+    await page.mouse.move(box.x + (w.c + 0.5) * s, box.y + (w.r + 0.5) * s); await page.mouse.down();
+    ok(await page.locator(".tile.on").count() === 0, "wild: a chain cannot start on the ★");
+    await page.mouse.up();
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/wild-before.png` });
+    await trace(page, chain.map((p) => [p.r, p.c]));
+    ok(await page.locator(".tile.pop").count() === 3 + cross.size, `wild: the chain and its row and column (${cross.size} more) clear`);
+    ok(await page.locator(".beam").count() === 2, "wild: a beam across the row and the column");
+    ok(await page.locator(".float.small").count() === cross.size, `wild: "+10" on each of the ${cross.size} tiles of the cross`);
+    if (SHOTS) { await page.waitForTimeout(150); await page.screenshot({ path: `${SHOTS}/wild.png` }); }
+    await settle(page);
+    const exp = 60 + 10 * cross.size + 10 * twins.size;
+    ok(parseInt(await txt(page, "score")) - before === exp, `wild: +${parseInt(await txt(page, "score")) - before} (chain 60, cross ${cross.size}, same note ${twins.size}: expected +${exp})`);
+  }
+  ok(errors.length === 0, `wild: no console errors ${errors.join(" | ")}`);
   await ctx.close();
 }
 

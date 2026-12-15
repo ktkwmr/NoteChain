@@ -4,6 +4,8 @@
 // Letters are 0–6 = C D E F G A B. A tile is { id, l (letter), a (−1 flat, 0, +1 sharp), ok }.
 // ok = false is a fake: a letter the key signature changes, without the change (in G major, F is a
 // fake and F♯ is real). How many depends on the difficulty (C.FAKE).
+// A wild tile ({ id, l: -1, a: 0, ok: true, wild: true }) stands for whatever note a chain needs next. It
+// cannot start a chain, and when its chain clears, its whole row and column clear too (fakes included).
 
 import * as C from "./config.mjs";
 
@@ -36,9 +38,9 @@ export function changed(n) {
   return (n > 0 ? SHARP_ORDER : FLAT_ORDER).slice(0, Math.abs(n)).map((l) => ({ l, a: acc[l] }));
 }
 
-// A new tile: a letter at random; a letter the key changes is a fake with the chance `fake`
-export function makeTile(acc, rng, id, fake = C.FAKE[C.DEFAULT_DIFFICULTY]) {
-  const l = Math.floor(rng() * 7), ka = acc[l];
+// A new tile: a letter at random (or `letter`); a letter the key changes is a fake with the chance `fake`
+export function makeTile(acc, rng, id, fake = C.FAKE[C.DEFAULT_DIFFICULTY], letter) {
+  const l = letter ?? Math.floor(rng() * 7), ka = acc[l];
   if (ka !== 0 && rng() < fake) return { id, l, a: 0, ok: false };
   return { id, l, a: ka, ok: true };
 }
@@ -58,32 +60,55 @@ export function stepBetween(a, b) {
   return d === 1 ? 1 : d === 6 ? -1 : 0;
 }
 export const adjacent = (p, q) => Math.max(Math.abs(p.r - q.r), Math.abs(p.c - q.c)) === 1;
+const interval = (a, b) => (b - a + 7) % 7; // letters up from a to b
+
+// The direction of a path: set by the second tile, or, when the second is a wild, by the third
+// (two letters up or down from the first). 0 = not decided yet.
+export function pathDir(path) {
+  if (path.length < 2) return 0;
+  if (!path[1].t.wild) return stepBetween(path[0].t, path[1].t);
+  if (path.length < 3) return 0;
+  const d = interval(path[0].t.l, path[2].t.l);
+  return d === 2 ? 1 : d === 5 ? -1 : 0;
+}
+// The letter each cell of a path stands for: a wild takes the next letter in the direction
+// (null while the direction is not decided)
+export function pathLetters(path, dir = pathDir(path)) {
+  const out = [];
+  path.forEach((p, i) => out.push(!p.t.wild ? p.t.l : i && dir && out[i - 1] != null ? (out[i - 1] + dir + 7) % 7 : null));
+  return out;
+}
+// The notes of a path ({ l, a }): a wild takes the key's accidental (acc)
+export const pathNotes = (path, acc, dir = pathDir(path)) => pathLetters(path, dir).map((l, i) => (path[i].t.wild ? { l, a: l == null ? 0 : acc[l] } : { l, a: path[i].t.a }));
 
 // Can the cell p = { r, c, t } come next in path (dir 0 = not decided yet)? Letters only: whether
-// the tile is real is checked separately (a fake that would fit gets the buzz).
+// the tile is real is checked separately (a fake that would fit gets the buzz). A wild fits anywhere
+// but first (and a path holds one wild at most).
 export function fits(path, dir, p) {
   if (!path.length || path.some((q) => q.t === p.t)) return false;
   const L = path[path.length - 1];
   if (!adjacent(L, p)) return false;
-  const s = stepBetween(L.t, p.t);
+  if (p.t.wild) return !path.some((q) => q.t.wild);
+  const ls = pathLetters(path, dir), last = ls[ls.length - 1];
+  // After a first tile and a wild: two letters up or down from the first (this sets the direction)
+  if (last == null) { const d = interval(ls[ls.length - 2], p.t.l); return d === 2 || d === 5; }
+  const s = stepBetween({ l: last }, p.t);
   return dir === 0 ? s !== 0 : s === dir;
 }
 
-// Is there a chain of 3 real tiles anywhere on the board?
+// Is there a chain of 3 real tiles (a wild counts, but not as the first) anywhere on the board?
 export function hasMove(grid) {
-  const n = grid.length;
+  const n = grid.length, at = (r, c) => ({ r, c, t: grid[r][c] });
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-    const a = grid[r][c];
-    if (!a.ok) continue;
+    const a = at(r, c);
+    if (!a.t.ok || a.t.wild) continue;
     for (const [r2, c2] of neighbors(r, c, n)) {
-      const b = grid[r2][c2];
-      if (!b.ok) continue;
-      const d = stepBetween(a, b);
-      if (!d) continue;
+      const b = at(r2, c2);
+      if (!b.t.ok || !fits([a], 0, b)) continue;
+      const two = [a, b], d = pathDir(two);
       for (const [r3, c3] of neighbors(r2, c2, n)) {
-        if (r3 === r && c3 === c) continue;
-        const e = grid[r3][c3];
-        if (e.ok && stepBetween(b, e) === d) return true;
+        const e = at(r3, c3);
+        if (e.t.ok && fits(two, d, e)) return true;
       }
     }
   }
@@ -104,20 +129,44 @@ export function fillBoard(acc, rng, nextId, fake) {
   return grid;
 }
 
+// The letter of a new tile, weighted towards the letters the board has few of (fakes count as their
+// letter), so no note piles up: weight 1 / (count + C.REFILL_EVEN)
+export function refillLetter(counts, rng) {
+  const w = counts.map((k) => 1 / (k + C.REFILL_EVEN)), sum = w.reduce((x, y) => x + y, 0);
+  let u = rng() * sum;
+  for (let l = 0; l < 7; l++) { u -= w[l]; if (u < 0) return l; }
+  return 6;
+}
+export const makeWild = (id) => ({ id, l: -1, a: 0, ok: true, wild: true });
+export const hasWild = (grid) => grid.some((row) => row.some((t) => t.wild));
+
 // Clears the tiles in kill (a Set of tiles): the tiles above fall, new ones come in from the top.
-// Changes grid in place; new tiles get .from (the row they start from).
-export function collapse(grid, kill, acc, rng, nextId, fake) {
-  const n = grid.length;
+// Changes grid in place; new tiles get .from (the row they start from). A new tile is a wild with the
+// chance `wild` (C.WILD_CHANCE in a game, 0 in the tutorial) while the board has none.
+export function collapse(grid, kill, acc, rng, nextId, fake, wild = 0) {
+  const n = grid.length, counts = [0, 0, 0, 0, 0, 0, 0];
+  let wilds = 0;
+  for (const row of grid) for (const t of row) if (!kill.has(t)) { if (t.wild) wilds++; else counts[t.l]++; }
   for (let c = 0; c < n; c++) {
     const keep = [];
     for (let r = n - 1; r >= 0; r--) if (!kill.has(grid[r][c])) keep.push(grid[r][c]);
     const m = n - keep.length;
     for (let r = n - 1, i = 0; r >= 0; r--, i++) {
-      if (i < keep.length) grid[r][c] = keep[i];
-      else { const t = makeTile(acc, rng, nextId(), fake); t.from = r - m; grid[r][c] = t; }
+      if (i < keep.length) { grid[r][c] = keep[i]; continue; }
+      let t;
+      if (!wilds && wild > 0 && rng() < wild) { t = makeWild(nextId()); wilds++; }
+      else { t = makeTile(acc, rng, nextId(), fake, refillLetter(counts, rng)); counts[t.l]++; }
+      t.from = r - m; grid[r][c] = t;
     }
   }
   return grid;
+}
+
+// The row and column of a wild (the cell { r, c }), except the tiles in `except`: they clear with its chain
+export function crossOf(grid, cell, except = new Set()) {
+  const out = new Set();
+  for (let i = 0; i < grid.length; i++) for (const t of [grid[cell.r][i], grid[i][cell.c]]) if (!except.has(t)) out.add(t);
+  return out;
 }
 
 // Fake tiles next to a chain (cleared with a chain of SWEEP_FROM or more)

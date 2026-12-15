@@ -70,7 +70,7 @@ ${shot("en", "tutorial", "The tutorial: three tiles C, D, and E glow, with the t
   <li><b>Undo</b>: slide back onto the tile before to take off the last one.</li>
   <li>Each tile plays its note as you reach it, so a chain sounds like a scale.</li>
 </ul>
-${shot("en", "trace", "A chain being traced on the board: a white line joins C, D, and E, and the three tiles are outlined.", "A chain being traced. Lift your finger to clear it.")}
+${shot("en", "trace", "A chain being traced on the board: a white line joins A, G, and F going down, the three tiles are outlined, and a rainbow ★ tile sits next to the F.", "A chain being traced. Lift your finger to clear it.")}
 
 <h2 id="clear">3. What clears</h2>
 <p>Lift your finger on ${C.MIN_CHAIN} or more tiles and they clear. Then every other tile on the board with the <b>same note as the first tile of the chain</b> lights up and clears too. So it pays to start a chain on the note the board has the most of.</p>
@@ -78,7 +78,8 @@ ${shot("en", "tutorial-same", "After a chain that started on C, the other C tile
 <ul>
   <li>Only real tiles of that note count: in G major, a chain from F♯ also clears every F♯, but not the fakes (plain F).</li>
   <li>A chain of ${C.SWEEP_FROM} or more also clears the fakes next to it.</li>
-  <li>The tiles above fall into the gaps and new tiles come in from the top. While tiles are clearing (about two seconds), you cannot start a new chain.</li>
+  <li><b>Wild ★</b>: now and then a new tile is a rainbow ★ (at most one on the board). It links as whatever note the chain needs next – C ★ E makes it D, C ★ A makes it B going down – but a chain cannot start on it. When a chain through the ★ clears, the whole row and the whole column of the ★ clear too, fakes included.</li>
+  <li>The tiles above fall into the gaps and new tiles come in from the top, more often of the notes the board is short of, so no note piles up. While tiles are clearing (about two seconds), you cannot start a new chain.</li>
   <li>Two tiles do not clear: lift on two and nothing happens.</li>
 </ul>
 
@@ -86,7 +87,7 @@ ${shot("en", "tutorial-same", "After a chain that started on C, the other C tile
 <p>A chain of n tiles scores 10 × n × (n − 1), so a long chain is worth much more than two short ones:</p>
 ${pointsTable("en")}
 <p class="cap">Computed from the rule the game uses.</p>
-<p>On top of that, each tile that clears because it has the first tile’s note scores ${C.MATCH_POINTS} (a “+${C.MATCH_POINTS}” appears on it), and each fake cleared by a chain of ${C.SWEEP_FROM} or more scores ${C.SWEEP_POINTS}. There is no time bonus: the game always lasts ${C.TIME} seconds.</p>
+<p>On top of that, each tile that clears because it has the first tile’s note scores ${C.MATCH_POINTS} (a “+${C.MATCH_POINTS}” appears on it), each fake cleared by a chain of ${C.SWEEP_FROM} or more scores ${C.SWEEP_POINTS}, and each tile of the row and column of a ★ scores ${C.CROSS_POINTS}. There is no time bonus: the game always lasts ${C.TIME} seconds.</p>
 
 <h2 id="fakes">5. Fakes: Hard and Very hard</h2>
 <p>On ${b("en", "diff.hard")} and ${b("en", "diff.veryhard")}, the notes the key signature changes also appear <b>without the change</b>. In G major the real note is F♯, and a plain F is a fake. Fakes have the same colour as the real tiles; the only difference is the missing ♯ or ♭.</p>
@@ -161,7 +162,7 @@ ${shot("ja", "tutorial", "チュートリアル：ド・レ・ミの 3 枚のタ
   <li><b>取り消し</b>：1 つ前のタイルに戻ると、最後の 1 枚を取り消せます。</li>
   <li>なぞったタイルごとに音が鳴るので、つながりが音階として聞こえます。</li>
 </ul>
-${shot("ja", "trace", "盤面でなぞっているところ：ド・レ・ミのタイルが白い線でつながり、白い枠で囲まれている。", "なぞっているところ。指を離すと消えます。")}
+${shot("ja", "trace", "盤面でなぞっているところ：ラ・ソ・ファ（下り）のタイルが白い線でつながり、白い枠で囲まれている。ファのとなりに虹色の★のタイルがある。", "なぞっているところ。指を離すと消えます。")}
 
 <h2 id="clear">3. 消えるもの</h2>
 <p>${C.MIN_CHAIN}枚以上つないで指を離すと、そのタイルが消えます。続けて、<b>つないだ最初のタイルと同じ音</b>のタイルが盤面で光り、全部消えます。盤面にたくさんある音からつなぎ始めるのがコツです。</p>
@@ -169,7 +170,8 @@ ${shot("ja", "tutorial-same", "ドから始めてつないだあと、盤面の�
 <ul>
   <li>同じ音として消えるのは本物だけです。ト長調でファ♯から始めると、ほかのファ♯は消えますが、ニセモノ（ただのファ）は残ります。</li>
   <li>${C.SWEEP_FROM}枚以上つなぐと、つながりのとなりにあるニセモノもまとめて消えます。</li>
-  <li>消えたところには上のタイルが落ち、上から新しいタイルが入ります。消えている間（2 秒ほど）は、次のつながりをなぞれません。</li>
+  <li><b>ワイルド ★</b>：ときどき、新しいタイルが虹色の★になります（盤面に 1 枚まで）。★はつながりに必要な次の音の代わりになります（ド★ミなら★はレ、ド★ラなら下りで★はシ）。ただし★からつなぎ始めることはできません。★を含むつながりが消えると、★のあった横 1 列と縦 1 列もニセモノを含めて全部消えます。</li>
+  <li>消えたところには上のタイルが落ち、上から新しいタイルが入ります。新しいタイルは盤面に少ない音が出やすいので、同じ音ばかりが溜まることはありません。消えている間（2 秒ほど）は、次のつながりをなぞれません。</li>
   <li>2 枚だけでは消えません。</li>
 </ul>
 
@@ -177,7 +179,7 @@ ${shot("ja", "tutorial-same", "ドから始めてつないだあと、盤面の�
 <p>n 枚のつながりは 10 × n × (n − 1) 点です。短いつながりを 2 回作るより、長く 1 回つなぐほうがずっと得点が高くなります。</p>
 ${pointsTable("ja")}
 <p class="cap">ゲームと同じ式で計算した表です。</p>
-<p>このほか、最初の音と同じ音で消えたタイルは 1 枚${C.MATCH_POINTS}点（タイルの上に「+${C.MATCH_POINTS}」と出ます）、${C.SWEEP_FROM}枚以上のつながりで消えたニセモノは 1 枚${C.SWEEP_POINTS}点です。消しても時間は増えません。1 回は必ず${C.TIME}秒です。</p>
+<p>このほか、最初の音と同じ音で消えたタイルは 1 枚${C.MATCH_POINTS}点（タイルの上に「+${C.MATCH_POINTS}」と出ます）、${C.SWEEP_FROM}枚以上のつながりで消えたニセモノは 1 枚${C.SWEEP_POINTS}点、★の縦横で消えたタイルは 1 枚${C.CROSS_POINTS}点です。消しても時間は増えません。1 回は必ず${C.TIME}秒です。</p>
 
 <h2 id="fakes">5. ニセモノ（ハード・ベリーハード）</h2>
 <p>${b("ja", "diff.hard")}と${b("ja", "diff.veryhard")}では、調号で変わる音に、<b>変わる前の音</b>が混ざります。ト長調なら本物はファ♯で、ただの「ファ」はニセモノです。ニセモノは本物と同じ色で、ちがいは♯・♭があるかないかだけです。</p>
