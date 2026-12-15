@@ -22,6 +22,12 @@ export const SWEEP_FROM = 5; // a chain this long also clears the fake tiles nex
 export const SWEEP_POINTS = 30; // per fake tile cleared that way
 export const MATCH_POINTS = 10; // per tile of the chain's first note cleared after the chain (every tile of that note on the board)
 
+export const CROSS_POINTS = 10; // per tile of a wild's row and column cleared with its chain
+
+// New tiles
+export const WILD_CHANCE = 0.03; // a new tile (after a clear) is a wild (★: any note; clears its row and column) with this chance, while the board has none; never on a new or shuffled board
+export const REFILL_EVEN = 1; // a new tile's letter has the weight 1 / (tiles of that letter on the board + this): smaller = stronger pull towards the notes the board lacks
+
 // Animation (ms)
 export const POP_MS = 220;
 export const FALL_MS = 400; // the fall overshoots a little and the tile squashes as it lands

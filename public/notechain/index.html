@@ -227,6 +227,14 @@
     .tile.pop { opacity: 0; transition: opacity .1s .12s; }
     .tile.pop .t { animation: popout .22s ease-in forwards; }
     @keyframes popout { 0% { transform: scale(1.12); } 45% { transform: scale(1.38); } 100% { transform: scale(.35); } }
+    /* A wild (★: any note): rainbow, and the star so it does not rely on colour; plain when colours are off */
+    .tile.wild .t { background: conic-gradient(from 200deg, #ff6b6b, #ffa94d, #ffd43b, #69db7c, #66d9e8, #5c7cfa, #b197fc, #ff6b6b); color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.45), 0 0 6px rgba(0,0,0,.35); font-size: calc(var(--cs) * .46); }
+    .tile.wild.mono .t { background: #fff; color: #1d1320; text-shadow: none; box-shadow: inset 0 0 0 calc(var(--cs) * .05) #1d1320, 0 2px 0 rgba(0,0,0,.35); }
+    /* Its row and column: the beam, and the tiles clear one after another out from the wild (--d) */
+    .tile.pop.x { transition: opacity .1s calc(.12s + var(--d, 0ms)); }
+    .tile.pop.x .t { animation-delay: var(--d, 0ms); }
+    .beam { position: absolute; pointer-events: none; z-index: 2; background: rgba(255,255,255,.85); box-shadow: 0 0 16px #fff, 0 0 28px var(--gold); border-radius: 99px; animation: beam .42s ease-out forwards; }
+    @keyframes beam { 0% { opacity: 0; transform: var(--b0); } 25% { opacity: 1; } 100% { opacity: 0; transform: none; } }
     #line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .float { position: absolute; pointer-events: none; font-weight: 800; font-size: 24px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.55); animation: up 1.8s ease-out forwards; white-space: nowrap; transform: translate(-50%, -50%); z-index: 3; }
     .float.big { font-size: 30px; color: var(--gold); }
@@ -472,7 +480,7 @@
     <section class="intro">
       <h1 data-i18n="intro.title">Music puzzle game: trace the notes of the scale and learn every major key</h1>
       <div data-i18n-html="intro.body">
-        <p>NoteChain is a free puzzle game for learning keys and scales. The board is full of note tiles. Slide your finger (or the mouse) over neighbouring tiles, diagonals too, in scale order – C D E F, or down G F E – and lift it to clear three or more. Then every tile with the same note as the first one of the chain clears too, so it pays to start on the note the board has most of. B goes on to C, and C back to B. Longer chains score much more.</p>
+        <p>NoteChain is a free puzzle game for learning keys and scales. The board is full of note tiles. Slide your finger (or the mouse) over neighbouring tiles, diagonals too, in scale order – C D E F, or down G F E – and lift it to clear three or more. Then every tile with the same note as the first one of the chain clears too, so it pays to start on the note the board has most of. B goes on to C, and C back to B. Longer chains score much more. Now and then a rainbow ★ tile comes in: it links as any note and clears its whole row and column.</p>
         <p>There are fifteen keys to choose from: C major, the sharp keys (G, D, A, E, B, F♯, C♯ major) and the flat keys (F, B♭, E♭, A♭, D♭, G♭, C♭ major), each at three difficulties (Normal, Hard, Very hard). A game lasts 60 seconds, and your best score is kept for each key and difficulty, so you can play the same key again and again and try to beat it.</p>
         <p>The catch: in each key, the notes the key signature changes also appear without the change, in the same colour. In G major, F♯ is real and plain F is a fake that will not link. Fakes appear from Hard up, and Very hard has more. Reading the ♯ and ♭ is the only way to tell them apart, so the order of sharps and flats and the notes of each scale stick – even E♯, B♯, C♭, and F♭.</p>
         <p>Each tile plays its note as you trace, and after the game your longest chain is shown on a staff. You can play with the sound off, too: everything is on screen. Note names can be C D E, Do Re Mi, the Japanese ドレミ, the Korean 도레미, the German C D E … H (with Fis, Es, and B for B♭), or the Cyrillic До Ре Ми, and the colours can be turned off.</p>
@@ -506,9 +514,10 @@
     <div class="help-body">
       <ol class="help-list" data-i18n-html="help.body">
         <li><b>Trace</b> – Start on a tile and slide to a neighbouring tile (diagonals too) whose note is next in the scale: C → D → E, or down: G → F → E. B → C and C → B link too. The second tile sets the direction. Slide back one tile to undo it.</li>
-        <li><b>Clear</b> – Lift your finger on three or more tiles to clear them. Then every other tile on the board with the same note as the <b>first</b> tile of the chain clears too (start on the note the board has most of!). The tiles above fall and new ones come in. If no chain is left on the board, it is shuffled; the Shuffle button under the time bar shuffles it any time.</li>
+        <li><b>Clear</b> – Lift your finger on three or more tiles to clear them. Then every other tile on the board with the same note as the <b>first</b> tile of the chain clears too (start on the note the board has most of!). The tiles above fall and new ones come in, more often of the notes the board is short of. If no chain is left on the board, it is shuffled; the Shuffle button under the time bar shuffles it any time.</li>
+        <li><b>Wild ★</b> – Now and then a rainbow ★ tile comes in. It links as whatever note the chain needs next (but cannot start a chain), and when its chain clears, its whole row and column clear too, fakes included.</li>
         <li><b>Fakes</b> – On Hard and Very hard, some tiles are fakes, in the same colour as the real ones: the notes the key changes also appear without the change. in G major, F♯ is real and F is a fake. A fake does not link (it shakes red and buzzes). The key signature above the board tells you which notes take a sharp or flat.</li>
-        <li><b>Score</b> – 10 × n × (n − 1) points for n tiles (3: 60, 4: 120, 5: 200 …). 5 or more also clear the fakes next to the chain (30 each). Each tile of the first note cleared after the chain: 10.</li>
+        <li><b>Score</b> – 10 × n × (n − 1) points for n tiles (3: 60, 4: 120, 5: 200 …). 5 or more also clear the fakes next to the chain (30 each). Each tile of the first note cleared after the chain: 10. Each tile of the row and column of a wild: 10.</li>
         <li><b>Keys and difficulty</b> – Pick any of the 15 major keys and a difficulty (Normal: no fakes; Hard: 15% of the notes the key changes are fakes; Very hard: 32%). 60 seconds per game. Your best score is kept for each key and difficulty: try to beat it. In the key list, tap a key to see and hear its scale.</li>
         <li><b>Settings</b> – Note names (C D E, Do Re Mi, ドレミ, 도레미, German C D E … H with Fis and Es, or До Ре Ми), colours, sound. Without colours or sound everything still works.</li>
       </ol>
@@ -687,11 +696,11 @@
           "help.tutorial": "Show the tutorial again",
           "key.sharpNames": "C,G,D,A,E,B,F♯,C♯",
           "key.flatNames": "C,F,B♭,E♭,A♭,D♭,G♭,C♭",
-          "help.body": "<li><b>Trace</b> – Start on a tile and slide to a neighbouring tile (diagonals too) whose note is next in the scale: C → D → E, or down: G → F → E. B → C and C → B link too. The second tile sets the direction. Slide back one tile to undo it.</li>\n        <li><b>Clear</b> – Lift your finger on three or more tiles to clear them. Then every other tile on the board with the same note as the <b>first</b> tile of the chain clears too (start on the note the board has most of!). The tiles above fall and new ones come in. If no chain is left on the board, it is shuffled; the Shuffle button under the time bar shuffles it any time.</li>\n        <li><b>Fakes</b> – On Hard and Very hard, some tiles are fakes, in the same colour as the real ones: the notes the key changes also appear without the change. in G major, F♯ is real and F is a fake. A fake does not link (it shakes red and buzzes). The key signature above the board tells you which notes take a sharp or flat.</li>\n        <li><b>Score</b> – 10 × n × (n − 1) points for n tiles (3: 60, 4: 120, 5: 200 …). 5 or more also clear the fakes next to the chain (30 each). Each tile of the first note cleared after the chain: 10.</li>\n        <li><b>Keys and difficulty</b> – Pick any of the 15 major keys and a difficulty (Normal: no fakes; Hard: 15% of the notes the key changes are fakes; Very hard: 32%). 60 seconds per game. Your best score is kept for each key and difficulty: try to beat it. In the key list, tap a key to see and hear its scale.</li>\n        <li><b>Settings</b> – Note names (C D E, Do Re Mi, ドレミ, 도레미, German C D E … H with Fis and Es, or До Ре Ми), colours, sound. Without colours or sound everything still works.</li>",
+          "help.body": "<li><b>Trace</b> – Start on a tile and slide to a neighbouring tile (diagonals too) whose note is next in the scale: C → D → E, or down: G → F → E. B → C and C → B link too. The second tile sets the direction. Slide back one tile to undo it.</li>\n        <li><b>Clear</b> – Lift your finger on three or more tiles to clear them. Then every other tile on the board with the same note as the <b>first</b> tile of the chain clears too (start on the note the board has most of!). The tiles above fall and new ones come in, more often of the notes the board is short of. If no chain is left on the board, it is shuffled; the Shuffle button under the time bar shuffles it any time.</li>\n        <li><b>Wild ★</b> – Now and then a rainbow ★ tile comes in. It links as whatever note the chain needs next (but cannot start a chain), and when its chain clears, its whole row and column clear too, fakes included.</li>\n        <li><b>Fakes</b> – On Hard and Very hard, some tiles are fakes, in the same colour as the real ones: the notes the key changes also appear without the change. in G major, F♯ is real and F is a fake. A fake does not link (it shakes red and buzzes). The key signature above the board tells you which notes take a sharp or flat.</li>\n        <li><b>Score</b> – 10 × n × (n − 1) points for n tiles (3: 60, 4: 120, 5: 200 …). 5 or more also clear the fakes next to the chain (30 each). Each tile of the first note cleared after the chain: 10. Each tile of the row and column of a wild: 10.</li>\n        <li><b>Keys and difficulty</b> – Pick any of the 15 major keys and a difficulty (Normal: no fakes; Hard: 15% of the notes the key changes are fakes; Very hard: 32%). 60 seconds per game. Your best score is kept for each key and difficulty: try to beat it. In the key list, tap a key to see and hear its scale.</li>\n        <li><b>Settings</b> – Note names (C D E, Do Re Mi, ドレミ, 도레미, German C D E … H with Fis and Es, or До Ре Ми), colours, sound. Without colours or sound everything still works.</li>",
           "privacy.body": "<li><b>No accounts, nothing uploaded</b> – The game runs in your browser. Nothing you do in it is sent anywhere.</li>\n        <li><b>Saved in your browser</b> – Your settings, the difficulty and the key you last played, and your best score and number of games for each key and difficulty are saved in this browser (localStorage) so they are there next time. “Reset all records” in Settings removes the records; clearing this site's data in your browser removes everything.</li>\n        <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>\n        <li><b>Contact</b> – Questions and feedback: <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>.</li>\n        <li><b>Full policy</b> – See the <a href=\"/notechain/privacy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">about this site</a>.</li>",
           "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/NoteChain/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT License</a> · Music symbols from Bravura (SIL Open Font License) · <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>",
           "intro.title": "Music puzzle game: trace the notes of the scale and learn every major key",
-          "intro.body": "<p>NoteChain is a free puzzle game for learning keys and scales. The board is full of note tiles. Slide your finger (or the mouse) over neighbouring tiles, diagonals too, in scale order – C D E F, or down G F E – and lift it to clear three or more. Then every tile with the same note as the first one of the chain clears too, so it pays to start on the note the board has most of. B goes on to C, and C back to B. Longer chains score much more.</p>\n        <p>There are fifteen keys to choose from: C major, the sharp keys (G, D, A, E, B, F♯, C♯ major) and the flat keys (F, B♭, E♭, A♭, D♭, G♭, C♭ major), each at three difficulties (Normal, Hard, Very hard). A game lasts 60 seconds, and your best score is kept for each key and difficulty, so you can play the same key again and again and try to beat it.</p>\n        <p>The catch: in each key, the notes the key signature changes also appear without the change, in the same colour. In G major, F♯ is real and plain F is a fake that will not link. Fakes appear from Hard up, and Very hard has more. Reading the ♯ and ♭ is the only way to tell them apart, so the order of sharps and flats and the notes of each scale stick – even E♯, B♯, C♭, and F♭.</p>\n        <p>Each tile plays its note as you trace, and after the game your longest chain is shown on a staff. You can play with the sound off, too: everything is on screen. Note names can be C D E, Do Re Mi, the Japanese ドレミ, the Korean 도레미, the German C D E … H (with Fis, Es, and B for B♭), or the Cyrillic До Ре Ми, and the colours can be turned off.</p>\n        <p>It runs in the browser on phones, tablets, and computers. No sign-up; your best scores stay in your browser. The rules are in <a href=\"/notechain/guide/\" target=\"_blank\" rel=\"noopener\">How to play</a>; for the music behind the game, see <a href=\"/notechain/major-scales/\" target=\"_blank\" rel=\"noopener\">the 15 major scales</a> and <a href=\"/notechain/circle-of-fifths/\" target=\"_blank\" rel=\"noopener\">the circle of fifths</a>.</p>",
+          "intro.body": "<p>NoteChain is a free puzzle game for learning keys and scales. The board is full of note tiles. Slide your finger (or the mouse) over neighbouring tiles, diagonals too, in scale order – C D E F, or down G F E – and lift it to clear three or more. Then every tile with the same note as the first one of the chain clears too, so it pays to start on the note the board has most of. B goes on to C, and C back to B. Longer chains score much more. Now and then a rainbow ★ tile comes in: it links as any note and clears its whole row and column.</p>\n        <p>There are fifteen keys to choose from: C major, the sharp keys (G, D, A, E, B, F♯, C♯ major) and the flat keys (F, B♭, E♭, A♭, D♭, G♭, C♭ major), each at three difficulties (Normal, Hard, Very hard). A game lasts 60 seconds, and your best score is kept for each key and difficulty, so you can play the same key again and again and try to beat it.</p>\n        <p>The catch: in each key, the notes the key signature changes also appear without the change, in the same colour. In G major, F♯ is real and plain F is a fake that will not link. Fakes appear from Hard up, and Very hard has more. Reading the ♯ and ♭ is the only way to tell them apart, so the order of sharps and flats and the notes of each scale stick – even E♯, B♯, C♭, and F♭.</p>\n        <p>Each tile plays its note as you trace, and after the game your longest chain is shown on a staff. You can play with the sound off, too: everything is on screen. Note names can be C D E, Do Re Mi, the Japanese ドレミ, the Korean 도레미, the German C D E … H (with Fis, Es, and B for B♭), or the Cyrillic До Ре Ми, and the colours can be turned off.</p>\n        <p>It runs in the browser on phones, tablets, and computers. No sign-up; your best scores stay in your browser. The rules are in <a href=\"/notechain/guide/\" target=\"_blank\" rel=\"noopener\">How to play</a>; for the music behind the game, see <a href=\"/notechain/major-scales/\" target=\"_blank\" rel=\"noopener\">the 15 major scales</a> and <a href=\"/notechain/circle-of-fifths/\" target=\"_blank\" rel=\"noopener\">the circle of fifths</a>.</p>",
           "foot.guides": "<a href=\"/notechain/guide/\" target=\"_blank\" rel=\"noopener\">How to play</a>\n        <a href=\"/notechain/faq/\" target=\"_blank\" rel=\"noopener\">FAQ</a>\n        <a href=\"/notechain/major-scales/\" target=\"_blank\" rel=\"noopener\">The 15 major scales</a>\n        <a href=\"/notechain/circle-of-fifths/\" target=\"_blank\" rel=\"noopener\">The circle of fifths</a>",
           "help.more": "More in the <a href=\"/notechain/guide/\" target=\"_blank\" rel=\"noopener\">full guide</a> and the <a href=\"/notechain/faq/\" target=\"_blank\" rel=\"noopener\">FAQ</a>.",
           "foot.meta": "<span>NoteChain · © 2026 ktkwmr</span>\n        <a href=\"/notechain/privacy/\" target=\"_blank\" rel=\"noopener\">Privacy policy</a>\n        <a href=\"/notechain/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain\" target=\"_blank\" rel=\"noopener\">Source code on GitHub</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">Feedback</a>\n        <a href=\"https://ktkwmr.com/\" target=\"_blank\" rel=\"noopener\">More apps by ktkwmr</a>",
@@ -808,11 +817,11 @@
           "help.tutorial": "チュートリアルをもう一度",
           "key.sharpNames": "ハ長調,ト長調,ニ長調,イ長調,ホ長調,ロ長調,嬰ヘ長調,嬰ハ長調",
           "key.flatNames": "ハ長調,ヘ長調,変ロ長調,変ホ長調,変イ長調,変ニ長調,変ト長調,変ハ長調",
-          "help.body": "<li><b>なぞる</b> – タイルから押し始め、となり合うタイル（ななめもOK）へ、<b>ドレミの順</b>に指をすべらせます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもOK。シ→ド、ド→シもつながります。向きは2枚目で決まります。1つ前のタイルに戻ると、最後の1枚を取り消せます。</li>\n        <li><b>消す</b> – 3枚以上つないで指を離すと消えます。続けて、つないだ<b>最初のタイルと同じ音</b>のタイルが盤面から全部消えます（盤面に多い音から始めるとたくさん消えます）。上のタイルが落ちて、新しいタイルが補充されます。つなげる手がなくなると自動でシャッフルします。時間のバーの下の「シャッフル」でいつでも並べ替えられます。</li>\n        <li><b>ニセモノ</b> – ハードとベリーハードでは、調号で変わる音に<b>変わる前のニセモノ</b>が本物と同じ色で混ざります（ト長調なら「ファ♯」が本物で「ファ」がニセモノ）。ニセモノにはつなげられません（赤く揺れてブザーが鳴ります）。どの音に♯・♭がつくかは、盤面の上の調号で分かります。</li>\n        <li><b>得点</b> – n枚で 10 × n × (n − 1) 点（3枚60、4枚120、5枚200…）。5枚以上で、となりのニセモノもまとめて消えます（1枚30点）。最初の音と同じ音で消えたタイルは1枚10点。</li>\n        <li><b>調と難易度</b> – 15の長調から好きな調を選び、難易度（ノーマル：ニセモノなし、ハード：調号で変わる音の15%がニセモノ、ベリーハード：32%）を選びます。1回60秒。調と難易度ごとにベストスコアを記録するので、それを超えることを目指します。調の一覧で調を選ぶと、その調の音階を見て、聞くことができます。</li>\n        <li><b>設定</b> – 音名の表記（ドレミ、CDE、Do Re Mi、도레미、ドイツ式の C D E … H（Fis・Es など）、До Ре Ми）、色分け、音。色や音がなくても遊べます。</li>",
+          "help.body": "<li><b>なぞる</b> – タイルから押し始め、となり合うタイル（ななめもOK）へ、<b>ドレミの順</b>に指をすべらせます。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもOK。シ→ド、ド→シもつながります。向きは2枚目で決まります。1つ前のタイルに戻ると、最後の1枚を取り消せます。</li>\n        <li><b>消す</b> – 3枚以上つないで指を離すと消えます。続けて、つないだ<b>最初のタイルと同じ音</b>のタイルが盤面から全部消えます（盤面に多い音から始めるとたくさん消えます）。上のタイルが落ちて、新しいタイルが補充されます（盤面に少ない音が出やすくなります）。つなげる手がなくなると自動でシャッフルします。時間のバーの下の「シャッフル」でいつでも並べ替えられます。</li>\n        <li><b>ワイルド ★</b> – ときどき虹色の★のタイルが出てきます。どの音の代わりにもなり（つながりの最初にはできません）、★を含むつながりが消えると、★のあった横1列と縦1列も全部消えます（ニセモノも）。</li>\n        <li><b>ニセモノ</b> – ハードとベリーハードでは、調号で変わる音に<b>変わる前のニセモノ</b>が本物と同じ色で混ざります（ト長調なら「ファ♯」が本物で「ファ」がニセモノ）。ニセモノにはつなげられません（赤く揺れてブザーが鳴ります）。どの音に♯・♭がつくかは、盤面の上の調号で分かります。</li>\n        <li><b>得点</b> – n枚で 10 × n × (n − 1) 点（3枚60、4枚120、5枚200…）。5枚以上で、となりのニセモノもまとめて消えます（1枚30点）。最初の音と同じ音で消えたタイルは1枚10点。★の縦横で消えたタイルも1枚10点。</li>\n        <li><b>調と難易度</b> – 15の長調から好きな調を選び、難易度（ノーマル：ニセモノなし、ハード：調号で変わる音の15%がニセモノ、ベリーハード：32%）を選びます。1回60秒。調と難易度ごとにベストスコアを記録するので、それを超えることを目指します。調の一覧で調を選ぶと、その調の音階を見て、聞くことができます。</li>\n        <li><b>設定</b> – 音名の表記（ドレミ、CDE、Do Re Mi、도레미、ドイツ式の C D E … H（Fis・Es など）、До Ре Ми）、色分け、音。色や音がなくても遊べます。</li>",
           "privacy.body": "<li><b>アカウントなし・送信なし</b> – ゲームはブラウザの中で動きます。遊んだ内容はどこにも送りません。</li>\n        <li><b>ブラウザに保存するもの</b> – 設定、最後に遊んだ調と難易度、調と難易度ごとのベストスコアと遊んだ回数を、次回のためにこのブラウザ（localStorage）に保存します。設定の「記録をすべて消す」で記録を消せます。ブラウザでこのサイトのデータを消すと、すべて消えます。</li>\n        <li><b>サーバーのログと閲覧数</b> – このサイトは Cloudflare で配信しています。運営とセキュリティのため、通常のアクセスログ（IP アドレス、日時、開いたページなど）が残ります。Cloudflare Web Analytics で、Cookie を使わずに閲覧数を数えています（ページの URL、参照元、ブラウザの情報、読み込み時間）。</li>\n        <li><b>お問い合わせ</b> – ご質問・ご意見は <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a> へ。</li>\n        <li><b>詳しくは</b> – <a href=\"/notechain/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>と<a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>をご覧ください。</li>",
           "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/NoteChain/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT ライセンス</a> · 音楽記号は Bravura（SIL Open Font License）の字形 · <a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>",
           "intro.title": "音楽パズルゲーム：ドレミの順になぞって、すべての長調の音階を覚える",
-          "intro.body": "<p>NoteChain（ドレミつなぎ）は、調と音階が身につく無料のパズルゲームです。盤面には音名のタイルが並んでいます。となり合うタイル（ななめもOK）を、指やマウスで<b>ドレミの順</b>になぞり、3枚以上つないで指を離すと消え、続けて最初のタイルと同じ音のタイルも盤面から全部消えます（盤面に多い音から始めるのがコツ）。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもよく、シ→ド、ド→シもつながります。長くつなぐほど得点が大きく増えます。</p>\n        <p>調は15。ハ長調、♯の調（ト・ニ・イ・ホ・ロ・嬰ヘ・嬰ハ長調）、♭の調（ヘ・変ロ・変ホ・変イ・変ニ・変ト・変ハ長調）から好きな調を選び、難易度もノーマル・ハード・ベリーハードの3段階から選べます。1回60秒で、調と難易度ごとにベストスコアが残るので、同じ調を何度も遊んで自己ベストの更新を目指せます。</p>\n        <p>ポイントは「ニセモノ」です。調号で変わる音には、変わる前の音が<b>同じ色で</b>混ざっています。ト長調なら「ファ♯」が本物で、ただの「ファ」はつながらないニセモノ。ニセモノはハードから出てきて、ベリーハードではさらに増えます。見分ける手がかりは♯・♭の表記だけなので、遊ぶうちに♯・♭のつく順番と各調の音階が身につきます。ミ♯、シ♯、ド♭、ファ♭も省略せずに出てきます。</p>\n        <p>なぞるとタイルごとに音が鳴り、ゲームのあとには、いちばん長くつないだ音が五線譜で見られます。音を消しても、すべて画面で分かるので遊べます。音名はドレミのほか、CDE、Do Re Mi、韓国語の도레미、ドイツ式（ファ♯は Fis、シ♭は B、シは H）、ロシア語などの До Ре Ми にも切り替えられ、色分けも消せます。</p>\n        <p>スマホ・タブレット・パソコンのブラウザで動きます。登録は不要で、ベストスコアはブラウザの中に保存されます。くわしいルールは<a href=\"/notechain/ja/guide/\" target=\"_blank\" rel=\"noopener\">遊び方</a>へ。ゲームの元になる音楽の知識は<a href=\"/notechain/ja/major-scales/\" target=\"_blank\" rel=\"noopener\">15の長調の音階</a>と<a href=\"/notechain/ja/circle-of-fifths/\" target=\"_blank\" rel=\"noopener\">五度圏</a>で説明しています。</p>",
+          "intro.body": "<p>NoteChain（ドレミつなぎ）は、調と音階が身につく無料のパズルゲームです。盤面には音名のタイルが並んでいます。となり合うタイル（ななめもOK）を、指やマウスで<b>ドレミの順</b>になぞり、3枚以上つないで指を離すと消え、続けて最初のタイルと同じ音のタイルも盤面から全部消えます（盤面に多い音から始めるのがコツ）。上り（ド→レ→ミ）でも下り（ソ→ファ→ミ）でもよく、シ→ド、ド→シもつながります。長くつなぐほど得点が大きく増えます。ときどき出てくる虹色の★はどの音にもなり、消すと縦横の1列がまとめて消えます。</p>\n        <p>調は15。ハ長調、♯の調（ト・ニ・イ・ホ・ロ・嬰ヘ・嬰ハ長調）、♭の調（ヘ・変ロ・変ホ・変イ・変ニ・変ト・変ハ長調）から好きな調を選び、難易度もノーマル・ハード・ベリーハードの3段階から選べます。1回60秒で、調と難易度ごとにベストスコアが残るので、同じ調を何度も遊んで自己ベストの更新を目指せます。</p>\n        <p>ポイントは「ニセモノ」です。調号で変わる音には、変わる前の音が<b>同じ色で</b>混ざっています。ト長調なら「ファ♯」が本物で、ただの「ファ」はつながらないニセモノ。ニセモノはハードから出てきて、ベリーハードではさらに増えます。見分ける手がかりは♯・♭の表記だけなので、遊ぶうちに♯・♭のつく順番と各調の音階が身につきます。ミ♯、シ♯、ド♭、ファ♭も省略せずに出てきます。</p>\n        <p>なぞるとタイルごとに音が鳴り、ゲームのあとには、いちばん長くつないだ音が五線譜で見られます。音を消しても、すべて画面で分かるので遊べます。音名はドレミのほか、CDE、Do Re Mi、韓国語の도레미、ドイツ式（ファ♯は Fis、シ♭は B、シは H）、ロシア語などの До Ре Ми にも切り替えられ、色分けも消せます。</p>\n        <p>スマホ・タブレット・パソコンのブラウザで動きます。登録は不要で、ベストスコアはブラウザの中に保存されます。くわしいルールは<a href=\"/notechain/ja/guide/\" target=\"_blank\" rel=\"noopener\">遊び方</a>へ。ゲームの元になる音楽の知識は<a href=\"/notechain/ja/major-scales/\" target=\"_blank\" rel=\"noopener\">15の長調の音階</a>と<a href=\"/notechain/ja/circle-of-fifths/\" target=\"_blank\" rel=\"noopener\">五度圏</a>で説明しています。</p>",
           "foot.guides": "<a href=\"/notechain/ja/guide/\" target=\"_blank\" rel=\"noopener\">遊び方</a>\n        <a href=\"/notechain/ja/faq/\" target=\"_blank\" rel=\"noopener\">よくある質問</a>\n        <a href=\"/notechain/ja/major-scales/\" target=\"_blank\" rel=\"noopener\">15の長調の音階</a>\n        <a href=\"/notechain/ja/circle-of-fifths/\" target=\"_blank\" rel=\"noopener\">五度圏</a>",
           "help.more": "くわしくは<a href=\"/notechain/ja/guide/\" target=\"_blank\" rel=\"noopener\">遊び方のガイド</a>と<a href=\"/notechain/ja/faq/\" target=\"_blank\" rel=\"noopener\">よくある質問</a>へ。",
           "foot.meta": "<span>NoteChain · © 2026 ktkwmr</span>\n        <a href=\"/notechain/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>\n        <a href=\"/notechain/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain\" target=\"_blank\" rel=\"noopener\">GitHub のソースコード</a>\n        <a href=\"https://github.com/ktkwmr/NoteChain/issues\" target=\"_blank\" rel=\"noopener\">ご意見・ご質問</a>\n        <a href=\"https://ktkwmr.com/ja/\" target=\"_blank\" rel=\"noopener\">ktkwmr のほかのアプリ</a>",
@@ -1046,6 +1055,7 @@
       // ---------- Board ----------
       const cs = () => board.clientWidth / C.N;
       function paint(el, tile) {
+        if (tile.wild) { el.firstChild.textContent = "★"; el.className = "tile wild" + (S.colors ? "" : " mono"); return; }
         const len = setLabel(el.firstChild, tile.l, tile.a);
         el.className = "tile" + (len > 1 ? " l" + Math.min(4, len) : "");
         el.style.setProperty("--c", S.colors ? ST.COLORS[tile.l] : ST.PLAIN);
@@ -1123,6 +1133,7 @@
         const p = cellAt(e.clientX, e.clientY, false); if (!p) return;
         lastBad = null;
         if (!p.t.ok) { bad(p.t); return; }
+        if (p.t.wild) return; // a wild cannot start a chain (it has no note of its own)
         try { board.setPointerCapture(e.pointerId); } catch (err) {}
         path = [p]; dir = 0; setOn(p.t, true);
         AU.tone(G.freq(G.startStep(p.t.l), p.t.a));
@@ -1133,15 +1144,19 @@
         const p = cellAt(e.clientX, e.clientY, true); if (!p) return;
         // Back onto the tile before the last: undo the last one
         if (path.length > 1 && path[path.length - 2].t === p.t) {
-          const q = path.pop(); setOn(q.t, false); if (path.length === 1) dir = 0;
+          const q = path.pop(); setOn(q.t, false); dir = G.pathDir(path);
           drawLine(); return;
         }
         if (!p.t.ok) { if (p.t !== lastBad && G.fits(path, dir, p)) { lastBad = p.t; bad(p.t); } return; }
         if (!G.fits(path, dir, p)) return;
-        if (path.length === 1) dir = G.stepBetween(path[0].t, p.t);
         lastBad = null;
         path.push(p); setOn(p.t, true);
-        const st = steps(); AU.tone(G.freq(st[st.length - 1], p.t.a));
+        dir = G.pathDir(path);
+        // A wild right after the first tile can still be the note above or below it (the third tile decides):
+        // both sound together, as a harmony
+        const st = steps(), ns = G.pathNotes(path, acc, dir), k = path.length - 1;
+        if (ns[k].l != null) AU.tone(G.freq(st[k], ns[k].a));
+        else AU.notes([-1, 1].map((d) => { const step = st[0] + d; return [G.freq(step, acc[G.letterOf(step)]), 0]; }), 0.45, 0.16);
         drawLine();
       });
       function endDrag() {
@@ -1166,16 +1181,21 @@
         const g0 = gen, alive = () => g0 === gen && phase === "play";
         // The first-time tutorial shows a clear, but its points and its chain do not count
         const counts = !tutorial;
+        dir = G.pathDir(path);
         const n = path.length, st = steps(), s = cs();
-        const first = path[0].t;
+        const first = path[0].t, notes = G.pathNotes(path, acc, dir);
         const kill = new Set(path.map((p) => p.t));
         const swept = G.sweptFakes(grid, path);
-        const gain = G.chainPoints(n) + swept.size * C.SWEEP_POINTS;
         swept.forEach((x) => kill.add(x));
+        // A wild in the chain: its row and column clear with it
+        const wild = path.find((p) => p.t.wild);
+        const cross = wild ? G.crossOf(grid, wild, kill) : new Set();
+        const gain = G.chainPoints(n) + swept.size * C.SWEEP_POINTS + cross.size * C.CROSS_POINTS;
+        cross.forEach((x) => kill.add(x));
         // The tiles of the first note, as the player saw them when tracing
         const twins = G.sameNote(grid, first, kill);
         if (counts) {
-          if (!bestChain || n > bestChain.tiles.length) bestChain = { tiles: path.map((p) => ({ l: p.t.l, a: p.t.a })), steps: st };
+          if (!bestChain || n > bestChain.tiles.length) bestChain = { tiles: notes, steps: st };
           score += gain; maxChain = Math.max(maxChain, n); clears++;
         }
         toScore([...kill].map((tile) => tileCentre(tile)).filter(Boolean), score);
@@ -1187,6 +1207,7 @@
         const d = dir || 1, root = st[0];
         AU.notes([0, 2, 4].map((k, i) => { const step = root + k * d; return [G.freq(step, acc[G.letterOf(step)]), 0.02 + i * 0.06]; }));
         for (const tile of kill) { const el = els.get(tile.id); if (el) el.classList.add("pop"); }
+        if (wild) crossOut(wild, cross, counts);
         twins.forEach((tile) => { const el = els.get(tile.id); if (el) el.classList.add("twin"); });
         path = []; dir = 0; drawLine(); updHud();
         const wasTutorial = tutorial;
@@ -1198,13 +1219,13 @@
           if (wasTutorial) endTutorial();
         };
         // Pops `set`, then the tiles fall; then `next`
-        const drop = (set, next) => setTimeout(() => {
+        const drop = (set, next, wait = C.POP_MS) => setTimeout(() => {
           if (!alive()) return;
           for (const tile of set) { const el = els.get(tile.id); if (el) { el.remove(); els.delete(tile.id); } }
-          G.collapse(grid, set, acc, rng, newId, C.FAKE[diff]);
+          G.collapse(grid, set, acc, rng, newId, C.FAKE[diff], wasTutorial ? 0 : C.WILD_CHANCE);
           render();
           setTimeout(() => { if (alive()) next(); }, C.FALL_MS);
-        }, C.POP_MS);
+        }, wait);
         drop(kill, () => setTimeout(() => {
           if (!alive()) return;
           if (!twins.size) { done(); return; }
@@ -1212,7 +1233,7 @@
           if (wasTutorial) {
             waitTap(t("tut.twins", { n: noteName(first.l, first.a) }), () => { if (alive()) twinStep(); });
           } else twinStep();
-        }, Math.max(0, C.SPARK_MS - C.POP_MS - C.FALL_MS)));
+        }, Math.max(0, C.SPARK_MS - C.POP_MS - C.FALL_MS)), C.POP_MS + (wild ? CROSS_STAGGER * (C.N - 1) : 0));
         // The sparkles have reached the score: now from the score to every tile of the first note
         function twinStep() {
           const k = twins.size, more = k * C.MATCH_POINTS;
@@ -1234,6 +1255,26 @@
             drop(twins, done);
           }, C.TWIN_MS);
         }
+      }
+      // A wild's row and column: a beam across them, the tiles pop one after another out from the wild
+      // ("+10" on each), and a fast run up the scale
+      const CROSS_STAGGER = 30; // ms per cell away from the wild
+      function crossOut(w, cross, counts) {
+        const s = cs(), x = (w.c + 0.5) * s, y = (w.r + 0.5) * s, th = s * 0.22;
+        if (sparkOK()) for (const [l, t, wd, ht, b0] of [[0, y - th / 2, board.clientWidth, th, "scaleX(0)"], [x - th / 2, 0, th, board.clientHeight, "scaleY(0)"]]) {
+          const b = document.createElement("div"); b.className = "beam";
+          Object.assign(b.style, { left: l + "px", top: t + "px", width: wd + "px", height: ht + "px", transformOrigin: x - l + "px " + (y - t) + "px" });
+          b.style.setProperty("--b0", b0);
+          board.appendChild(b); setTimeout(() => b.remove(), 500);
+        }
+        grid.forEach((row, r) => row.forEach((tile, c) => {
+          if (!cross.has(tile)) return;
+          const el = els.get(tile.id); if (!el) return;
+          el.classList.add("x"); el.style.setProperty("--d", Math.max(Math.abs(r - w.r), Math.abs(c - w.c)) * CROSS_STAGGER + "ms");
+          if (counts) floatAt((c + 0.5) * s, (r + 0.5) * s, "+" + C.CROSS_POINTS, false, true);
+        }));
+        const root = G.startStep(G.tonic(stage).l);
+        AU.notes([...Array(8)].map((_, i) => [G.freq(root + i, acc[G.letterOf(root + i)]), 0.05 + i * 0.035]), 0.3, 0.09);
       }
       function checkBest(delay) {
         if (!bestShown && prevBest > 0 && score > prevBest) { bestShown = true; setTimeout(() => floatAt(board.clientWidth / 2, board.clientHeight * 0.62, t("float.best"), true), delay); }
@@ -1259,7 +1300,7 @@
         const pt = (u) => { const v = 1 - u; return [v * v * bx + 2 * v * u * cx + u * u * x1, v * v * by + 2 * v * u * cy + u * u * y1]; };
         const el = document.createElement("i");
         el.className = "spark";
-        el.style.setProperty("--c", S.colors ? ST.COLORS[l] : "#ffd43b");
+        el.style.setProperty("--c", S.colors && l >= 0 ? ST.COLORS[l] : "#ffd43b"); // a wild (l −1): gold
         document.body.appendChild(el);
         const frames = [{ transform: `translate(${x0}px,${y0}px) scale(.3) rotate(0deg)`, opacity: 0 }];
         frames.push({ transform: `translate(${bx}px,${by}px) scale(1.5) rotate(60deg)`, opacity: 1, offset: 0.22 });

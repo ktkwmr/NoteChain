@@ -161,3 +161,79 @@ test("after a chain, every real tile of its first note clears (not the chain's o
   for (const t of got) { assert.ok(t.ok && t.l === 3 && t.a === 1); assert.ok(!chain.has(t)); }
   assert.equal(G.sameNote(grid, T(1), chain).size, 0);
 });
+
+const W = () => G.makeWild(0);
+const wcell = (r, c) => ({ r, c, t: W() });
+
+test("a wild stands for the next note: not first, one per chain, and the third tile sets the direction after it", () => {
+  const a = cell(2, 2, 0), w = wcell(2, 3);
+  assert.ok(G.fits([a], 0, w));
+  assert.equal(G.pathDir([a, w]), 0);
+  assert.deepEqual(G.pathLetters([a, w]), [0, null]);
+  // C ★ E: up (★ = D); C ★ A: down (★ = B); C ★ D or C ★ F: no
+  assert.ok(G.fits([a, w], 0, cell(2, 4, 2)));
+  assert.ok(G.fits([a, w], 0, cell(2, 4, 5)));
+  assert.ok(!G.fits([a, w], 0, cell(2, 4, 1)));
+  assert.ok(!G.fits([a, w], 0, cell(2, 4, 3)));
+  const up = [a, w, cell(2, 4, 2)], down = [a, w, cell(2, 4, 5)];
+  assert.equal(G.pathDir(up), 1);
+  assert.equal(G.pathDir(down), -1);
+  assert.deepEqual(G.pathLetters(up), [0, 1, 2]);
+  assert.deepEqual(G.pathLetters(down), [0, 6, 5]);
+  // The wild takes the key's accidental: G major, E ★ G → ★ = F♯
+  const g = G.accOf(1);
+  assert.deepEqual(G.pathNotes([cell(0, 0, 2), wcell(0, 1), cell(0, 2, 4)], g), [{ l: 2, a: 0 }, { l: 3, a: 1 }, { l: 4, a: 0 }]);
+  // At the end: D E ★ → ★ = F, and the chain goes on from it
+  const end = [cell(0, 0, 1), cell(0, 1, 2), wcell(0, 2)];
+  assert.deepEqual(G.pathLetters(end), [1, 2, 3]);
+  assert.ok(G.fits(end, 1, cell(0, 3, 4)));
+  assert.ok(!G.fits(end, 1, cell(0, 3, 3)));
+  // Only one wild in a chain
+  assert.ok(!G.fits([a, w], 0, wcell(2, 4)));
+});
+
+test("hasMove counts a wild (not as the first tile)", () => {
+  const mk = (rows) => rows.map((r) => r.map((x) => (x === "w" ? W() : tile(x))));
+  const g = Array.from({ length: 6 }, () => Array(6).fill(0));
+  g[0][0] = 0; g[0][1] = "w"; g[0][2] = 2; // C ★ E
+  assert.ok(G.hasMove(mk(g)));
+  g[0][2] = 0; g[0][1] = 1; g[1][1] = "w"; // C D ★
+  assert.ok(G.hasMove(mk(g)));
+  const alone = Array.from({ length: 6 }, () => Array(6).fill(0));
+  alone[3][3] = "w"; // ★ among Cs: C ★ C does not link
+  assert.ok(!G.hasMove(mk(alone)));
+});
+
+test("a wild's chain also clears its row and column (fakes too)", () => {
+  const grid = Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => ({ id: r * 6 + c, l: 0, a: 0, ok: c !== 5 })));
+  const cross = G.crossOf(grid, { r: 2, c: 3 }, new Set([grid[2][2], grid[2][3]]));
+  assert.equal(cross.size, 6 + 6 - 1 - 2);
+  assert.ok(cross.has(grid[2][5]) && !grid[2][5].ok); // a fake in the row
+  assert.ok(cross.has(grid[0][3]) && cross.has(grid[5][3]) && !cross.has(grid[2][2]));
+});
+
+test("refill: wilds only after a clear, at most one on the board; letters lean to the scarce ones", () => {
+  const rng = seeded(5); let id = 0;
+  const acc = G.accOf(2);
+  for (let i = 0; i < 200; i++) assert.ok(!G.hasWild(G.fillBoard(acc, rng, () => id++, C.FAKE.hard)));
+  let wilds = 0, made = 0;
+  const grid = G.fillBoard(acc, rng, () => id++, C.FAKE.hard);
+  for (let i = 0; i < 3000; i++) {
+    const kill = new Set(grid[i % 6].filter((t) => !t.wild));
+    made += kill.size;
+    G.collapse(grid, kill, acc, rng, () => id++, C.FAKE.hard, C.WILD_CHANCE);
+    const k = grid.flat().filter((t) => t.wild).length;
+    assert.ok(k <= 1);
+    if (k) { wilds++; const w = grid.flat().find((t) => t.wild); G.collapse(grid, new Set([w]), acc, rng, () => id++, C.FAKE.hard, 0); }
+  }
+  assert.ok(wilds > 50 && wilds / made < C.WILD_CHANCE * 1.2, `${wilds} wilds of ${made}`);
+  assert.equal(G.collapse(grid, new Set(grid[0]), acc, rng, () => id++, 0, 0).flat().filter((t) => t.wild).length, 0);
+  // A board with no G gets more G than any other letter
+  const counts = [6, 6, 6, 6, 0, 6, 6], got = Array(7).fill(0);
+  for (let i = 0; i < 20000; i++) got[G.refillLetter(counts, rng)]++;
+  assert.ok(got[4] > 2 * Math.max(...got.filter((_, l) => l !== 4)), got.join(" "));
+  // An even board stays even
+  const even = Array(7).fill(0);
+  for (let i = 0; i < 70000; i++) even[G.refillLetter([5, 5, 5, 5, 5, 5, 5], rng)]++;
+  assert.ok(even.every((k) => Math.abs(k - 10000) < 500), even.join(" "));
+});
