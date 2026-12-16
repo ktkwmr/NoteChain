@@ -135,7 +135,7 @@ test("pitch: the first note does not depend on the direction; a chain goes up or
   const down = G.chainSteps(p, -1), up = G.chainSteps([p[0]], 1);
   assert.equal(down[0], up[0]);
   assert.deepEqual(down, [G.startStep(4), G.startStep(4) - 1, G.startStep(4) - 2]);
-  for (let l = 0; l < 7; l++) { const s = G.startStep(l); assert.ok(s >= 25 && s <= 31); } // G3 … F4
+  for (let l = 0; l < 7; l++) { const s = G.startStep(l); assert.ok(s >= 26 && s <= 32); } // A3 … G4
   assert.ok(Math.abs(G.freq(33, 0) - 440) < 1e-9); // A4
   assert.ok(Math.abs(G.freq(34, 1) - G.freq(35, 0)) < 1e-9); // B♯4 = C5
   assert.ok(Math.abs(G.freq(28, -1) - G.freq(27, 0)) < 1e-9); // C♭4 = B3
