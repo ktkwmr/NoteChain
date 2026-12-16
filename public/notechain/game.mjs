@@ -169,6 +169,13 @@ export function crossOf(grid, cell, except = new Set()) {
   return out;
 }
 
+// Every tile except those in `except` (a chain of OCTAVE or more clears the board)
+export function allTiles(grid, except = new Set()) {
+  const out = new Set();
+  for (const row of grid) for (const t of row) if (!except.has(t)) out.add(t);
+  return out;
+}
+
 // Fake tiles next to a chain (cleared with a chain of SWEEP_FROM or more)
 export function sweptFakes(grid, path) {
   const out = new Set(), inPath = new Set(path.map((p) => p.t));

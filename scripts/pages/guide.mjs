@@ -66,7 +66,7 @@ ${shot("en", "tutorial", "The tutorial: three tiles C, D, and E glow, with the t
 <p>Put your finger (or the mouse) on a tile and slide it to a neighbouring tile whose note comes next in the scale. Neighbours include the diagonals, so each tile has up to eight.</p>
 <ul>
   <li><b>Up or down</b>: C → D → E goes up, G → F → E goes down. The second tile decides the direction; after that the chain cannot turn around.</li>
-  <li><b>Round the octave</b>: B → C and C → B link too, so a chain can go on past the octave (a chain of ${C.OCTAVE} or more shows “${ui("en", "float.octave")}”).</li>
+  <li><b>Round the octave</b>: B → C and C → B link too, so a chain can go on past the octave. A chain of ${C.OCTAVE} or more shows “${ui("en", "float.octave")}” and clears <b>every other tile on the board</b>.</li>
   <li><b>Undo</b>: slide back onto the tile before to take off the last one.</li>
   <li>Each tile plays its note as you reach it, so a chain sounds like a scale.</li>
 </ul>
@@ -87,7 +87,7 @@ ${shot("en", "tutorial-same", "After a chain that started on C, the other C tile
 <p>A chain of n tiles scores 10 × n × (n − 1), so a long chain is worth much more than two short ones:</p>
 ${pointsTable("en")}
 <p class="cap">Computed from the rule the game uses.</p>
-<p>On top of that, each tile that clears because it has the first tile’s note scores ${C.MATCH_POINTS} (a “+${C.MATCH_POINTS}” appears on it), each fake cleared by a chain of ${C.SWEEP_FROM} or more scores ${C.SWEEP_POINTS}, and each tile of the row and column of a ★ scores ${C.CROSS_POINTS}. There is no time bonus: the game always lasts ${C.TIME} seconds.</p>
+<p>On top of that, each tile that clears because it has the first tile’s note scores ${C.MATCH_POINTS} (a “+${C.MATCH_POINTS}” appears on it), each fake cleared by a chain of ${C.SWEEP_FROM} or more scores ${C.SWEEP_POINTS}, each tile of the row and column of a ★ scores ${C.CROSS_POINTS}, and each tile cleared by a chain of ${C.OCTAVE} or more (the whole board) scores ${C.ALL_POINTS}. There is no time bonus: the game always lasts ${C.TIME} seconds.</p>
 
 <h2 id="fakes">5. Fakes: Hard and Very hard</h2>
 <p>On ${b("en", "diff.hard")} and ${b("en", "diff.veryhard")}, the notes the key signature changes also appear <b>without the change</b>. In G major the real note is F♯, and a plain F is a fake. Fakes have the same colour as the real tiles; the only difference is the missing ♯ or ♭.</p>
@@ -158,7 +158,7 @@ ${shot("ja", "tutorial", "チュートリアル：ド・レ・ミの 3 枚のタ
 <p>タイルに指（またはマウス）を置き、ドレミで次の音のタイルへすべらせます。となりのタイルは上下左右とななめの最大 8 枚です。</p>
 <ul>
   <li><b>上りでも下りでも</b>：ド→レ→ミは上り、ソ→ファ→ミは下り。向きは 2 枚目で決まり、途中で折り返すことはできません。</li>
-  <li><b>シとドもつながる</b>：シ→ド、ド→シもつながるので、オクターブを越えて続けられます（${C.OCTAVE}枚以上で「${ui("ja", "float.octave")}」と出ます）。</li>
+  <li><b>シとドもつながる</b>：シ→ド、ド→シもつながるので、オクターブを越えて続けられます。${C.OCTAVE}枚以上つなぐと「${ui("ja", "float.octave")}」と出て、<b>盤面のほかのタイルが全部消えます</b>。</li>
   <li><b>取り消し</b>：1 つ前のタイルに戻ると、最後の 1 枚を取り消せます。</li>
   <li>なぞったタイルごとに音が鳴るので、つながりが音階として聞こえます。</li>
 </ul>
@@ -179,7 +179,7 @@ ${shot("ja", "tutorial-same", "ドから始めてつないだあと、盤面の�
 <p>n 枚のつながりは 10 × n × (n − 1) 点です。短いつながりを 2 回作るより、長く 1 回つなぐほうがずっと得点が高くなります。</p>
 ${pointsTable("ja")}
 <p class="cap">ゲームと同じ式で計算した表です。</p>
-<p>このほか、最初の音と同じ音で消えたタイルは 1 枚${C.MATCH_POINTS}点（タイルの上に「+${C.MATCH_POINTS}」と出ます）、${C.SWEEP_FROM}枚以上のつながりで消えたニセモノは 1 枚${C.SWEEP_POINTS}点、★の縦横で消えたタイルは 1 枚${C.CROSS_POINTS}点です。消しても時間は増えません。1 回は必ず${C.TIME}秒です。</p>
+<p>このほか、最初の音と同じ音で消えたタイルは 1 枚${C.MATCH_POINTS}点（タイルの上に「+${C.MATCH_POINTS}」と出ます）、${C.SWEEP_FROM}枚以上のつながりで消えたニセモノは 1 枚${C.SWEEP_POINTS}点、★の縦横で消えたタイルは 1 枚${C.CROSS_POINTS}点、${C.OCTAVE}枚以上のつながりで盤面ごと消えたタイルは 1 枚${C.ALL_POINTS}点です。消しても時間は増えません。1 回は必ず${C.TIME}秒です。</p>
 
 <h2 id="fakes">5. ニセモノ（ハード・ベリーハード）</h2>
 <p>${b("ja", "diff.hard")}と${b("ja", "diff.veryhard")}では、調号で変わる音に、<b>変わる前の音</b>が混ざります。ト長調なら本物はファ♯で、ただの「ファ」はニセモノです。ニセモノは本物と同じ色で、ちがいは♯・♭があるかないかだけです。</p>
