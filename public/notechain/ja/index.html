@@ -235,6 +235,8 @@
     /* Its row and column: the beam, and the tiles clear one after another out from the wild (--d) */
     .tile.pop.x { transition: opacity .1s calc(.12s + var(--d, 0ms)); }
     .tile.pop.x .t { animation-delay: var(--d, 0ms); }
+    .wipe { position: absolute; pointer-events: none; z-index: 2; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, rgba(255,255,255,.6) 55%, rgba(255,255,255,0) 72%); animation: wipe .6s ease-out forwards; }
+    @keyframes wipe { from { transform: scale(1); opacity: 1; } to { transform: scale(160); opacity: 0; } }
     .beam { position: absolute; pointer-events: none; z-index: 2; background: rgba(255,255,255,.85); box-shadow: 0 0 16px #fff, 0 0 28px var(--gold); border-radius: 99px; animation: beam .42s ease-out forwards; }
     @keyframes beam { 0% { opacity: 0; transform: var(--b0); } 25% { opacity: 1; } 100% { opacity: 0; transform: none; } }
     #line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -1182,8 +1184,12 @@
         // A wild in the chain: its row and column clear with it
         const wild = path.find((p) => p.t.wild);
         const cross = wild ? G.crossOf(grid, wild, kill) : new Set();
-        const gain = G.chainPoints(n) + swept.size * C.SWEEP_POINTS + cross.size * C.CROSS_POINTS;
+        const gain0 = G.chainPoints(n) + swept.size * C.SWEEP_POINTS + cross.size * C.CROSS_POINTS;
         cross.forEach((x) => kill.add(x));
+        // Prototype: an octave clears the whole board (then no tile of the first note is left)
+        const wipe = n >= C.OCTAVE && C.OCTAVE_CLEARS_ALL ? G.allTiles(grid, kill) : new Set();
+        const gain = gain0 + wipe.size * C.ALL_POINTS;
+        wipe.forEach((x) => kill.add(x));
         // The tiles of the first note, as the player saw them when tracing
         const twins = G.sameNote(grid, first, kill);
         if (counts) {
@@ -1200,6 +1206,7 @@
         AU.notes([0, 2, 4].map((k, i) => { const step = root + k * d; return [G.freq(step, acc[G.letterOf(step)]), 0.02 + i * 0.06]; }));
         for (const tile of kill) { const el = els.get(tile.id); if (el) el.classList.add("pop"); }
         if (wild) crossOut(wild, cross, counts);
+        if (wipe.size) wipeOut(L, wipe, counts);
         twins.forEach((tile) => { const el = els.get(tile.id); if (el) el.classList.add("twin"); });
         path = []; dir = 0; drawLine(); updHud();
         const wasTutorial = tutorial;
@@ -1225,7 +1232,7 @@
           if (wasTutorial) {
             waitTap(t("tut.twins", { n: noteName(first.l, first.a) }), () => { if (alive()) twinStep(); });
           } else twinStep();
-        }, Math.max(0, C.SPARK_MS - C.POP_MS - C.FALL_MS)), C.POP_MS + (wild ? CROSS_STAGGER * (C.N - 1) : 0));
+        }, Math.max(0, C.SPARK_MS - C.POP_MS - C.FALL_MS)), C.POP_MS + (wipe.size ? WIPE_STAGGER * (C.N - 1) : wild ? CROSS_STAGGER * (C.N - 1) : 0));
         // The sparkles have reached the score: now from the score to every tile of the first note
         function twinStep() {
           const k = twins.size, more = k * C.MATCH_POINTS;
@@ -1267,6 +1274,25 @@
         }));
         const root = G.startStep(G.tonic(stage).l);
         AU.notes([...Array(8)].map((_, i) => [G.freq(root + i, acc[G.letterOf(root + i)]), 0.05 + i * 0.035]), 0.3, 0.09);
+      }
+      // Prototype: an octave clears the board. A flash from the chain's last tile, every other tile pops
+      // one ring after another out from it ("+10" on each), and a run up two octaves
+      const WIPE_STAGGER = 45; // ms per ring away from the last tile
+      function wipeOut(w, wipe, counts) {
+        const s = cs();
+        if (sparkOK()) {
+          const f = document.createElement("div"); f.className = "wipe";
+          Object.assign(f.style, { left: (w.c + 0.5) * s + "px", top: (w.r + 0.5) * s + "px" });
+          board.appendChild(f); setTimeout(() => f.remove(), 700);
+        }
+        grid.forEach((row, r) => row.forEach((tile, c) => {
+          if (!wipe.has(tile)) return;
+          const el = els.get(tile.id); if (!el) return;
+          el.classList.add("x"); el.style.setProperty("--d", Math.max(Math.abs(r - w.r), Math.abs(c - w.c)) * WIPE_STAGGER + "ms");
+          if (counts) floatAt((c + 0.5) * s, (r + 0.5) * s, "+" + C.ALL_POINTS, false, true);
+        }));
+        const root = G.startStep(G.tonic(stage).l);
+        AU.notes([...Array(15)].map((_, i) => [G.freq(root + i, acc[G.letterOf(root + i)]), 0.1 + i * 0.03]), 0.35, 0.08);
       }
       function checkBest(delay) {
         if (!bestShown && prevBest > 0 && score > prevBest) { bestShown = true; setTimeout(() => floatAt(board.clientWidth / 2, board.clientHeight * 0.62, t("float.best"), true), delay); }

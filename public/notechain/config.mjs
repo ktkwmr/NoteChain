@@ -22,6 +22,11 @@ export const SWEEP_FROM = 5; // a chain this long also clears the fake tiles nex
 export const SWEEP_POINTS = 30; // per fake tile cleared that way
 export const MATCH_POINTS = 10; // per tile of the chain's first note cleared after the chain (every tile of that note on the board)
 
+// Prototype (2026-12-16, not adopted yet): a chain of OCTAVE or more clears every other tile on the board
+// (fakes and a wild too). Set to false to go back. The guide, the help and the articles do not mention it.
+export const OCTAVE_CLEARS_ALL = true;
+export const ALL_POINTS = 10; // per tile cleared that way
+
 export const CROSS_POINTS = 10; // per tile of a wild's row and column cleared with its chain
 
 // New tiles
