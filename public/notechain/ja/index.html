@@ -235,8 +235,20 @@
     /* Its row and column: the beam, and the tiles clear one after another out from the wild (--d) */
     .tile.pop.x { transition: opacity .1s calc(.12s + var(--d, 0ms)); }
     .tile.pop.x .t { animation-delay: var(--d, 0ms); }
-    .wipe { position: absolute; pointer-events: none; z-index: 2; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, rgba(255,255,255,.6) 55%, rgba(255,255,255,0) 72%); animation: wipe .6s ease-out forwards; }
+    /* Prototype: an octave clears the board. The tiles glow and tremble, then a flash and shock rings */
+    .tile.charge .t { animation: charge .7s ease-in forwards; }
+    @keyframes charge { 0% { filter: none; } 20%, 60% { transform: translate(-3%, 2%) scale(1.04); } 40%, 80% { transform: translate(3%, -2%) scale(1.06); } 100% { transform: scale(1.1); filter: brightness(1.6); box-shadow: 0 0 0 3px #fff, 0 0 20px var(--gold); } }
+    #board.quake { animation: quake .7s ease-in; }
+    @keyframes quake { 0%, 100% { box-shadow: inset 0 3px 10px rgba(0,0,0,.5); } 90% { box-shadow: inset 0 3px 10px rgba(0,0,0,.5), inset 0 0 40px var(--gold); } }
+    .tile.pop.boom { transition: opacity .15s .25s; }
+    .tile.pop.boom .t { animation: boom .4s ease-out forwards; }
+    @keyframes boom { 0% { transform: scale(1.1); filter: brightness(2); } 40% { transform: scale(1.5) rotate(8deg); filter: brightness(2.2); } 100% { transform: scale(.2) rotate(-20deg); } }
+    .wipe, .ring { position: absolute; pointer-events: none; z-index: 2; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; }
+    .wipe { background: radial-gradient(circle, #fff 0 30%, rgba(255,255,255,.6) 55%, rgba(255,255,255,0) 72%); animation: wipe .9s ease-out forwards; }
     @keyframes wipe { from { transform: scale(1); opacity: 1; } to { transform: scale(160); opacity: 0; } }
+    .ring { border: 3px solid #fff; box-shadow: 0 0 12px var(--gold), inset 0 0 12px var(--gold); animation: ring .75s ease-out forwards; }
+    .ring.r2 { animation-delay: .15s; opacity: 0; }
+    @keyframes ring { from { width: 10px; height: 10px; margin: -5px 0 0 -5px; opacity: 1; } to { width: 300%; height: 300%; margin: -150% 0 0 -150%; opacity: 0; } }
     .beam { position: absolute; pointer-events: none; z-index: 2; background: rgba(255,255,255,.85); box-shadow: 0 0 16px #fff, 0 0 28px var(--gold); border-radius: 99px; animation: beam .42s ease-out forwards; }
     @keyframes beam { 0% { opacity: 0; transform: var(--b0); } 25% { opacity: 1; } 100% { opacity: 0; transform: none; } }
     #line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -1196,7 +1208,8 @@
           if (!bestChain || n > bestChain.tiles.length) bestChain = { tiles: notes, steps: st };
           score += gain; maxChain = Math.max(maxChain, n); clears++;
         }
-        toScore([...kill].map((tile) => tileCentre(tile)).filter(Boolean), score);
+        // The wiped tiles send their sparkles when they clear (wipeOut), so the score first shows the chain
+        toScore([...kill].filter((tile) => !wipe.has(tile)).map((tile) => tileCentre(tile)).filter(Boolean), score - (counts ? wipe.size * C.ALL_POINTS : 0));
         const L = path[path.length - 1], lx = (L.c + 0.5) * s, ly = (L.r + 0.5) * s;
         if (counts) floatAt(lx, ly, "+" + gain, n >= C.OCTAVE);
         if (n >= C.OCTAVE) setTimeout(() => floatAt(board.clientWidth / 2, board.clientHeight * 0.4, t("float.octave"), true), 120);
@@ -1204,9 +1217,9 @@
         // The chord of the first note, in the key, up or down with the chain
         const d = dir || 1, root = st[0];
         AU.notes([0, 2, 4].map((k, i) => { const step = root + k * d; return [G.freq(step, acc[G.letterOf(step)]), 0.02 + i * 0.06]; }));
-        for (const tile of kill) { const el = els.get(tile.id); if (el) el.classList.add("pop"); }
+        for (const tile of kill) { const el = els.get(tile.id); if (el && !wipe.has(tile)) el.classList.add("pop"); }
         if (wild) crossOut(wild, cross, counts);
-        if (wipe.size) wipeOut(L, wipe, counts);
+        if (wipe.size) wipeOut(L, wipe, counts, score);
         twins.forEach((tile) => { const el = els.get(tile.id); if (el) el.classList.add("twin"); });
         path = []; dir = 0; drawLine(); updHud();
         const wasTutorial = tutorial;
@@ -1232,7 +1245,7 @@
           if (wasTutorial) {
             waitTap(t("tut.twins", { n: noteName(first.l, first.a) }), () => { if (alive()) twinStep(); });
           } else twinStep();
-        }, Math.max(0, C.SPARK_MS - C.POP_MS - C.FALL_MS)), C.POP_MS + (wipe.size ? WIPE_STAGGER * (C.N - 1) : wild ? CROSS_STAGGER * (C.N - 1) : 0));
+        }, Math.max(0, C.SPARK_MS - C.POP_MS - C.FALL_MS)), C.POP_MS + (wipe.size ? WIPE_HOLD + WIPE_STAGGER * (C.N - 1) + 150 : wild ? CROSS_STAGGER * (C.N - 1) : 0));
         // The sparkles have reached the score: now from the score to every tile of the first note
         function twinStep() {
           const k = twins.size, more = k * C.MATCH_POINTS;
@@ -1275,24 +1288,39 @@
         const root = G.startStep(G.tonic(stage).l);
         AU.notes([...Array(8)].map((_, i) => [G.freq(root + i, acc[G.letterOf(root + i)]), 0.05 + i * 0.035]), 0.3, 0.09);
       }
-      // Prototype: an octave clears the board. A flash from the chain's last tile, every other tile pops
-      // one ring after another out from it ("+10" on each), and a run up two octaves
-      const WIPE_STAGGER = 45; // ms per ring away from the last tile
-      function wipeOut(w, wipe, counts) {
-        const s = cs();
-        if (sparkOK()) {
-          const f = document.createElement("div"); f.className = "wipe";
-          Object.assign(f.style, { left: (w.c + 0.5) * s + "px", top: (w.r + 0.5) * s + "px" });
-          board.appendChild(f); setTimeout(() => f.remove(), 700);
-        }
-        grid.forEach((row, r) => row.forEach((tile, c) => {
-          if (!wipe.has(tile)) return;
-          const el = els.get(tile.id); if (!el) return;
-          el.classList.add("x"); el.style.setProperty("--d", Math.max(Math.abs(r - w.r), Math.abs(c - w.c)) * WIPE_STAGGER + "ms");
-          if (counts) floatAt((c + 0.5) * s, (r + 0.5) * s, "+" + C.ALL_POINTS, false, true);
-        }));
-        const root = G.startStep(G.tonic(stage).l);
-        AU.notes([...Array(15)].map((_, i) => [G.freq(root + i, acc[G.letterOf(root + i)]), 0.1 + i * 0.03]), 0.35, 0.08);
+      // Prototype: an octave clears the board. First every other tile glows and trembles (WIPE_HOLD), then
+      // a flash and a shock ring go out from the chain's last tile and the tiles burst ring by ring
+      // ("+10" on each, sparkles to the score), with a run up two octaves. All on timers (fake clock).
+      const WIPE_HOLD = 700, WIPE_STAGGER = 80; // ms: the build-up, then per ring away from the last tile
+      function wipeOut(w, wipe, counts, total) {
+        const g0 = gen, alive = () => g0 === gen && phase === "play";
+        const cells = [];
+        grid.forEach((row, r) => row.forEach((tile, c) => { if (wipe.has(tile)) cells.push({ tile, r, c, ring: Math.max(Math.abs(r - w.r), Math.abs(c - w.c)) }); }));
+        for (const { tile } of cells) els.get(tile.id)?.classList.add("charge");
+        board.classList.add("quake");
+        AU.notes([0, 4, 7].map((k, i) => { const step = G.startStep(G.tonic(stage).l) + k; return [G.freq(step, acc[G.letterOf(step)]) / 2, 0.15 + i * 0.12]; }), 0.7, 0.1);
+        setTimeout(() => {
+          board.classList.remove("quake");
+          if (!alive()) return;
+          const s = cs(), x = (w.c + 0.5) * s, y = (w.r + 0.5) * s;
+          if (sparkOK()) for (const k of ["wipe", "ring", "ring r2"]) {
+            const f = document.createElement("div"); f.className = k;
+            Object.assign(f.style, { left: x + "px", top: y + "px" });
+            board.appendChild(f); setTimeout(() => f.remove(), 1000);
+          }
+          const root = G.startStep(G.tonic(stage).l);
+          AU.notes([...Array(15)].map((_, i) => [G.freq(root + i, acc[G.letterOf(root + i)]), i * 0.035]), 0.4, 0.09);
+          toScore(cells.map(({ tile }) => tileCentre(tile)).filter(Boolean), total);
+          for (let ring = 1; ring < C.N; ring++) setTimeout(() => {
+            if (!alive()) return;
+            for (const p of cells) {
+              if (p.ring !== ring) continue;
+              const el = els.get(p.tile.id); if (!el) continue;
+              el.classList.remove("charge"); el.classList.add("pop", "boom");
+              if (counts) floatAt((p.c + 0.5) * s, (p.r + 0.5) * s, "+" + C.ALL_POINTS, false, true);
+            }
+          }, (ring - 1) * WIPE_STAGGER);
+        }, WIPE_HOLD);
       }
       function checkBest(delay) {
         if (!bestShown && prevBest > 0 && score > prevBest) { bestShown = true; setTimeout(() => floatAt(board.clientWidth / 2, board.clientHeight * 0.62, t("float.best"), true), delay); }
