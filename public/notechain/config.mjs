@@ -5,8 +5,8 @@ export const N = 6; // the board is N × N
 export const TIME = 60; // seconds per game
 
 // Difficulty: the share of fakes ("unclearable" tiles that do not link) among the tiles of the letters
-// the key signature changes (the letter without its ♯ / ♭: F in G major). Other letters are never fakes,
-// so C major has no fakes at any difficulty.
+// the key signature changes (the letter without its ♯ / ♭: F in G major). Other letters are never fakes.
+// C major changes no letter: there the share is of every tile, and a fake has a ♯ or ♭ (F♯, B♭ …).
 export const DIFFICULTIES = ["normal", "hard", "veryhard"];
 export const DEFAULT_DIFFICULTY = "normal";
 export const FAKE = { normal: 0, hard: 0.15, veryhard: 0.32 };
