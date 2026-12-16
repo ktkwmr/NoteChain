@@ -176,7 +176,7 @@
     .game.on-play { padding: 10px; border-radius: 20px; }
     #safeProbe { position: fixed; left: 0; bottom: 0; width: 0; height: env(safe-area-inset-bottom, 0px); visibility: hidden; pointer-events: none; }
     /* While playing, only the game (the rest of the page is out of sight anyway: no scrolling) */
-    html.playing .related, html.playing .intro, html.playing .site-foot { visibility: hidden; }
+    html.playing .howto, html.playing .related, html.playing .intro, html.playing .site-foot { visibility: hidden; }
     .side { grid-area: side; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .keyband { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .keysig { flex: none; width: 104px; height: 53px; color: var(--g-ink); }
@@ -302,6 +302,42 @@
     .result .gbtn { width: 100%; }
     .result .end-nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 
+    /* Quick how-to under the game: three cards (trace, connect, clear), each a small animated board (game colours)
+       and a few words. Driven by the script (HOWTO); with reduced motion each board stands still on its key moment */
+    .howto h2 { margin: 2px 0 10px; font-size: 18px; line-height: 1.4; }
+    .hw-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .hw-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--paper); }
+    .hw-pic { --cs: 54px; display: flex; align-items: center; justify-content: center; height: calc(var(--cs) * 2 + 24px); border-radius: 14px; background: var(--case); }
+    .hw-board { position: relative; display: grid; grid-template-columns: repeat(var(--cols), var(--cs)); border-radius: 10px; background: var(--well); font-family: var(--round); }
+    .hw-board svg.hw-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .hwt { position: relative; width: var(--cs); height: var(--cs); }
+    .hwt .t { position: absolute; inset: 6%; border-radius: 24%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(var(--cs) * .34); line-height: 1; color: #1d1320; background: var(--c); box-shadow: inset 0 calc(var(--cs) * -.07) 0 rgba(0,0,0,.16), inset 0 calc(var(--cs) * .04) 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); transition: transform .24s cubic-bezier(.34, 1.9, .5, 1), box-shadow .12s; white-space: nowrap; }
+    .hwt .t .a { font-size: 1.15em; }
+    .hwt.l2 .t { font-size: calc(var(--cs) * .28); }
+    .hwt.l3 .t { font-size: calc(var(--cs) * .24); }
+    .hwt.l4 .t { font-size: calc(var(--cs) * .2); }
+    .hwt.on .t { transform: scale(1.12); box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(0,0,0,.45); }
+    .hwt.twin .t { transform: scale(1.08); box-shadow: 0 0 0 3px #fff, 0 0 16px var(--gold); animation: glow .5s ease-in-out infinite alternate; }
+    .hwt.pop { opacity: 0; transition: opacity .1s .12s; }
+    .hwt.pop .t { animation: popout .22s ease-in forwards; }
+    .hwt.in .t { animation: hw-in .35s ease-out; }
+    @keyframes hw-in { from { transform: scale(.3); opacity: 0; } }
+    .hw-finger { position: absolute; z-index: 2; width: calc(var(--cs) * .8); height: calc(var(--cs) * .8); margin: calc(var(--cs) * -.08) 0 0 calc(var(--cs) * -.35); pointer-events: none; opacity: 0; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); transition: left .38s ease-in-out, top .38s ease-in-out, opacity .2s; }
+    .hw-finger.show { opacity: 1; }
+    .hw-float { position: absolute; z-index: 3; transform: translate(-50%, -50%); pointer-events: none; font-weight: 800; font-size: 17px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.55); white-space: nowrap; animation: up 1.3s ease-out forwards; }
+    .hw-float.big { font-size: 20px; color: var(--gold); }
+    .hw-text { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .hw-text b { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; line-height: 1.3; }
+    .hw-text b::before { content: attr(data-n); display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 14px; }
+    .hw-text p { margin: 0; flex-basis: 100%; word-break: keep-all; overflow-wrap: anywhere; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .howto .hw-more { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .howto .hw-more a { color: inherit; }
+    @media (max-width: 700px) {
+      .hw-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .hw-card { flex-direction: row; align-items: center; padding: 10px; }
+      .hw-pic { --cs: 38px; flex: 0 0 calc(var(--cs) * 3 + 24px); }
+    }
+
     /* Related apps, description, footer (site look) */
     .related { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 10px 12px; margin: 4px 0 0; }
     @media (max-width: 600px) { .related { grid-template-columns: minmax(0, 1fr); } }
@@ -321,7 +357,7 @@
     .site-foot a:hover { text-decoration: underline; }
     .site-foot .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
     .site-foot .guides { margin-bottom: 12px; }
-    html.playing .related, html.playing .intro, html.playing .site-foot { visibility: hidden; }
+    html.playing .howto, html.playing .related, html.playing .intro, html.playing .site-foot { visibility: hidden; }
 
     /* Dialogs (site look) */
     dialog.msg { width: min(480px, calc(100vw - 32px)); max-height: calc(100% - 32px); border: 1px solid var(--ink); border-radius: 12px; padding: 24px 24px 20px; box-shadow: var(--shadow); background: var(--paper); color: var(--ink); font-family: var(--sans); }
@@ -485,6 +521,26 @@
       </div>
     </section>
 
+    <!-- かんたんな遊び方（絵と少しの文字）。絵の盤面は script の HOWTO が描いて動かす -->
+    <section class="howto" aria-labelledby="howtoTitle">
+      <h2 id="howtoTitle" data-i18n="howto.title">How to play</h2>
+      <ol class="hw-list">
+        <li class="hw-card">
+          <div class="hw-pic" role="img" aria-label="A finger slides over three tiles in a row." data-i18n-attr="aria-label:howto.1.img"><div class="hw-board" data-hw="0"><svg class="hw-line" aria-hidden="true"></svg><svg class="hw-finger" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.6a1.6 1.6 0 0 1 3.2 0v6.6l.6-.1V9.4a1.6 1.6 0 0 1 3.2.2v1a1.6 1.6 0 0 1 3.1.6v4.6c0 3.4-2.5 6.2-5.7 6.2h-1.3c-1.7 0-3.2-.8-4.1-2.2l-3-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z" fill="#fff" stroke="#1d1320" stroke-width="1.3" stroke-linejoin="round"></path></svg></div></div>
+          <div class="hw-text"><b data-n="1" data-i18n="howto.1.h">Trace</b><p data-i18n="howto.1.p">Slide your finger over the tiles.</p></div>
+        </li>
+        <li class="hw-card">
+          <div class="hw-pic" role="img" aria-label="A chain of four notes in scale order, zigzagging over diagonals." data-i18n-attr="aria-label:howto.2.img"><div class="hw-board" data-hw="1"><svg class="hw-line" aria-hidden="true"></svg><svg class="hw-finger" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.6a1.6 1.6 0 0 1 3.2 0v6.6l.6-.1V9.4a1.6 1.6 0 0 1 3.2.2v1a1.6 1.6 0 0 1 3.1.6v4.6c0 3.4-2.5 6.2-5.7 6.2h-1.3c-1.7 0-3.2-.8-4.1-2.2l-3-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z" fill="#fff" stroke="#1d1320" stroke-width="1.3" stroke-linejoin="round"></path></svg></div></div>
+          <div class="hw-text"><b data-n="2" data-i18n="howto.2.h">Connect</b><p data-i18n="howto.2.p">Go in scale order, up or down. Diagonals too!</p></div>
+        </li>
+        <li class="hw-card">
+          <div class="hw-pic" role="img" aria-label="Three traced tiles pop, then the other tiles with the first note pop too." data-i18n-attr="aria-label:howto.3.img"><div class="hw-board" data-hw="2"><svg class="hw-line" aria-hidden="true"></svg><svg class="hw-finger" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.6a1.6 1.6 0 0 1 3.2 0v6.6l.6-.1V9.4a1.6 1.6 0 0 1 3.2.2v1a1.6 1.6 0 0 1 3.1.6v4.6c0 3.4-2.5 6.2-5.7 6.2h-1.3c-1.7 0-3.2-.8-4.1-2.2l-3-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z" fill="#fff" stroke="#1d1320" stroke-width="1.3" stroke-linejoin="round"></path></svg></div></div>
+          <div class="hw-text"><b data-n="3" data-i18n="howto.3.h">Clear</b><p data-i18n="howto.3.p">Three or more? Let go: pop! The same notes as the first one pop too.</p></div>
+        </li>
+      </ol>
+      <p class="hw-more" data-i18n-html="howto.more"><a href="/notechain/guide/" target="_blank" rel="noopener">More about the rules</a></p>
+    </section>
+
     <!-- 関連アプリへのリンク（ベースライン §9-18。定義は webapp-baseline の related-apps.json） -->
     <nav class="related" aria-label="Related apps" data-i18n-attr="aria-label:nav.related">
       <a href="/noteflash/" data-i18n-attr="href:rel.1.href"><span><b data-i18n="rel.1.text">A game for reading notes on the staff</b><small>NoteFlash</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
@@ -615,6 +671,17 @@
           "rel.1.text": "A game for reading notes on the staff",
           "rel.2.href": "/chordtransposer/",
           "rel.2.text": "Transpose a chord chart to any key",
+          "howto.title": "How to play",
+          "howto.1.h": "Trace",
+          "howto.1.p": "Slide your finger over the tiles.",
+          "howto.1.img": "A finger slides over three tiles in a row.",
+          "howto.2.h": "Connect",
+          "howto.2.p": "Go in scale order, up or down. Diagonals too!",
+          "howto.2.img": "A chain of four notes in scale order, zigzagging over diagonals.",
+          "howto.3.h": "Clear",
+          "howto.3.p": "Three or more? Let go: pop! The same notes as the first one pop too.",
+          "howto.3.img": "Three traced tiles pop, then the other tiles with the first note pop too.",
+          "howto.more": "<a href=\"/notechain/guide/\" target=\"_blank\" rel=\"noopener\">More about the rules</a>",
           "map.tag": "Trace the notes in scale order to clear them",
           "map.sharps": "Sharp keys",
           "map.flats": "Flat keys",
@@ -736,6 +803,17 @@
           "rel.1.text": "五線譜の音符を読むゲーム",
           "rel.2.href": "/chordtransposer/ja/",
           "rel.2.text": "コード譜を好きなキーに移調",
+          "howto.title": "あそびかた",
+          "howto.1.h": "なぞる",
+          "howto.1.p": "タイルを ゆびで なぞろう",
+          "howto.1.img": "ならんだ 3まいの タイルを ゆびで なぞる",
+          "howto.2.h": "つなげる",
+          "howto.2.p": "ドレミの じゅんに つなげよう。ななめも、くだりも OK！",
+          "howto.2.img": "ドレミの じゅんに、ななめも つかって 4まい つなぐ",
+          "howto.3.h": "けす",
+          "howto.3.p": "3まい いじょうで はなすと ポン！ さいしょと おなじ おとも きえるよ",
+          "howto.3.img": "つないだ 3まいが きえて、さいしょと おなじ おとの タイルも きえる",
+          "howto.more": "<a href=\"/notechain/ja/guide/\" target=\"_blank\" rel=\"noopener\">くわしい遊び方</a>",
           "map.tag": "ドレミの順になぞって消すパズル",
           "map.sharps": "♯の調",
           "map.flats": "♭の調",
@@ -962,6 +1040,82 @@
       });
       $("startBtn").addEventListener("click", () => { AU.ensureAudio(); start(); });
       $("homeKey").addEventListener("click", showKeys);
+
+      // ---------- How to play, in pictures (under the game) ----------
+      // Three small boards: tiles (letters, by cell), the traced path (cells), and a timeline of frames.
+      // A frame: { lit: tiles of the path lit, at: path index the finger is on (−1: hidden), pop, twin, twinPop, reset, float }
+      const HOWTO = [
+        { cols: 3, tiles: [0, 1, 2], path: [0, 1, 2], still: 3,
+          frames: [{ lit: 0, at: 0 }, { lit: 1, at: 0 }, { lit: 2, at: 1 }, { lit: 3, at: 2 }, { lit: 3, at: 2 }, { lit: 3, at: 2 }, { lit: 0, at: -1 }] },
+        { cols: 3, tiles: [0, 4, 2, 5, 1, 3], path: [0, 4, 2, 5], still: 5,
+          frames: [{ lit: 0, at: 0 }, { lit: 1, at: 0 }, { lit: 2, at: 1 }, { lit: 3, at: 2 }, { lit: 4, at: 3 }, { lit: 4, at: 3, float: "OK!", floatAt: [4] }, { lit: 4, at: 3 }, { lit: 0, at: -1 }] },
+        { cols: 3, tiles: [0, 1, 2, 0, 4, 0], path: [0, 1, 2], twins: [3, 5], still: 3,
+          frames: [{ lit: 1, at: 0 }, { lit: 2, at: 1 }, { lit: 3, at: 2 }, { lit: 3, at: 2, twin: true }, { pop: true, twin: true, at: -1, float: "+60", floatAt: [1] },
+            { pop: true, twinPop: true, float: "+10", floatAt: [3, 5], small: true }, { pop: true, twinPop: true, at: -1 }, { reset: true, at: -1 }] },
+      ];
+      const HW_MS = 650;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const hwBoards = Array.from(document.querySelectorAll(".hw-board"));
+      const hwStep = hwBoards.map(() => 0);
+      function renderHowto() {
+        hwBoards.forEach((bd, k) => {
+          const spec = HOWTO[k];
+          bd.style.setProperty("--cols", spec.cols);
+          bd.querySelectorAll(".hwt").forEach((x) => x.remove());
+          spec.tiles.forEach((l) => {
+            const el = document.createElement("div"), tt = document.createElement("div");
+            tt.className = "t"; el.appendChild(tt);
+            const len = setLabel(tt, l, 0);
+            el.className = "hwt" + (len > 1 ? " l" + Math.min(4, len) : "");
+            el.style.setProperty("--c", S.colors ? ST.COLORS[l] : ST.PLAIN);
+            bd.appendChild(el);
+          });
+          bd.querySelector(".hw-line").setAttribute("viewBox", "0 0 " + spec.cols + " " + spec.tiles.length / spec.cols);
+          hwFrame(k, reduceMotion.matches ? spec.still : hwStep[k], true);
+        });
+      }
+      function hwFrame(k, i, still) {
+        const spec = HOWTO[k], f = spec.frames[i], bd = hwBoards[k], cells = bd.querySelectorAll(".hwt");
+        const xy = (cell) => [cell % spec.cols + 0.5, Math.floor(cell / spec.cols) + 0.5];
+        const rows = spec.tiles.length / spec.cols;
+        const lit = f.pop ? 0 : f.lit || 0;
+        cells.forEach((el, c) => {
+          const at = spec.path.indexOf(c), tw = (spec.twins || []).includes(c);
+          el.classList.toggle("on", at >= 0 && at < lit);
+          el.classList.toggle("pop", (!!f.pop && at >= 0) || (!!f.twinPop && tw));
+          el.classList.toggle("twin", !!f.twin && tw && !f.twinPop);
+          el.classList.toggle("in", !!f.reset && !still && (at >= 0 || tw));
+        });
+        // The line, under the tiles, as in the game
+        bd.querySelector(".hw-line").innerHTML = lit > 1 ? '<polyline points="' + spec.path.slice(0, lit).map((c) => xy(c).join(",")).join(" ") + '" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width=".12" stroke-linecap="round" stroke-linejoin="round"/>' : "";
+        const fg = bd.querySelector(".hw-finger");
+        if (f.at >= 0) { const p = xy(spec.path[f.at]); fg.style.left = (p[0] / spec.cols) * 100 + "%"; fg.style.top = (p[1] / rows) * 100 + "%"; }
+        fg.classList.toggle("show", f.at >= 0);
+        if (f.float && !still) f.floatAt.forEach((c) => {
+          const p = xy(c), el = document.createElement("span");
+          el.className = "hw-float" + (f.small ? "" : " big"); el.textContent = f.float;
+          el.style.left = (p[0] / spec.cols) * 100 + "%"; el.style.top = (p[1] / rows) * 100 + "%";
+          bd.appendChild(el); setTimeout(() => el.remove(), 1400);
+        });
+      }
+      // Runs only while a board is on screen, not during a game, and not with reduced motion
+      const hwSeen = new Set();
+      let hwTimer = 0;
+      function hwTick() {
+        if (phase !== "play" && !document.hidden) hwSeen.forEach((k) => { hwStep[k] = (hwStep[k] + 1) % HOWTO[k].frames.length; hwFrame(k, hwStep[k], false); });
+      }
+      function hwRun() {
+        const want = hwSeen.size > 0 && !reduceMotion.matches;
+        if (want && !hwTimer) hwTimer = setInterval(hwTick, HW_MS);
+        if (!want && hwTimer) { clearInterval(hwTimer); hwTimer = 0; }
+      }
+      const hwIO = "IntersectionObserver" in window ? new IntersectionObserver((list) => {
+        list.forEach((e) => { const k = hwBoards.indexOf(e.target); if (e.isIntersecting) hwSeen.add(k); else hwSeen.delete(k); });
+        hwRun();
+      }) : null;
+      if (hwIO) hwBoards.forEach((bd) => hwIO.observe(bd));
+      reduceMotion.addEventListener("change", () => { renderHowto(); hwRun(); });
+      renderHowto();
 
       // ---------- Key list ----------
       function stageButton(n) {
@@ -1611,6 +1765,7 @@
         if (phase === "play") { repaintAll(); drawKey(); if (tutorial) $("tip").textContent = t("tut.1", { a: noteName(0, 0), b: noteName(1, 0), c: noteName(2, 0) }); }
         if (phase === "result") { drawEndStaff(); $("endKey").textContent = t("end.key", { key: keyName(stage), diff: diffName() }); }
         if (phase === "map") { renderHome(); renderKeys(); if (!$("scrKey").hidden) renderKey(); }
+        renderHowto();
       }
       $("namesSel").addEventListener("change", function () { if (NM.isSystem(this.value)) { S.names = this.value; settingsChanged(); } });
       $("colorsSeg").addEventListener("click", (e) => { const v = e.target.dataset.v; if (!v) return; S.colors = v === "on"; settingsChanged(); });
