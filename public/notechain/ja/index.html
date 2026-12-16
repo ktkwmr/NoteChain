@@ -331,7 +331,7 @@
     .hw-text { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .hw-text b { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; line-height: 1.3; }
     .hw-text b::before { content: attr(data-n); display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 14px; }
-    .hw-text p { margin: 0; flex-basis: 100%; word-break: keep-all; overflow-wrap: anywhere; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .hw-text p { margin: 0; flex-basis: 100%; word-break: auto-phrase; color: var(--muted); font-size: 14px; line-height: 1.55; }
     .howto .hw-more { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
     .howto .hw-more a { color: inherit; }
     @media (max-width: 700px) {
@@ -525,19 +525,19 @@
 
     <!-- かんたんな遊び方（絵と少しの文字）。絵の盤面は script の HOWTO が描いて動かす -->
     <section class="howto" aria-labelledby="howtoTitle">
-      <h2 id="howtoTitle" data-i18n="howto.title">あそびかた</h2>
+      <h2 id="howtoTitle" data-i18n="howto.title">遊び方</h2>
       <ol class="hw-list">
         <li class="hw-card">
-          <div class="hw-pic" role="img" aria-label="ならんだ 3まいの タイルを ゆびで なぞる" data-i18n-attr="aria-label:howto.1.img"><div class="hw-board" data-hw="0"><svg class="hw-line" aria-hidden="true"></svg><svg class="hw-finger" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.6a1.6 1.6 0 0 1 3.2 0v6.6l.6-.1V9.4a1.6 1.6 0 0 1 3.2.2v1a1.6 1.6 0 0 1 3.1.6v4.6c0 3.4-2.5 6.2-5.7 6.2h-1.3c-1.7 0-3.2-.8-4.1-2.2l-3-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z" fill="#fff" stroke="#1d1320" stroke-width="1.3" stroke-linejoin="round"></path></svg></div></div>
-          <div class="hw-text"><b data-n="1" data-i18n="howto.1.h">なぞる</b><p data-i18n="howto.1.p">タイルを ゆびで なぞろう</p></div>
+          <div class="hw-pic" role="img" aria-label="横にならんだ3まいのタイルを指でなぞる" data-i18n-attr="aria-label:howto.1.img"><div class="hw-board" data-hw="0"><svg class="hw-line" aria-hidden="true"></svg><svg class="hw-finger" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.6a1.6 1.6 0 0 1 3.2 0v6.6l.6-.1V9.4a1.6 1.6 0 0 1 3.2.2v1a1.6 1.6 0 0 1 3.1.6v4.6c0 3.4-2.5 6.2-5.7 6.2h-1.3c-1.7 0-3.2-.8-4.1-2.2l-3-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z" fill="#fff" stroke="#1d1320" stroke-width="1.3" stroke-linejoin="round"></path></svg></div></div>
+          <div class="hw-text"><b data-n="1" data-i18n="howto.1.h">なぞる</b><p data-i18n="howto.1.p">タイルを指でなぞります。</p></div>
         </li>
         <li class="hw-card">
-          <div class="hw-pic" role="img" aria-label="ドレミの じゅんに、ななめも つかって 4まい つなぐ" data-i18n-attr="aria-label:howto.2.img"><div class="hw-board" data-hw="1"><svg class="hw-line" aria-hidden="true"></svg><svg class="hw-finger" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.6a1.6 1.6 0 0 1 3.2 0v6.6l.6-.1V9.4a1.6 1.6 0 0 1 3.2.2v1a1.6 1.6 0 0 1 3.1.6v4.6c0 3.4-2.5 6.2-5.7 6.2h-1.3c-1.7 0-3.2-.8-4.1-2.2l-3-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z" fill="#fff" stroke="#1d1320" stroke-width="1.3" stroke-linejoin="round"></path></svg></div></div>
-          <div class="hw-text"><b data-n="2" data-i18n="howto.2.h">つなげる</b><p data-i18n="howto.2.p">ドレミの じゅんに つなげよう。ななめも、くだりも OK！</p></div>
+          <div class="hw-pic" role="img" aria-label="ななめも使って、ドレミの順に4まいつなぐ" data-i18n-attr="aria-label:howto.2.img"><div class="hw-board" data-hw="1"><svg class="hw-line" aria-hidden="true"></svg><svg class="hw-finger" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.6a1.6 1.6 0 0 1 3.2 0v6.6l.6-.1V9.4a1.6 1.6 0 0 1 3.2.2v1a1.6 1.6 0 0 1 3.1.6v4.6c0 3.4-2.5 6.2-5.7 6.2h-1.3c-1.7 0-3.2-.8-4.1-2.2l-3-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z" fill="#fff" stroke="#1d1320" stroke-width="1.3" stroke-linejoin="round"></path></svg></div></div>
+          <div class="hw-text"><b data-n="2" data-i18n="howto.2.h">つなげる</b><p data-i18n="howto.2.p">ドレミの順につなげます。ミレドの順も、ななめもOK！</p></div>
         </li>
         <li class="hw-card">
-          <div class="hw-pic" role="img" aria-label="つないだ 3まいが きえて、さいしょと おなじ おとの タイルも きえる" data-i18n-attr="aria-label:howto.3.img"><div class="hw-board" data-hw="2"><svg class="hw-line" aria-hidden="true"></svg><svg class="hw-finger" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.6a1.6 1.6 0 0 1 3.2 0v6.6l.6-.1V9.4a1.6 1.6 0 0 1 3.2.2v1a1.6 1.6 0 0 1 3.1.6v4.6c0 3.4-2.5 6.2-5.7 6.2h-1.3c-1.7 0-3.2-.8-4.1-2.2l-3-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z" fill="#fff" stroke="#1d1320" stroke-width="1.3" stroke-linejoin="round"></path></svg></div></div>
-          <div class="hw-text"><b data-n="3" data-i18n="howto.3.h">けす</b><p data-i18n="howto.3.p">3まい いじょうで はなすと ポン！ さいしょと おなじ おとも きえるよ</p></div>
+          <div class="hw-pic" role="img" aria-label="つないだ3まいが消えて、最初と同じ音のタイルも消える" data-i18n-attr="aria-label:howto.3.img"><div class="hw-board" data-hw="2"><svg class="hw-line" aria-hidden="true"></svg><svg class="hw-finger" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.6a1.6 1.6 0 0 1 3.2 0v6.6l.6-.1V9.4a1.6 1.6 0 0 1 3.2.2v1a1.6 1.6 0 0 1 3.1.6v4.6c0 3.4-2.5 6.2-5.7 6.2h-1.3c-1.7 0-3.2-.8-4.1-2.2l-3-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z" fill="#fff" stroke="#1d1320" stroke-width="1.3" stroke-linejoin="round"></path></svg></div></div>
+          <div class="hw-text"><b data-n="3" data-i18n="howto.3.h">消す</b><p data-i18n="howto.3.p">3まい以上つないで指をはなすと消えます。最初のタイルと同じ音も、全部消えます。</p></div>
         </li>
       </ol>
       <p class="hw-more" data-i18n-html="howto.more"><a href="/notechain/ja/guide/" target="_blank" rel="noopener">くわしい遊び方</a></p>
@@ -668,11 +668,11 @@
           "howto.1.p": "Slide your finger over the tiles.",
           "howto.1.img": "A finger slides over three tiles in a row.",
           "howto.2.h": "Connect",
-          "howto.2.p": "Go in scale order, up or down. Diagonals too!",
+          "howto.2.p": "Link them in scale order, like C D E. E D C works too, and so do diagonals.",
           "howto.2.img": "A chain of four notes in scale order, zigzagging over diagonals.",
           "howto.3.h": "Clear",
-          "howto.3.p": "Three or more? Let go: pop! The same notes as the first one pop too.",
-          "howto.3.img": "Three traced tiles pop, then the other tiles with the first note pop too.",
+          "howto.3.p": "Link three or more and lift your finger to clear them. Every tile with the same note as the first one clears too.",
+          "howto.3.img": "Three traced tiles clear, then the other tiles with the first note clear too.",
           "howto.more": "<a href=\"/notechain/guide/\" target=\"_blank\" rel=\"noopener\">More about the rules</a>",
           "map.tag": "Trace the notes in scale order to clear them",
           "map.sharps": "Sharp keys",
@@ -795,16 +795,16 @@
           "rel.1.text": "五線譜の音符を読むゲーム",
           "rel.2.href": "/chordtransposer/ja/",
           "rel.2.text": "コード譜を好きなキーに移調",
-          "howto.title": "あそびかた",
+          "howto.title": "遊び方",
           "howto.1.h": "なぞる",
-          "howto.1.p": "タイルを ゆびで なぞろう",
-          "howto.1.img": "ならんだ 3まいの タイルを ゆびで なぞる",
+          "howto.1.p": "タイルを指でなぞります。",
+          "howto.1.img": "横にならんだ3まいのタイルを指でなぞる",
           "howto.2.h": "つなげる",
-          "howto.2.p": "ドレミの じゅんに つなげよう。ななめも、くだりも OK！",
-          "howto.2.img": "ドレミの じゅんに、ななめも つかって 4まい つなぐ",
-          "howto.3.h": "けす",
-          "howto.3.p": "3まい いじょうで はなすと ポン！ さいしょと おなじ おとも きえるよ",
-          "howto.3.img": "つないだ 3まいが きえて、さいしょと おなじ おとの タイルも きえる",
+          "howto.2.p": "ドレミの順につなげます。ミレドの順も、ななめもOK！",
+          "howto.2.img": "ななめも使って、ドレミの順に4まいつなぐ",
+          "howto.3.h": "消す",
+          "howto.3.p": "3まい以上つないで指をはなすと消えます。最初のタイルと同じ音も、全部消えます。",
+          "howto.3.img": "つないだ3まいが消えて、最初と同じ音のタイルも消える",
           "howto.more": "<a href=\"/notechain/ja/guide/\" target=\"_blank\" rel=\"noopener\">くわしい遊び方</a>",
           "map.tag": "ドレミの順になぞって消すパズル",
           "map.sharps": "♯の調",
