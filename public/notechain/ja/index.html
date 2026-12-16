@@ -268,7 +268,7 @@
     /* "Time up!": the game stops – the play screen goes dark and grey, a band slides across and the words land on it */
     #scrPlay { position: relative; }
     .timeup { position: absolute; inset: -6px; z-index: 900; container-type: inline-size; display: grid; place-items: center; pointer-events: none; background: rgba(8, 6, 12, .72); -webkit-backdrop-filter: grayscale(1); backdrop-filter: grayscale(1); border-radius: 14px; overflow: hidden; animation: tu-dim .3s ease-out both, tu-jolt .25s .38s ease-out; }
-    .timeup .band { grid-area: 1 / 1; width: 100%; height: min(26vw, 120px); background: rgba(200, 40, 63, .55); border-block: 2px solid rgba(255, 255, 255, .6); transform-origin: left center; animation: tu-band .3s .05s cubic-bezier(.3, .8, .3, 1) both; }
+    .timeup .band { grid-area: 1 / 1; width: 100%; height: min(26vw, 120px); background: rgba(200, 40, 63, .55); transform-origin: left center; animation: tu-band .3s .05s cubic-bezier(.3, .8, .3, 1) both; }
     .timeup b { grid-area: 1 / 1; font-size: min(11cqw, 64px); white-space: nowrap; line-height: 1.1; font-weight: 900; color: #fff; text-align: center; padding: 0 12px; text-shadow: 0 4px 0 #6e1424; animation: tu-land .22s .22s cubic-bezier(.6, 0, .9, .5) both; }
     @keyframes tu-dim { from { background: rgba(8, 6, 12, 0); } }
     @keyframes tu-band { from { transform: scaleX(0); } }

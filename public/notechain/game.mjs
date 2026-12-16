@@ -212,9 +212,9 @@ export const chainPoints = (n) => C.POINTS(n);
 export const recordKey = (difficulty, stage) => difficulty + ":" + stage;
 
 // Pitch. A "step" is a diatonic position: 7 × octave + letter (C4 = 28, the same as on the staff).
-// The first tile of a chain starts between G3 and F4, so a chain that goes up and one that goes down
+// The first tile of a chain starts between A3 and G4 (so G is a high G), so a chain that goes up and one that goes down
 // both stay in a comfortable range (the direction is only known at the second tile).
-export const startStep = (l) => (l <= 3 ? 28 + l : 21 + l);
+export const startStep = (l) => (l <= 4 ? 28 + l : 21 + l);
 export function chainSteps(path, dir) {
   const s = [];
   path.forEach((p, i) => s.push(i === 0 ? startStep(p.t.l) : s[i - 1] + (dir || 1)));
