@@ -4,6 +4,8 @@
 // Letters are 0–6 = C D E F G A B. A tile is { id, l (letter), a (−1 flat, 0, +1 sharp), ok }.
 // ok = false is a fake: a letter the key signature changes, without the change (in G major, F is a
 // fake and F♯ is real). How many depends on the difficulty (C.FAKE).
+// C major changes no letter, so its fakes are the other way round: a letter with a ♯ or ♭ the key does
+// not have (F♯, B♭ …; never E♯, B♯, C♭ or F♭), out of every tile (since 2026-12-16).
 // A wild tile ({ id, l: -1, a: 0, ok: true, wild: true }) stands for whatever note a chain needs next. It
 // cannot start a chain, and when its chain clears, its whole row and column clear too (fakes included).
 
@@ -39,10 +41,19 @@ export function changed(n) {
 }
 
 // A new tile: a letter at random (or `letter`); a letter the key changes is a fake with the chance `fake`
+// (in C major: any letter, with a ♯ or ♭ it does not have; see cMajorFake)
 export function makeTile(acc, rng, id, fake = C.FAKE[C.DEFAULT_DIFFICULTY], letter) {
   const l = letter ?? Math.floor(rng() * 7), ka = acc[l];
   if (ka !== 0 && rng() < fake) return { id, l, a: 0, ok: false };
+  if (acc.every((a) => a === 0) && fake > 0 && rng() < fake) return { id, l, a: cMajorFake(l, rng), ok: false };
   return { id, l, a: ka, ok: true };
+}
+
+// The ♯ or ♭ of a C major fake: C and F take a sharp, E and B a flat (no E♯, B♯, C♭, F♭), D G A either
+export function cMajorFake(l, rng) {
+  if (l === 0 || l === 3) return 1;
+  if (l === 2 || l === 6) return -1;
+  return rng() < 0.5 ? 1 : -1;
 }
 
 export function neighbors(r, c, n = C.N) {
