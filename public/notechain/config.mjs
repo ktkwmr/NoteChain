@@ -17,15 +17,12 @@ export const HIT_RADIUS = 0.44; // pointermove only picks a cell within this sha
 
 // Scoring
 export const POINTS = (n) => 10 * n * (n - 1); // 3 → 60, 4 → 120, 5 → 200, 6 → 300
-export const OCTAVE = 8; // a chain this long (or longer) shows "Octave!" (no extra points since 2026-12-13)
+export const OCTAVE = 8; // a chain this long (or longer) shows "Octave!" and clears every other tile on the board (since 2026-12-16)
 export const SWEEP_FROM = 5; // a chain this long also clears the fake tiles next to it
 export const SWEEP_POINTS = 30; // per fake tile cleared that way
 export const MATCH_POINTS = 10; // per tile of the chain's first note cleared after the chain (every tile of that note on the board)
 
-// Prototype (2026-12-16, not adopted yet): a chain of OCTAVE or more clears every other tile on the board
-// (fakes and a wild too). Set to false to go back. The guide, the help and the articles do not mention it.
-export const OCTAVE_CLEARS_ALL = true;
-export const ALL_POINTS = 10; // per tile cleared that way
+export const ALL_POINTS = 10; // per tile cleared by an octave (every other tile on the board: fakes and a wild too)
 
 export const CROSS_POINTS = 10; // per tile of a wild's row and column cleared with its chain
 

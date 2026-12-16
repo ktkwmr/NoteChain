@@ -113,7 +113,7 @@ test("scoring: 10·n·(n−1) (no double for an octave), sweep of fakes from 5",
   assert.deepEqual([...G.sweptFakes(grid, path5)], [grid[0][4]]);
 });
 
-test("allTiles: every tile but the chain (an octave clears the board, prototype)", () => {
+test("allTiles: every tile but the chain (an octave clears the board)", () => {
   const grid = Array.from({ length: 6 }, () => Array.from({ length: 6 }, () => tile(0)));
   const kill = new Set([grid[0][0], grid[1][1]]);
   const all = G.allTiles(grid, kill);
