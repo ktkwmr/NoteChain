@@ -8,6 +8,7 @@
 //  - the result shows the longest chain on a staff (from middle C up)
 //  - G major: F♯ is real, F is a fake that shakes; the key band lists the real sharps
 //  - a wild (★): it links as any note, and its chain clears its row and column too
+//  - practice: no countdown, no clock, no score, nothing recorded; Start over stays in practice
 //  - settings (note names, colours), the Japanese page, the guide pages and the about / privacy pages
 // Fails on any console error or CSP violation.
 //   NODE_PATH=$(npm root -g) node scripts/test/e2e.mjs [--shots <dir>]
@@ -414,6 +415,72 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
     ok(parseInt(await txt(page, "score")) - before === exp, `wild: +${parseInt(await txt(page, "score")) - before} (chain 60, cross ${cross.size}, same note ${twins.size}: expected +${exp})`);
   }
   ok(errors.length === 0, `wild: no console errors ${errors.join(" | ")}`);
+  await ctx.close();
+}
+
+// ---------- 2c. Practice: no clock, no score, no countdown, nothing recorded ----------
+for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  const L = `practice ${vp.width}×${vp.height}`;
+  const { page, ctx, errors } = await newPage(vp, "/notechain/", () => {
+    if (!localStorage.getItem("notechain.tutorial")) { localStorage.setItem("notechain.records", JSON.stringify({ "normal:0": { best: 500, plays: 2 } })); localStorage.setItem("notechain.tutorial", "true"); }
+  });
+  await page.waitForSelector("#practiceBtn");
+  const pb = await page.locator("#practiceBtn").boundingBox(), sb = await page.locator("#startBtn").boundingBox();
+  ok(pb.y > sb.y + sb.height - 1 && pb.height < sb.height, `${L}: Practice sits under Start, smaller`);
+  ok(await page.evaluate(() => getComputedStyle(document.getElementById("practiceBtn")).backgroundColor !== getComputedStyle(document.getElementById("startBtn")).backgroundColor), `${L}: Practice is quieter than Start (no fill)`);
+  await page.click("#practiceBtn"); await tick(page, 100); await page.waitForTimeout(200);
+  await fits(page, L);
+  ok(await page.locator("#countOv").isHidden(), `${L}: no countdown`);
+  ok(await page.isVisible(".pmode") && !(await page.isVisible("#score")) && !(await page.isVisible("#timeNum")) && !(await page.isVisible("#bar")) && !(await page.isVisible("#pauseBtn")), `${L}: "Practice" instead of the score, time, bar and pause`);
+  ok(await page.isVisible("#shuffleBtn") && await page.isVisible("#restartBtn") && await page.isVisible("#mapBtn"), `${L}: Shuffle, Start over and Home are there`);
+  ok(await page.evaluate(() => document.querySelectorAll("#board .tile").length) === 36, `${L}: a full board`);
+  if (SHOTS && vp.width === 390) await page.screenshot({ path: `${SHOTS}/practice-${vp.width}.png` });
+  // Traces at once, and a chain clears with no "+…"
+  let cleared = 0;
+  for (let i = 0; i < 4; i++) {
+    const { chain } = findChain(await readBoard(page), CDE, C_MAJOR);
+    if (chain.length < 3) { await page.click("#shuffleBtn"); await settle(page); continue; }
+    await trace(page, chain.slice(0, Math.min(chain.length, 5)));
+    ok(await page.locator(".tile.pop").count() >= 3, `${L}: a chain clears right away`);
+    await tick(page, 1500);
+    ok(await page.locator(".float").count() === 0, `${L}: no points float up`);
+    await settle(page); cleared++;
+  }
+  ok(cleared > 0, `${L}: chains were traced`);
+  // Long past the time limit: no "Time up!", no result
+  await tick(page, (TIME + 30) * 1000); await page.waitForTimeout(200);
+  ok(await page.locator("#timeupOv").isHidden() && await page.locator("#scrResult").isHidden() && !(await page.locator("#scrPlay").isHidden()), `${L}: no time limit`);
+  // Switching tabs does not pause (nothing to stop)
+  await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+  ok(await page.locator("#pauseOv").isHidden(), `${L}: switching tabs does not pause`);
+  await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: false, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+  // Start over stays in practice
+  await page.click("#restartBtn"); await tick(page, 100);
+  ok(await page.locator("#countOv").isHidden() && await page.isVisible(".pmode"), `${L}: Start over stays in practice`);
+  await page.click("#mapBtn");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("notechain.records") || "{}"));
+  ok(JSON.stringify(saved) === JSON.stringify({ "normal:0": { best: 500, plays: 2 } }) && await txt(page, "homeBest") === "Best 500", `${L}: nothing is recorded`);
+  // Start after practice: a timed game again
+  await page.click("#startBtn"); await tick(page, 100);
+  ok(!(await page.locator("#countOv").isHidden()) && await page.isVisible("#score") && await page.isVisible("#pauseBtn"), `${L}: Start after practice is a timed game (countdown, score)`);
+  ok(errors.length === 0, `${L}: no console errors ${errors.join(" | ")}`);
+  await ctx.close();
+}
+// First visit straight into practice: the tutorial, then no countdown
+{
+  const { page, ctx, errors } = await newPage({ width: 390, height: 844 });
+  await page.waitForSelector("#practiceBtn");
+  await page.click("#practiceBtn"); await tick(page, 400); await page.waitForTimeout(300);
+  ok(!(await page.locator("#tip").isHidden()) && await page.locator(".tile.guide").count() === 3, "practice, first visit: the tutorial shows");
+  await trace(page, [[3, 1], [3, 2], [2, 3]]);
+  await tick(page, 3000); await page.click("#board");
+  await tick(page, 4000); await page.waitForTimeout(500);
+  ok((await txt(page, "tip")).includes("Shuffle"), "practice, first visit: the Shuffle tip");
+  await tick(page, 3000); await page.click("#board"); await tick(page, 100);
+  ok(await page.locator("#countOv").isHidden() && await page.locator("#tip").isHidden(), "practice, first visit: no countdown after the tutorial");
+  const { chain } = findChain(await readBoard(page), CDE, C_MAJOR);
+  if (chain.length >= 3) { await trace(page, chain.slice(0, 3)); ok(await page.locator(".tile.pop").count() >= 3, "practice, first visit: chains clear after the tutorial"); await settle(page); }
+  ok(errors.length === 0, `practice, first visit: no console errors ${errors.join(" | ")}`);
   await ctx.close();
 }
 
