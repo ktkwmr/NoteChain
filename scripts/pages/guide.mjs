@@ -57,10 +57,11 @@ ${toc("On this page", [["start", "Choose a key and a difficulty"], ["trace", "Tr
 
 <h2 id="start">1. Choose a key and a difficulty</h2>
 <p>The home screen shows the key you will play, the difficulty, and ${b("en", "home.start")}. Press the key to choose another one, and pick ${b("en", "diff.normal")}, ${b("en", "diff.hard")}, or ${b("en", "diff.veryhard")} below it. Every key and difficulty is open from the start; there is nothing to unlock.</p>
-${shot("en", "home", "The home screen: the NoteChain logo, the key card “C major” with the best score, the difficulty buttons Normal, Hard, and Very hard, and the Start button.", "The key card shows your best score for that key at the chosen difficulty.")}
+${shot("en", "home", "The home screen: the NoteChain logo, the key card “C major” with the best score, the difficulty buttons Normal, Hard, and Very hard, the Start button, and the Practice button under it.", "The key card shows your best score for that key at the chosen difficulty.")}
 <p>The very first game starts with a short tutorial in C major: trace the glowing C → D → E. The tutorial’s chain does not count for the score. To see it again, open the menu (top right) → ${b("en", "menu.help")} → ${b("en", "help.tutorial")}.</p>
 ${shot("en", "tutorial", "The tutorial: three tiles C, D, and E glow, with the tip “Trace the glowing C → D → E, then lift your finger. Diagonals link too!”.")}
 <p>After ${b("en", "home.start")}, a 3-2-1 countdown runs. The board cannot be traced and the clock does not move until it is over.</p>
+<p>${b("en", "home.practice")}, under ${b("en", "home.start")}, plays the same key and difficulty with no clock, no score, and no countdown – a way to get used to a new key at your own pace. Everything clears just as in a game, but nothing is recorded and there is no result screen; press ${ui("en", "hud.stages")} when you are done.</p>
 
 <h2 id="trace">2. Trace the tiles</h2>
 <p>Put your finger (or the mouse) on a tile and slide it to a neighbouring tile whose note comes next in the scale. Neighbours include the diagonals, so each tile has up to eight.</p>
@@ -104,7 +105,7 @@ ${shot("en", "fakes", "Hard, G major: the key signature with one sharp above the
 <p>Below the time bar are four buttons:</p>
 <ul>
   <li>${b("en", "hud.shuffle")}: deals a new board, any time, as often as you like. It costs no points, but the clock keeps running. When the board has no chain left, it is shuffled for you.</li>
-  <li>Pause: stops the clock. The game also pauses when you switch tabs or open Settings, How to play, or another window from the menu.</li>
+  <li>Pause: stops the clock (not in practice, which has no clock). The game also pauses when you switch tabs or open Settings, How to play, or another window from the menu.</li>
   <li>${ui("en", "hud.restart")}: a new game in the same key and difficulty.</li>
   <li>${ui("en", "hud.stages")}: back to the home screen.</li>
 </ul>
@@ -150,10 +151,11 @@ ${toc("このページの内容", [["start", "調と難易度を選ぶ"], ["trac
 
 <h2 id="start">1. 調と難易度を選ぶ</h2>
 <p>ホームには、遊ぶ調と難易度、${b("ja", "home.start")}のボタンがあります。調のボタンを押すと別の調を選べます。その下で${b("ja", "diff.normal")}・${b("ja", "diff.hard")}・${b("ja", "diff.veryhard")}から難易度を選びます。調も難易度も最初からすべて選べます（クリアして開く仕組みはありません）。</p>
-${shot("ja", "home", "ホーム画面：NoteChain のロゴ、ベストスコアのついた「ハ長調」のボタン、難易度のボタン（ノーマル・ハード・ベリーハード）、スタートのボタン。", "調のボタンには、選んでいる難易度でのその調のベストスコアが出ます。")}
+${shot("ja", "home", "ホーム画面：NoteChain のロゴ、ベストスコアのついた「ハ長調」のボタン、難易度のボタン（ノーマル・ハード・ベリーハード）、スタートのボタンと、その下の練習モードのボタン。", "調のボタンには、選んでいる難易度でのその調のベストスコアが出ます。")}
 <p>はじめて遊ぶときは、ハ長調の短いチュートリアルから始まります。光っているド→レ→ミをなぞってください。チュートリアルでつないだ分は得点に入りません。もう一度見たいときは、右上のメニュー → ${b("ja", "menu.help")} → ${b("ja", "help.tutorial")}。</p>
 ${shot("ja", "tutorial", "チュートリアル：ド・レ・ミの 3 枚のタイルが光り、「光っている ド→レ→ミ を順になぞって、指を離そう。ななめにもつながるよ！」と表示されている。")}
 <p>${ui("ja", "home.start")}を押すと 3・2・1 のカウントダウンがあります。その間は盤面をなぞれず、時計も止まっています。</p>
+<p>${b("ja", "home.start")}の下の${b("ja", "home.practice")}では、同じ調と難易度で、時間制限・得点・カウントダウンなしで遊べます。新しい調に自分のペースで慣れたいときに使ってください。消え方はふつうのゲームと同じですが、記録には残らず、結果画面もありません。終わるときは${ui("ja", "hud.stages")}のボタンを押します。</p>
 
 <h2 id="trace">2. なぞる</h2>
 <p>タイルに指（またはマウス）を置き、ドレミで次の音のタイルへすべらせます。となりのタイルは上下左右とななめの最大 8 枚です。</p>
@@ -197,7 +199,7 @@ ${shot("ja", "fakes", "ハードのト長調：盤面の上に♯1 つの調号�
 <p>時間のバーの下に 4 つのボタンがあります。</p>
 <ul>
   <li>${b("ja", "hud.shuffle")}：盤面を新しいタイルに入れ替えます。いつでも何度でも使え、得点は減りません（時計は進みます）。つなげる手がなくなると自動でシャッフルします。</li>
-  <li>${ui("ja", "hud.pause")}：時計を止めます。タブを切り替えたときや、メニューから設定・遊び方などの画面を開いたときも一時停止します。</li>
+  <li>${ui("ja", "hud.pause")}：時計を止めます（時計のない練習モードにはありません）。タブを切り替えたときや、メニューから設定・遊び方などの画面を開いたときも一時停止します。</li>
   <li>${ui("ja", "hud.restart")}：同じ調・同じ難易度で始めからやり直します。</li>
   <li>${ui("ja", "hud.stages")}：ホームにもどります。</li>
 </ul>
