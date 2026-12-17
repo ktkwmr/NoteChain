@@ -15,9 +15,11 @@ A music puzzle game. Trace note tiles in scale order (C D E…, Do Re Mi, ドレ
 - **Score / 得点**: 10 × n × (n − 1) (no doubling for an octave); 8 or more (an octave) shows “Octave!” and clears every other tile on the board, fakes and a wild included (10 each, `ALL_POINTS`); 5 or more also clear the neighbouring fakes (30 each); each tile of the first note cleared after the chain: 10 (`MATCH_POINTS`); each tile of a wild's row and column: 10 (`CROSS_POINTS`); no time bonus. 60 seconds per game.
 - **Keys and difficulty / 調と難易度**: all 15 major keys (C; G D A E B F♯ C♯; F B♭ E♭ A♭ D♭ G♭ C♭ major) are open from the start, each at three difficulties (Normal, Hard, Very hard: more fakes). No clears and no unlocking: the best score and the number of games are kept per key and difficulty, and the goal is to beat your best.
   15 の長調はすべて最初から選べる。難易度は 3 段階（ノーマル・ハード・ベリーハード。上ほどニセモノが多い）。クリアや開放はなく、調×難易度ごとのベストスコアを超えるのが目標。
+- **Practice / 練習モード**: “Practice” under Start plays the key and difficulty chosen on the home screen with no clock, no score, and no countdown (no pause button; the score, time and bar are hidden). It never reaches the result screen and is not recorded; Home ends it.
+  スタートの下の「練習モード」は、ホームの調・難易度のまま、時間制限・得点・カウントダウンなし（一時停止もなし）。結果画面はなく記録もしない。ホームのボタンで終わる。
 - The share of fakes and the time limit are still being tuned: they are in `public/notechain/config.mjs`.
   ニセモノの率・制限時間は調整中の仮の値。`config.mjs` にまとめてある。
-- **Screens / 画面**: home (key, difficulty, Start) → key list → a page for each key (key signature, what changed from the neighbouring key, its scale to tap and hear, a short note) → play → result (play again, choose a key, or home). Clearing tiles sends sparkles to the score.
+- **Screens / 画面**: home (key, difficulty, Start, Practice) → key list → a page for each key (key signature, what changed from the neighbouring key, its scale to tap and hear, a short note) → play → result (play again, choose a key, or home). Clearing tiles sends sparkles to the score.
 - English / Japanese (`/notechain/ja/` is generated from `index.html`). Installable PWA, works offline. No accounts, no ads; settings and best scores stay in the browser (localStorage, keys `notechain.*`). Works with the sound off and with the colours off.
 
 ## Files / ファイル
