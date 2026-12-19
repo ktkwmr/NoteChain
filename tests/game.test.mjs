@@ -164,14 +164,32 @@ test("note names: the fixed systems of Note Namer, German with its own sharps an
   assert.equal(NM.fromLegacy("x", "ja"), undefined);
 });
 
-test("after a chain, every real tile of its first note clears (not the chain's own, not fakes)", () => {
+test("after a chain, each chain tile takes the real tiles of its own note touching it, with their whole groups", () => {
   const T = (l, a = 0, ok = true) => ({ l, a, ok });
-  const fs = T(3, 1), grid = [[fs, T(4), T(5)], [T(3, 1), T(3, 0, false), T(3, 1)], [T(0), T(3, 1), T(6)]];
-  const chain = new Set([fs, grid[0][1], grid[0][2]]);
-  const got = G.sameNote(grid, fs, chain);
-  assert.equal(got.size, 3);
-  for (const t of got) { assert.ok(t.ok && t.l === 3 && t.a === 1); assert.ok(!chain.has(t)); }
-  assert.equal(G.sameNote(grid, T(1), chain).size, 0);
+  // row 0: chain F♯ G A (G major). F♯ below the F♯, another F♯ touching that one, a fake F, a far F♯;
+  // a G next to the G; an A next to the A, and a B (not in the chain) next to it
+  const grid = [
+    [T(3, 1), T(4), T(5), T(6)],
+    [T(3, 1), T(3, 0, false), T(0), T(5)],
+    [T(2), T(3, 1), T(4), T(1)],
+    [T(1), T(2), T(0), T(3, 1)],
+  ];
+  const path = [[0, 0], [0, 1], [0, 2]].map(([r, c]) => ({ r, c, t: grid[r][c] }));
+  const notes = path.map((p) => ({ l: p.t.l, a: p.t.a }));
+  const chain = new Set(path.map((p) => p.t));
+  const got = G.sameNote(grid, path, notes, chain);
+  // F♯ (1,0) and its neighbour F♯ (2,1); the A (1,3) next to the A; no G touches the G at (0,1)…
+  // except (2,2)? it is two rows down, so no
+  assert.deepEqual(got, new Set([grid[1][0], grid[2][1], grid[1][3]]));
+  assert.ok(!got.has(grid[3][3]), "a far tile of the note stays");
+  assert.ok(!got.has(grid[1][1]), "a fake never clears as the same note");
+  // A tile already clearing (in `except`) still links a group, but is not counted again
+  assert.deepEqual(G.sameNote(grid, path, notes, new Set([...chain, grid[1][0]])), new Set([grid[2][1], grid[1][3]]));
+  // A wild counts as the note it stands for
+  const wpath = [path[0], { r: 0, c: 1, t: G.makeWild(9) }, path[2]];
+  grid[0][1] = wpath[1].t; grid[1][2] = T(4);
+  const got2 = G.sameNote(grid, wpath, [notes[0], { l: 4, a: 0 }, notes[2]], new Set(wpath.map((p) => p.t)));
+  assert.ok(got2.has(grid[1][2]) && got2.has(grid[2][2]), "the G next to the wild (as G) clears, with the G touching it");
 });
 
 const W = () => G.makeWild(0);

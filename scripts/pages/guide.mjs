@@ -50,7 +50,7 @@ export default {
     title: "How to Play NoteChain: Trace the Scale, Clear the Tiles, Spot the Fakes",
     heading: "How to play NoteChain",
     nav: "How to play",
-    description: `How to play NoteChain, the music puzzle game: trace note tiles in scale order, clear every tile of the first note, the points, the fakes of Hard and Very hard, the ${C.TIME}-second game, the 15 major keys, and the settings.`,
+    description: `How to play NoteChain, the music puzzle game: trace note tiles in scale order, the same notes next to the chain that clear too, the points, the fakes of Hard and Very hard, the ${C.TIME}-second game, the 15 major keys, and the settings.`,
     body: () => `
 <p class="lead">The board is full of note tiles. Trace neighbouring tiles in scale order – C D E, or down G F E – to clear them, and score as much as you can in ${C.TIME} seconds. This page shows every screen of the game.</p>
 ${toc("On this page", [["start", "Choose a key and a difficulty"], ["trace", "Trace the tiles"], ["clear", "What clears"], ["score", "Points"], ["fakes", "Fakes: Hard and Very hard"], ["tools", "Shuffle, pause, start over"], ["result", "The result"], ["keys", "The key list and the key pages"], ["settings", "Settings"]])}
@@ -74,10 +74,10 @@ ${shot("en", "tutorial", "The tutorial: three tiles C, D, and E glow, with the t
 ${shot("en", "trace", "A chain being traced on the board: a white line joins A, G, and F going down, the three tiles are outlined, and a rainbow ★ tile sits next to the F.", "A chain being traced. Lift your finger to clear it.")}
 
 <h2 id="clear">3. What clears</h2>
-<p>Lift your finger on ${C.MIN_CHAIN} or more tiles and they clear. Then every other tile on the board with the <b>same note as the first tile of the chain</b> lights up and clears too. So it pays to start a chain on the note the board has the most of.</p>
-${shot("en", "tutorial-same", "After a chain that started on C, the other C tiles on the board glow, with the tip “The chain started on C, so every other C on the board clears too!”.", "The tutorial stops here to show it; in a game it goes straight on.")}
+<p>Lift your finger on ${C.MIN_CHAIN} or more tiles and they clear. Then each tile of the chain takes along the tiles of <b>its own note right next to it</b> (diagonals too): a C next to the chain’s C, a D next to its D, and so on. They light up and clear, and so does every tile of that note touching them, however far the group goes. Tiles of those notes further away stay. So it pays to trace through bunches of the same note.</p>
+${shot("en", "tutorial-same", "After a chain C D E, the C, D, and E tiles next to it (and a C touching one of them) glow, with the tip “A tile with the same note next to a tile of your chain clears too – and so does the same note touching it!”. A C and an E far away do not glow.", "The tutorial stops here to show it; in a game it goes straight on.")}
 <ul>
-  <li>Only real tiles of that note count: in G major, a chain from F♯ also clears every F♯, but not the fakes (plain F).</li>
+  <li>Only real tiles count: in G major, an F♯ in a chain also clears the F♯ next to it, but not the fakes (plain F).</li>
   <li>A chain of ${C.SWEEP_FROM} or more also clears the fakes next to it.</li>
   <li><b>Wild ★</b>: now and then a new tile is a rainbow ★ (at most one on the board). It links as whatever note the chain needs next – C ★ E makes it D, C ★ A makes it B going down – but a chain cannot start on it. When a chain through the ★ clears, the whole row and the whole column of the ★ clear too, fakes included.</li>
   <li>The tiles above fall into the gaps and new tiles come in from the top, more often of the notes the board is short of, so no note piles up. While tiles are clearing (about two seconds), you cannot start a new chain.</li>
@@ -88,7 +88,7 @@ ${shot("en", "tutorial-same", "After a chain that started on C, the other C tile
 <p>A chain of n tiles scores 10 × n × (n − 1), so a long chain is worth much more than two short ones:</p>
 ${pointsTable("en")}
 <p class="cap">Computed from the rule the game uses.</p>
-<p>On top of that, each tile that clears because it has the first tile’s note scores ${C.MATCH_POINTS} (a “+${C.MATCH_POINTS}” appears on it), each fake cleared by a chain of ${C.SWEEP_FROM} or more scores ${C.SWEEP_POINTS}, each tile of the row and column of a ★ scores ${C.CROSS_POINTS}, and each tile cleared by a chain of ${C.OCTAVE} or more (the whole board) scores ${C.ALL_POINTS}. There is no time bonus: the game always lasts ${C.TIME} seconds.</p>
+<p>On top of that, each tile of the same note that clears next to the chain scores ${C.MATCH_POINTS} (a “+${C.MATCH_POINTS}” appears on it), each fake cleared by a chain of ${C.SWEEP_FROM} or more scores ${C.SWEEP_POINTS}, each tile of the row and column of a ★ scores ${C.CROSS_POINTS}, and each tile cleared by a chain of ${C.OCTAVE} or more (the whole board) scores ${C.ALL_POINTS}. There is no time bonus: the game always lasts ${C.TIME} seconds.</p>
 
 <h2 id="fakes">5. Fakes: Hard and Very hard</h2>
 <p>On ${b("en", "diff.hard")} and ${b("en", "diff.veryhard")}, the notes the key signature changes also appear <b>without the change</b>. In G major the real note is F♯, and a plain F is a fake. Fakes have the same colour as the real tiles; the only difference is the missing ♯ or ♭.</p>
@@ -144,7 +144,7 @@ ${namesTable("en")}
     title: "NoteChain（ドレミつなぎ）の遊び方：なぞって消す・同じ音も消える・ニセモノの見分け方",
     heading: "NoteChain の遊び方",
     nav: "遊び方",
-    description: `音楽パズル NoteChain（ドレミつなぎ）の遊び方。音名タイルをドレミの順になぞって消す方法、最初の音と同じ音が全部消えるルール、得点、ハード・ベリーハードのニセモノ、${C.TIME}秒のゲーム、15の長調、設定を画面写真で説明します。`,
+    description: `音楽パズル NoteChain（ドレミつなぎ）の遊び方。音名タイルをドレミの順になぞって消す方法、となりの同じ音も消えるルール、得点、ハード・ベリーハードのニセモノ、${C.TIME}秒のゲーム、15の長調、設定を画面写真で説明します。`,
     body: () => `
 <p class="lead">盤面には音名のタイルが並んでいます。となり合うタイルをドレミの順（ド→レ→ミ、下りならソ→ファ→ミ）になぞって消し、${C.TIME}秒でできるだけ高い得点を目指します。このページでは、ゲームの画面を順に説明します。</p>
 ${toc("このページの内容", [["start", "調と難易度を選ぶ"], ["trace", "なぞる"], ["clear", "消えるもの"], ["score", "得点"], ["fakes", "ニセモノ（ハード・ベリーハード）"], ["tools", "シャッフル・一時停止・やり直し"], ["result", "結果"], ["keys", "調の一覧と調のページ"], ["settings", "設定"]])}
@@ -168,10 +168,10 @@ ${shot("ja", "tutorial", "チュートリアル：ド・レ・ミの 3 枚のタ
 ${shot("ja", "trace", "盤面でなぞっているところ：ラ・ソ・ファ（下り）のタイルが白い線でつながり、白い枠で囲まれている。ファのとなりに虹色の★のタイルがある。", "なぞっているところ。指を離すと消えます。")}
 
 <h2 id="clear">3. 消えるもの</h2>
-<p>${C.MIN_CHAIN}枚以上つないで指を離すと、そのタイルが消えます。続けて、<b>つないだ最初のタイルと同じ音</b>のタイルが盤面で光り、全部消えます。盤面にたくさんある音からつなぎ始めるのがコツです。</p>
-${shot("ja", "tutorial-same", "ドから始めてつないだあと、盤面のほかのドが光っている。「最初がドだったので、盤面のほかのドも全部消えるよ！」と表示されている。", "チュートリアルではここで止まって説明します。ゲーム中は止まらずに続けて消えます。")}
+<p>${C.MIN_CHAIN}枚以上つないで指を離すと、そのタイルが消えます。続けて、つないだタイルそれぞれの<b>となりにある同じ音</b>のタイル（ななめも）が光って消えます。ドのとなりのド、レのとなりのレ、という具合です。そこにくっついている同じ音も、つながっている限りまとめて全部消えます。離れたところにある同じ音は残ります。同じ音が固まっているところを通るようにつなぐのがコツです。</p>
+${shot("ja", "tutorial-same", "ド・レ・ミとつないだあと、そのとなりのド・レ・ミ（とドにくっついているド）が光っている。「つないだタイルのとなりに同じ音があると、それも消えるよ。さらにくっついている同じ音も！」と表示されている。離れたところのドとミは光っていない。", "チュートリアルではここで止まって説明します。ゲーム中は止まらずに続けて消えます。")}
 <ul>
-  <li>同じ音として消えるのは本物だけです。ト長調でファ♯から始めると、ほかのファ♯は消えますが、ニセモノ（ただのファ）は残ります。</li>
+  <li>同じ音として消えるのは本物だけです。ト長調でファ♯をつなぐと、となりのファ♯は消えますが、ニセモノ（ただのファ）は残ります。</li>
   <li>${C.SWEEP_FROM}枚以上つなぐと、つながりのとなりにあるニセモノもまとめて消えます。</li>
   <li><b>ワイルド ★</b>：ときどき、新しいタイルが虹色の★になります（盤面に 1 枚まで）。★はつながりに必要な次の音の代わりになります（ド★ミなら★はレ、ド★ラなら下りで★はシ）。ただし★からつなぎ始めることはできません。★を含むつながりが消えると、★のあった横 1 列と縦 1 列もニセモノを含めて全部消えます。</li>
   <li>消えたところには上のタイルが落ち、上から新しいタイルが入ります。新しいタイルは盤面に少ない音が出やすいので、同じ音ばかりが溜まることはありません。消えている間（2 秒ほど）は、次のつながりをなぞれません。</li>
@@ -182,7 +182,7 @@ ${shot("ja", "tutorial-same", "ドから始めてつないだあと、盤面の�
 <p>n 枚のつながりは 10 × n × (n − 1) 点です。短いつながりを 2 回作るより、長く 1 回つなぐほうがずっと得点が高くなります。</p>
 ${pointsTable("ja")}
 <p class="cap">ゲームと同じ式で計算した表です。</p>
-<p>このほか、最初の音と同じ音で消えたタイルは 1 枚${C.MATCH_POINTS}点（タイルの上に「+${C.MATCH_POINTS}」と出ます）、${C.SWEEP_FROM}枚以上のつながりで消えたニセモノは 1 枚${C.SWEEP_POINTS}点、★の縦横で消えたタイルは 1 枚${C.CROSS_POINTS}点、${C.OCTAVE}枚以上のつながりで盤面ごと消えたタイルは 1 枚${C.ALL_POINTS}点です。消しても時間は増えません。1 回は必ず${C.TIME}秒です。</p>
+<p>このほか、つながりのとなりの同じ音で消えたタイルは 1 枚${C.MATCH_POINTS}点（タイルの上に「+${C.MATCH_POINTS}」と出ます）、${C.SWEEP_FROM}枚以上のつながりで消えたニセモノは 1 枚${C.SWEEP_POINTS}点、★の縦横で消えたタイルは 1 枚${C.CROSS_POINTS}点、${C.OCTAVE}枚以上のつながりで盤面ごと消えたタイルは 1 枚${C.ALL_POINTS}点です。消しても時間は増えません。1 回は必ず${C.TIME}秒です。</p>
 
 <h2 id="fakes">5. ニセモノ（ハード・ベリーハード）</h2>
 <p>${b("ja", "diff.hard")}と${b("ja", "diff.veryhard")}では、調号で変わる音に、<b>変わる前の音</b>が混ざります。ト長調なら本物はファ♯で、ただの「ファ」はニセモノです。ニセモノは本物と同じ色で、ちがいは♯・♭があるかないかだけです。</p>

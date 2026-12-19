@@ -20,7 +20,7 @@ export const POINTS = (n) => 10 * n * (n - 1); // 3 → 60, 4 → 120, 5 → 200
 export const OCTAVE = 8; // a chain this long (or longer) shows "Octave!" and clears every other tile on the board (since 2026-12-16)
 export const SWEEP_FROM = 5; // a chain this long also clears the fake tiles next to it
 export const SWEEP_POINTS = 30; // per fake tile cleared that way
-export const MATCH_POINTS = 10; // per tile of the chain's first note cleared after the chain (every tile of that note on the board)
+export const MATCH_POINTS = 10; // per tile cleared after the chain because a chain tile of its note touches it (or its group)
 
 export const ALL_POINTS = 10; // per tile cleared by an octave (every other tile on the board: fakes and a wild too)
 
@@ -34,7 +34,7 @@ export const REFILL_EVEN = 1; // a new tile's letter has the weight 1 / (tiles o
 export const POP_MS = 220;
 export const FALL_MS = 400; // the fall overshoots a little and the tile squashes as it lands
 export const SPARK_MS = 700; // sparkles fly from the cleared tiles to the score; the score shown goes up when they arrive
-export const TWIN_MS = 400; // then sparkles fly from the score to every tile of the chain's first note, which clear when they arrive
+export const TWIN_MS = 400; // then sparkles fly from the score to the tiles of the same notes next to the chain, which clear when they arrive
 export const FLOAT_MS = 1800; // messages over the board ("+60", "Octave!", "New Record!" …): fully visible for about two thirds of it, then they fade
 export const TUT_TAP_ARM_MS = 400; // the tutorial's tips (every other tile of the first note clears; Shuffle) wait for a tap; taps this soon after it shows are ignored
 export const TIMEUP_MS = 2000; // "Time up!" stays this long before the result
