@@ -198,9 +198,15 @@ export function sweptFakes(grid, path) {
   return out;
 }
 
+// The cells above, below, left, and right of (r, c) on the board (no diagonals)
+export function sides(r, c, n = C.N) {
+  return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([R, Cc]) => R >= 0 && R < n && Cc >= 0 && Cc < n);
+}
+
 // After a chain clears, each tile of the chain takes with it the real tiles of its own note (letter and ♯ / ♭)
-// that touch it (diagonals too), and the tiles of that note touching those, and so on (a whole group):
-// C D E clears the C next to the C, the D next to the D, the E next to the E. `notes` are the chain's notes
+// right above, below, left, or right of it (not diagonally: since 2026-12-19), and the tiles of that note
+// touching those the same way, and so on (a whole group):
+// C D E clears the C beside the C, the D beside the D, the E beside the E. `notes` are the chain's notes
 // ([{ l, a }], as pathNotes gives them, so a wild counts as the note it stands for). A fake never counts
 // (in G major, F♯ takes F♯ along, not a plain F). Tiles in `except` (already clearing) still link a group
 // but are not returned. Tiles further away stay, so the board keeps enough of every note for the next chain
@@ -213,7 +219,7 @@ export function sameNote(grid, path, notes, except = new Set()) {
     const todo = [[p.r, p.c]];
     while (todo.length) {
       const [r, c] = todo.pop();
-      for (const [R, Cc] of neighbors(r, c, n)) {
+      for (const [R, Cc] of sides(r, c, n)) {
         const t = grid[R][Cc];
         if (seen.has(t) || !t.ok || t.wild || t.l !== note.l || t.a !== note.a) continue;
         seen.add(t); todo.push([R, Cc]);

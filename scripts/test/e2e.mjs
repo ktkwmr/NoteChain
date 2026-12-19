@@ -143,12 +143,12 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   ok((await txt(page, "tip")).includes("Diagonals link too"), `${L}: the tutorial says diagonals link`);
   await trace(page, [[3, 1], [3, 2], [2, 3]]);
   // The tutorial stops to explain that the same notes next to the chain clear too, with the ones touching
-  // those (C, C, D, E: four of them); the C and E far away stay
+  // those (C, C, D, E: four of them); the C diagonal to the chain and the C and E far away stay
   await tick(page, 1000);
-  ok((await txt(page, "tip")).includes("touching it") && await page.locator(".tile.twin").count() === 4, `${L}: the tutorial stops to explain that the same notes next to the chain (and touching those) clear`);
+  ok((await txt(page, "tip")).includes("beside it") && await page.locator(".tile.twin").count() === 4, `${L}: the tutorial stops to explain that the same notes next to the chain (and touching those) clear`);
   ok((await txt(page, "tip")).includes("Tap to continue"), `${L}: the tip says to tap`);
   await tick(page, 10000);
-  ok((await txt(page, "tip")).includes("touching it") && await page.locator(".tile.twin").count() === 4 && await page.locator(".spark").count() === 0, `${L}: …and waits for a tap (the other C tiles still glow)`);
+  ok((await txt(page, "tip")).includes("beside it") && await page.locator(".tile.twin").count() === 4 && await page.locator(".spark").count() === 0, `${L}: …and waits for a tap (the other C tiles still glow)`);
   await page.click("#board");
   await tick(page, 4000); await page.waitForTimeout(500);
   // …then one more stop for the Shuffle button, before the countdown
@@ -170,7 +170,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   for (let i = 0; i < 4; i++) {
     const { chain } = findChain(await readBoard(page), CDE, C_MAJOR);
     if (chain.length < 3) { await settle(page); continue; }
-    // Each chain tile takes the tiles of its own note touching it, with the ones of that note touching those
+    // Each chain tile takes the tiles of its own note above, below, left, or right of it (not diagonally), with the ones of that note beside those
     // (C major: no fakes)
     const seen = await readBoard(page), at = (r, c) => seen.find((x) => x.r === r && x.c === c).label;
     const firstNote = at(...chain[0]), onChain = new Set(chain.map(([r, c]) => r * 6 + c));
@@ -179,7 +179,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
       const note = at(r0, c0), todo = [[r0, c0]];
       while (todo.length) {
         const [r, c] = todo.pop();
-        for (const x of seen) if (Math.max(Math.abs(x.r - r), Math.abs(x.c - c)) === 1 && x.label === note && !group.has(x.r * 6 + x.c)) { group.add(x.r * 6 + x.c); todo.push([x.r, x.c]); }
+        for (const x of seen) if (Math.abs(x.r - r) + Math.abs(x.c - c) === 1 && x.label === note && !group.has(x.r * 6 + x.c)) { group.add(x.r * 6 + x.c); todo.push([x.r, x.c]); }
       }
     }
     const expTwins = group.size - onChain.size;

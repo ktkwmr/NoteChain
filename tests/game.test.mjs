@@ -164,32 +164,33 @@ test("note names: the fixed systems of Note Namer, German with its own sharps an
   assert.equal(NM.fromLegacy("x", "ja"), undefined);
 });
 
-test("after a chain, each chain tile takes the real tiles of its own note touching it, with their whole groups", () => {
+test("after a chain, each chain tile takes the real tiles of its own note beside it (not diagonally), with their whole groups", () => {
   const T = (l, a = 0, ok = true) => ({ l, a, ok });
-  // row 0: chain F♯ G A (G major). F♯ below the F♯, another F♯ touching that one, a fake F, a far F♯;
-  // a G next to the G; an A next to the A, and a B (not in the chain) next to it
+  // row 0: chain F♯ G A (G major). An F♯ below the F♯, another F♯ right of that one, a fake F, a far F♯;
+  // no G beside the G; an A only diagonal to the A
   const grid = [
     [T(3, 1), T(4), T(5), T(6)],
-    [T(3, 1), T(3, 0, false), T(0), T(5)],
-    [T(2), T(3, 1), T(4), T(1)],
+    [T(3, 1), T(3, 1), T(0), T(5)],
+    [T(2), T(3, 0, false), T(4), T(1)],
     [T(1), T(2), T(0), T(3, 1)],
   ];
   const path = [[0, 0], [0, 1], [0, 2]].map(([r, c]) => ({ r, c, t: grid[r][c] }));
   const notes = path.map((p) => ({ l: p.t.l, a: p.t.a }));
   const chain = new Set(path.map((p) => p.t));
   const got = G.sameNote(grid, path, notes, chain);
-  // F♯ (1,0) and its neighbour F♯ (2,1); the A (1,3) next to the A; no G touches the G at (0,1)…
-  // except (2,2)? it is two rows down, so no
-  assert.deepEqual(got, new Set([grid[1][0], grid[2][1], grid[1][3]]));
+  assert.deepEqual(got, new Set([grid[1][0], grid[1][1]]));
   assert.ok(!got.has(grid[3][3]), "a far tile of the note stays");
-  assert.ok(!got.has(grid[1][1]), "a fake never clears as the same note");
+  assert.ok(!got.has(grid[2][1]), "a fake never clears as the same note");
+  assert.ok(!got.has(grid[1][3]), "a tile of the note only diagonal to the chain stays");
   // A tile already clearing (in `except`) still links a group, but is not counted again
-  assert.deepEqual(G.sameNote(grid, path, notes, new Set([...chain, grid[1][0]])), new Set([grid[2][1], grid[1][3]]));
+  assert.deepEqual(G.sameNote(grid, path, notes, new Set([...chain, grid[1][0]])), new Set([grid[1][1]]));
   // A wild counts as the note it stands for
   const wpath = [path[0], { r: 0, c: 1, t: G.makeWild(9) }, path[2]];
-  grid[0][1] = wpath[1].t; grid[1][2] = T(4);
+  grid[0][1] = wpath[1].t; grid[1][1] = T(4); grid[2][1] = T(4);
   const got2 = G.sameNote(grid, wpath, [notes[0], { l: 4, a: 0 }, notes[2]], new Set(wpath.map((p) => p.t)));
-  assert.ok(got2.has(grid[1][2]) && got2.has(grid[2][2]), "the G next to the wild (as G) clears, with the G touching it");
+  // the G below the wild (as G) clears, with the G below that one and the G right of that
+  // (and the F♯ below the first F♯, as before)
+  assert.deepEqual(got2, new Set([grid[1][0], grid[1][1], grid[2][1], grid[2][2]]));
 });
 
 const W = () => G.makeWild(0);
