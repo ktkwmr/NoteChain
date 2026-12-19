@@ -102,6 +102,19 @@ test("collapse keeps the column order and refills from the top", () => {
   assert.equal(grid[3][1].id, 19);
 });
 
+test("collapse mostly brings back the letters just cleared", () => {
+  const rng = seeded(7);
+  let id = 1000, back = 0, total = 0;
+  for (let k = 0; k < 400; k++) {
+    // A board of D–B; clear the three C placed in it: the new tiles are C much more often than 1 in 7
+    const grid = Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => ({ id: id++, l: 1 + ((r + c) % 6), a: 0, ok: true })));
+    for (const [r, c] of [[5, 0], [5, 1], [5, 2]]) grid[r][c] = { id: id++, l: 0, a: 0, ok: true };
+    G.collapse(grid, new Set([grid[5][0], grid[5][1], grid[5][2]]), G.accOf(0), rng, () => id++, 0);
+    for (let c = 0; c < 3; c++) { total++; if (grid[0][c].l === 0) back++; }
+  }
+  assert.ok(back / total > C.REFILL_LOST * 0.85, `cleared letters come back: ${back} / ${total}`);
+});
+
 test("fillBoard always has a move", () => {
   const rng = seeded(3); let id = 0;
   for (const d of C.DIFFICULTIES) for (const n of G.STAGES) for (let i = 0; i < 20; i++) assert.ok(G.hasMove(G.fillBoard(G.accOf(n), rng, () => id++, C.FAKE[d])));

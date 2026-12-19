@@ -154,8 +154,12 @@ export const hasWild = (grid) => grid.some((row) => row.some((t) => t.wild));
 // Clears the tiles in kill (a Set of tiles): the tiles above fall, new ones come in from the top.
 // Changes grid in place; new tiles get .from (the row they start from). A new tile is a wild with the
 // chance `wild` (C.WILD_CHANCE in a game, 0 in the tutorial) while the board has none.
+// The new tiles mostly bring back the letters just cleared (each of them once, with the chance
+// C.REFILL_LOST a tile; fakes count as their letter), so a clear does not leave the board short of a note
+// (since 2026-12-19); the rest are drawn by refillLetter.
 export function collapse(grid, kill, acc, rng, nextId, fake, wild = 0) {
   const n = grid.length, counts = [0, 0, 0, 0, 0, 0, 0];
+  const lost = [...kill].filter((t) => !t.wild).map((t) => t.l);
   let wilds = 0;
   for (const row of grid) for (const t of row) if (!kill.has(t)) { if (t.wild) wilds++; else counts[t.l]++; }
   for (let c = 0; c < n; c++) {
@@ -166,7 +170,10 @@ export function collapse(grid, kill, acc, rng, nextId, fake, wild = 0) {
       if (i < keep.length) { grid[r][c] = keep[i]; continue; }
       let t;
       if (!wilds && wild > 0 && rng() < wild) { t = makeWild(nextId()); wilds++; }
-      else { t = makeTile(acc, rng, nextId(), fake, refillLetter(counts, rng)); counts[t.l]++; }
+      else {
+        const l = lost.length && rng() < C.REFILL_LOST ? lost.splice(Math.floor(rng() * lost.length), 1)[0] : refillLetter(counts, rng);
+        t = makeTile(acc, rng, nextId(), fake, l); counts[t.l]++;
+      }
       t.from = r - m; grid[r][c] = t;
     }
   }

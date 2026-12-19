@@ -28,6 +28,7 @@ export const CROSS_POINTS = 10; // per tile of a wild's row and column cleared w
 
 // New tiles
 export const WILD_CHANCE = 0.03; // a new tile (after a clear) is a wild (★: any note; clears its row and column) with this chance, while the board has none; never on a new or shuffled board
+export const REFILL_LOST = 0.7; // a new tile (after a clear) brings back one of the letters just cleared with this chance (each cleared letter once), so the notes stay balanced; otherwise refillLetter decides
 export const REFILL_EVEN = 1; // a new tile's letter has the weight 1 / (tiles of that letter on the board + this): smaller = stronger pull towards the notes the board lacks
 
 // Animation (ms)

@@ -80,7 +80,7 @@ ${shot("en", "tutorial-same", "After a chain C D E, the C, D, and E tiles beside
   <li>Only real tiles count: in G major, an F♯ in a chain also clears the F♯ next to it, but not the fakes (plain F).</li>
   <li>A chain of ${C.SWEEP_FROM} or more also clears the fakes next to it.</li>
   <li><b>Wild ★</b>: now and then a new tile is a rainbow ★ (at most one on the board). It links as whatever note the chain needs next – C ★ E makes it D, C ★ A makes it B going down – but a chain cannot start on it. When a chain through the ★ clears, the whole row and the whole column of the ★ clear too, fakes included.</li>
-  <li>The tiles above fall into the gaps and new tiles come in from the top, more often of the notes the board is short of, so no note piles up. While tiles are clearing (about two seconds), you cannot start a new chain.</li>
+  <li>Once the chain and the tiles beside it have cleared, the tiles above fall into the gaps and new tiles come in from the top – mostly of the notes that just cleared, and otherwise more often of the notes the board is short of – so the notes stay balanced. While tiles are clearing (about two seconds), you cannot start a new chain.</li>
   <li>Two tiles do not clear: lift on two and nothing happens.</li>
 </ul>
 
@@ -174,7 +174,7 @@ ${shot("ja", "tutorial-same", "ド・レ・ミとつないだあと、その上�
   <li>同じ音として消えるのは本物だけです。ト長調でファ♯をつなぐと、となりのファ♯は消えますが、ニセモノ（ただのファ）は残ります。</li>
   <li>${C.SWEEP_FROM}枚以上つなぐと、つながりのとなりにあるニセモノもまとめて消えます。</li>
   <li><b>ワイルド ★</b>：ときどき、新しいタイルが虹色の★になります（盤面に 1 枚まで）。★はつながりに必要な次の音の代わりになります（ド★ミなら★はレ、ド★ラなら下りで★はシ）。ただし★からつなぎ始めることはできません。★を含むつながりが消えると、★のあった横 1 列と縦 1 列もニセモノを含めて全部消えます。</li>
-  <li>消えたところには上のタイルが落ち、上から新しいタイルが入ります。新しいタイルは盤面に少ない音が出やすいので、同じ音ばかりが溜まることはありません。消えている間（2 秒ほど）は、次のつながりをなぞれません。</li>
+  <li>つながりと上下左右の同じ音が全部消えてから、上のタイルが落ち、上から新しいタイルが入ります。新しいタイルは、消えた音が多めに出て、そのほかは盤面に少ない音が出やすいので、音のバランスはくずれません。消えている間（2 秒ほど）は、次のつながりをなぞれません。</li>
   <li>2 枚だけでは消えません。</li>
 </ul>
 
