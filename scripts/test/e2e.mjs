@@ -494,6 +494,29 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
   await ctx.close();
 }
 
+// ---------- 2d. The "How to play" pictures follow the game's rule ----------
+{
+  const { page, ctx, errors } = await newPage({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForSelector("#startBtn"); await tick(page, 300);
+  // Card 3 stands still on the moment the tiles beside the chain glow: they must be what sameNote picks
+  const card = await page.evaluate(() => {
+    const bd = document.querySelectorAll(".hw-board")[2], cols = +getComputedStyle(bd).getPropertyValue("--cols");
+    return { cols, tiles: [...bd.querySelectorAll(".hwt")].map((el) => ({ label: el.textContent, on: el.classList.contains("on"), twin: el.classList.contains("twin") })) };
+  });
+  const rows = card.tiles.length / card.cols;
+  const grid = Array.from({ length: rows }, (_, r) => Array.from({ length: card.cols }, (_, c) => { const x = card.tiles[r * card.cols + c]; return { l: CDE.indexOf(x.label), a: 0, ok: true }; }));
+  // The chain: the lit tiles, in scale order (the pictures use C D E)
+  const path = card.tiles.map((x, i) => ({ x, i })).filter(({ x }) => x.on).sort((p, q) => CDE.indexOf(p.x.label) - CDE.indexOf(q.x.label)).map(({ i }) => ({ r: Math.floor(i / card.cols), c: i % card.cols, t: grid[Math.floor(i / card.cols)][i % card.cols] }));
+  // sameNote only looks at the cells beside each chain tile, so the small board stands in for the 6×6 one
+  const pad = Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => (r < rows && c < card.cols ? grid[r][c] : { l: 6, a: 0, ok: false })));
+  const want = G.sameNote(pad, path, path.map((p) => ({ l: p.t.l, a: 0 })), new Set(path.map((p) => p.t)));
+  const got = new Set(card.tiles.map((x, i) => (x.twin ? grid[Math.floor(i / card.cols)][i % card.cols] : null)).filter(Boolean));
+  ok(path.length >= 3 && got.size > 0 && got.size === want.size && [...got].every((t) => want.has(t)), `how to play: the "Clear" picture glows exactly the tiles the game would clear (${got.size})`);
+  ok(errors.length === 0, `how to play: no console errors ${errors.join(" | ")}`);
+  await ctx.close();
+}
+
 // ---------- 3. Japanese page, F♯ major with E♯, info pages ----------
 {
   const { page, ctx, errors } = await newPage({ width: 390, height: 844 }, "/notechain/ja/", () => {
