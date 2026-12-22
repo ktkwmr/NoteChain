@@ -77,9 +77,9 @@ ${shot("en", "trace", "A chain being traced on the board: a white line joins A, 
 <p>Lift your finger on ${C.MIN_CHAIN} or more tiles and they clear. Then each tile of the chain takes along the tiles of <b>its own note right above, below, left, or right of it</b>: a C beside the chain’s C, a D beside its D, and so on. Diagonals do not count here, though they do when you trace. They light up and clear, and so does every tile of that note beside them in the same way, however far the group goes. Tiles of those notes further away stay. So it pays to trace through bunches of the same note.</p>
 ${shot("en", "tutorial-same", "After a chain C D E, the C, D, and E tiles beside it (and a C below one of them) glow, with the tip “A tile with the same note above, below, left, or right of a tile of your chain clears too – and so does the same note beside it! Diagonals don’t count here.”. A C diagonal to the chain and a C and an E far away do not glow.", "The tutorial stops here to show it; in a game it goes straight on.")}
 <ul>
-  <li>Only real tiles count: in G major, an F♯ in a chain also clears the F♯ next to it, but not the fakes (plain F).</li>
+  <li>Only real tiles count: in G major, an F♯ in a chain also clears the F♯ beside it, but not the fakes (plain F).</li>
   <li>A chain of ${C.SWEEP_FROM} or more also clears the fakes next to it.</li>
-  <li><b>Wild ★</b>: now and then a new tile is a rainbow ★ (at most one on the board). It links as whatever note the chain needs next – C ★ E makes it D, C ★ A makes it B going down – but a chain cannot start on it. When a chain through the ★ clears, the whole row and the whole column of the ★ clear too, fakes included.</li>
+  <li><b>Wild ★</b>: now and then a new tile is a rainbow ★ (at most one on the board). It links as whatever note the chain needs next – C ★ E makes it D, C ★ A makes it B going down – but a chain cannot start on it. When a chain through the ★ clears, the whole row and the whole column of the ★ clear too, fakes included. The ★ counts as the note it stood for, so tiles of that note beside it clear as well.</li>
   <li>Once the chain and the tiles beside it have cleared, the tiles above fall into the gaps and new tiles come in from the top – mostly of the notes that just cleared, and otherwise more often of the notes the board is short of – so the notes stay balanced. While tiles are clearing (about two seconds), you cannot start a new chain.</li>
   <li>Two tiles do not clear: lift on two and nothing happens.</li>
 </ul>
@@ -171,9 +171,9 @@ ${shot("ja", "trace", "盤面でなぞっているところ：ラ・ソ・ファ
 <p>${C.MIN_CHAIN}枚以上つないで指を離すと、そのタイルが消えます。続けて、つないだタイルそれぞれの<b>上下左右にある同じ音</b>のタイルが光って消えます。ドのとなりのド、レのとなりのレ、という具合です。なぞるときとちがって、ななめは数えません。その上下左右にくっついている同じ音も、つながっている限りまとめて全部消えます。離れたところにある同じ音は残ります。同じ音が固まっているところを通るようにつなぐのがコツです。</p>
 ${shot("ja", "tutorial-same", "ド・レ・ミとつないだあと、その上下左右のド・レ・ミ（とドの下のド）が光っている。「つないだタイルの上下左右に同じ音があると、それも消えるよ。さらにその上下左右の同じ音も！（ななめは消えない）」と表示されている。ななめのドと、離れたところのドとミは光っていない。", "チュートリアルではここで止まって説明します。ゲーム中は止まらずに続けて消えます。")}
 <ul>
-  <li>同じ音として消えるのは本物だけです。ト長調でファ♯をつなぐと、となりのファ♯は消えますが、ニセモノ（ただのファ）は残ります。</li>
+  <li>同じ音として消えるのは本物だけです。ト長調でファ♯をつなぐと、その上下左右のファ♯は消えますが、ニセモノ（ただのファ）は残ります。</li>
   <li>${C.SWEEP_FROM}枚以上つなぐと、つながりのとなりにあるニセモノもまとめて消えます。</li>
-  <li><b>ワイルド ★</b>：ときどき、新しいタイルが虹色の★になります（盤面に 1 枚まで）。★はつながりに必要な次の音の代わりになります（ド★ミなら★はレ、ド★ラなら下りで★はシ）。ただし★からつなぎ始めることはできません。★を含むつながりが消えると、★のあった横 1 列と縦 1 列もニセモノを含めて全部消えます。</li>
+  <li><b>ワイルド ★</b>：ときどき、新しいタイルが虹色の★になります（盤面に 1 枚まで）。★はつながりに必要な次の音の代わりになります（ド★ミなら★はレ、ド★ラなら下りで★はシ）。ただし★からつなぎ始めることはできません。★を含むつながりが消えると、★のあった横 1 列と縦 1 列もニセモノを含めて全部消えます。★は代わりになった音として数えるので、★の上下左右にあるその音も消えます。</li>
   <li>つながりと上下左右の同じ音が全部消えてから、上のタイルが落ち、上から新しいタイルが入ります。新しいタイルは、消えた音が多めに出て、そのほかは盤面に少ない音が出やすいので、音のバランスはくずれません。消えている間（2 秒ほど）は、次のつながりをなぞれません。</li>
   <li>2 枚だけでは消えません。</li>
 </ul>
