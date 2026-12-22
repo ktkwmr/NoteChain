@@ -102,6 +102,19 @@ test("collapse keeps the column order and refills from the top", () => {
   assert.equal(grid[3][1].id, 19);
 });
 
+test("collapse mostly brings back the letters just cleared", () => {
+  const rng = seeded(7);
+  let id = 1000, back = 0, total = 0;
+  for (let k = 0; k < 400; k++) {
+    // A board of D–B; clear the three C placed in it: the new tiles are C much more often than 1 in 7
+    const grid = Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => ({ id: id++, l: 1 + ((r + c) % 6), a: 0, ok: true })));
+    for (const [r, c] of [[5, 0], [5, 1], [5, 2]]) grid[r][c] = { id: id++, l: 0, a: 0, ok: true };
+    G.collapse(grid, new Set([grid[5][0], grid[5][1], grid[5][2]]), G.accOf(0), rng, () => id++, 0);
+    for (let c = 0; c < 3; c++) { total++; if (grid[0][c].l === 0) back++; }
+  }
+  assert.ok(back / total > C.REFILL_LOST * 0.85, `cleared letters come back: ${back} / ${total}`);
+});
+
 test("fillBoard always has a move", () => {
   const rng = seeded(3); let id = 0;
   for (const d of C.DIFFICULTIES) for (const n of G.STAGES) for (let i = 0; i < 20; i++) assert.ok(G.hasMove(G.fillBoard(G.accOf(n), rng, () => id++, C.FAKE[d])));
@@ -164,14 +177,33 @@ test("note names: the fixed systems of Note Namer, German with its own sharps an
   assert.equal(NM.fromLegacy("x", "ja"), undefined);
 });
 
-test("after a chain, every real tile of its first note clears (not the chain's own, not fakes)", () => {
+test("after a chain, each chain tile takes the real tiles of its own note beside it (not diagonally), with their whole groups", () => {
   const T = (l, a = 0, ok = true) => ({ l, a, ok });
-  const fs = T(3, 1), grid = [[fs, T(4), T(5)], [T(3, 1), T(3, 0, false), T(3, 1)], [T(0), T(3, 1), T(6)]];
-  const chain = new Set([fs, grid[0][1], grid[0][2]]);
-  const got = G.sameNote(grid, fs, chain);
-  assert.equal(got.size, 3);
-  for (const t of got) { assert.ok(t.ok && t.l === 3 && t.a === 1); assert.ok(!chain.has(t)); }
-  assert.equal(G.sameNote(grid, T(1), chain).size, 0);
+  // row 0: chain F♯ G A (G major). An F♯ below the F♯, another F♯ right of that one, a fake F, a far F♯;
+  // no G beside the G; an A only diagonal to the A
+  const grid = [
+    [T(3, 1), T(4), T(5), T(6)],
+    [T(3, 1), T(3, 1), T(0), T(5)],
+    [T(2), T(3, 0, false), T(4), T(1)],
+    [T(1), T(2), T(0), T(3, 1)],
+  ];
+  const path = [[0, 0], [0, 1], [0, 2]].map(([r, c]) => ({ r, c, t: grid[r][c] }));
+  const notes = path.map((p) => ({ l: p.t.l, a: p.t.a }));
+  const chain = new Set(path.map((p) => p.t));
+  const got = G.sameNote(grid, path, notes, chain);
+  assert.deepEqual(got, new Set([grid[1][0], grid[1][1]]));
+  assert.ok(!got.has(grid[3][3]), "a far tile of the note stays");
+  assert.ok(!got.has(grid[2][1]), "a fake never clears as the same note");
+  assert.ok(!got.has(grid[1][3]), "a tile of the note only diagonal to the chain stays");
+  // A tile already clearing (in `except`) still links a group, but is not counted again
+  assert.deepEqual(G.sameNote(grid, path, notes, new Set([...chain, grid[1][0]])), new Set([grid[1][1]]));
+  // A wild counts as the note it stands for
+  const wpath = [path[0], { r: 0, c: 1, t: G.makeWild(9) }, path[2]];
+  grid[0][1] = wpath[1].t; grid[1][1] = T(4); grid[2][1] = T(4);
+  const got2 = G.sameNote(grid, wpath, [notes[0], { l: 4, a: 0 }, notes[2]], new Set(wpath.map((p) => p.t)));
+  // the G below the wild (as G) clears, with the G below that one and the G right of that
+  // (and the F♯ below the first F♯, as before)
+  assert.deepEqual(got2, new Set([grid[1][0], grid[1][1], grid[2][1], grid[2][2]]));
 });
 
 const W = () => G.makeWild(0);

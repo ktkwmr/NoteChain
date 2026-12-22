@@ -142,12 +142,13 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/tutorial-${vp.width}.png` });
   ok((await txt(page, "tip")).includes("Diagonals link too"), `${L}: the tutorial says diagonals link`);
   await trace(page, [[3, 1], [3, 2], [2, 3]]);
-  // The tutorial stops to explain that the other C tiles clear too (C at three more places at least)
+  // The tutorial stops to explain that the same notes next to the chain clear too, with the ones touching
+  // those (C, C, D, E: four of them); the C diagonal to the chain and the C and E far away stay
   await tick(page, 1000);
-  ok((await txt(page, "tip")).includes("every other C") && await page.locator(".tile.twin").count() >= 3, `${L}: the tutorial stops to explain that every other C clears`);
+  ok((await txt(page, "tip")).includes("beside it") && await page.locator(".tile.twin").count() === 4, `${L}: the tutorial stops to explain that the same notes next to the chain (and touching those) clear`);
   ok((await txt(page, "tip")).includes("Tap to continue"), `${L}: the tip says to tap`);
   await tick(page, 10000);
-  ok((await txt(page, "tip")).includes("every other C") && await page.locator(".tile.twin").count() >= 3 && await page.locator(".spark").count() === 0, `${L}: …and waits for a tap (the other C tiles still glow)`);
+  ok((await txt(page, "tip")).includes("beside it") && await page.locator(".tile.twin").count() === 4 && await page.locator(".spark").count() === 0, `${L}: …and waits for a tap (the other C tiles still glow)`);
   await page.click("#board");
   await tick(page, 4000); await page.waitForTimeout(500);
   // …then one more stop for the Shuffle button, before the countdown
@@ -169,21 +170,30 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   for (let i = 0; i < 4; i++) {
     const { chain } = findChain(await readBoard(page), CDE, C_MAJOR);
     if (chain.length < 3) { await settle(page); continue; }
-    // Every other tile with the first tile's note clears after the chain (C major: no fakes)
+    // Each chain tile takes the tiles of its own note above, below, left, or right of it (not diagonally), with the ones of that note beside those
+    // (C major: no fakes)
     const seen = await readBoard(page), at = (r, c) => seen.find((x) => x.r === r && x.c === c).label;
     const firstNote = at(...chain[0]), onChain = new Set(chain.map(([r, c]) => r * 6 + c));
-    const expTwins = seen.filter((x) => x.label === firstNote && !onChain.has(x.r * 6 + x.c)).length;
+    const group = new Set(onChain);
+    for (const [r0, c0] of chain) {
+      const note = at(r0, c0), todo = [[r0, c0]];
+      while (todo.length) {
+        const [r, c] = todo.pop();
+        for (const x of seen) if (Math.abs(x.r - r) + Math.abs(x.c - c) === 1 && x.label === note && !group.has(x.r * 6 + x.c)) { group.add(x.r * 6 + x.c); todo.push([x.r, x.c]); }
+      }
+    }
+    const expTwins = group.size - onChain.size;
     await trace(page, chain);
-    ok(await page.locator(".tile.twin").count() === expTwins, `${L}: the other ${expTwins} ${firstNote} tiles light up`);
+    ok(await page.locator(".tile.twin").count() === expTwins, `${L}: the ${expTwins} tiles of the same notes next to the chain light up`);
     if (i === 0) {
       ok(await page.locator(".spark").count() >= chain.length, `${L}: clearing sends sparkles to the score`);
       ok(parseInt(await txt(page, "score")) === before, `${L}: the score shown waits for the sparkles`);
     }
-    if (expTwins) { await tick(page, 1500); ok(await page.locator(".float.small").count() === expTwins, `${L}: "+10" on each of the ${expTwins} ${firstNote} tiles`); }
+    if (expTwins) { await tick(page, 1500); ok(await page.locator(".float.small").count() === expTwins, `${L}: "+10" on each of the ${expTwins} tiles of the same notes`); }
     await settle(page);
     const now = parseInt(await txt(page, "score"));
     const exp = 10 * chain.length * (chain.length - 1) + 10 * expTwins;
-    ok(now - before === exp, `${L}: a chain of ${chain.length} from ${firstNote} and ${expTwins} more ${firstNote}: +${now - before} (expected +${exp})`);
+    ok(now - before === exp, `${L}: a chain of ${chain.length} from ${firstNote} and ${expTwins} more of the same notes: +${now - before} (expected +${exp})`);
     before = now;
   }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/play-${vp.width}.png` });
@@ -385,7 +395,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { wi
   if (chain) {
     const w = chain.find((p) => p.t.wild), onChain = new Set(chain.map((p) => p.t));
     const cross = G.crossOf(grid, w, onChain);
-    const first = chain[0].t, twins = G.sameNote(grid, first, new Set([...onChain, ...cross]));
+    const first = chain[0].t, twins = G.sameNote(grid, chain, G.pathNotes(chain, G.accOf(0)), new Set([...onChain, ...cross]));
     const before = parseInt(await txt(page, "score"));
     // The wild cannot start a chain
     const box = await page.locator("#board").boundingBox(), s = box.width / N;
@@ -481,6 +491,29 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
   const { chain } = findChain(await readBoard(page), CDE, C_MAJOR);
   if (chain.length >= 3) { await trace(page, chain.slice(0, 3)); ok(await page.locator(".tile.pop").count() >= 3, "practice, first visit: chains clear after the tutorial"); await settle(page); }
   ok(errors.length === 0, `practice, first visit: no console errors ${errors.join(" | ")}`);
+  await ctx.close();
+}
+
+// ---------- 2d. The "How to play" pictures follow the game's rule ----------
+{
+  const { page, ctx, errors } = await newPage({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForSelector("#startBtn"); await tick(page, 300);
+  // Card 3 stands still on the moment the tiles beside the chain glow: they must be what sameNote picks
+  const card = await page.evaluate(() => {
+    const bd = document.querySelectorAll(".hw-board")[2], cols = +getComputedStyle(bd).getPropertyValue("--cols");
+    return { cols, tiles: [...bd.querySelectorAll(".hwt")].map((el) => ({ label: el.textContent, on: el.classList.contains("on"), twin: el.classList.contains("twin") })) };
+  });
+  const rows = card.tiles.length / card.cols;
+  const grid = Array.from({ length: rows }, (_, r) => Array.from({ length: card.cols }, (_, c) => { const x = card.tiles[r * card.cols + c]; return { l: CDE.indexOf(x.label), a: 0, ok: true }; }));
+  // The chain: the lit tiles, in scale order (the pictures use C D E)
+  const path = card.tiles.map((x, i) => ({ x, i })).filter(({ x }) => x.on).sort((p, q) => CDE.indexOf(p.x.label) - CDE.indexOf(q.x.label)).map(({ i }) => ({ r: Math.floor(i / card.cols), c: i % card.cols, t: grid[Math.floor(i / card.cols)][i % card.cols] }));
+  // sameNote only looks at the cells beside each chain tile, so the small board stands in for the 6×6 one
+  const pad = Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => (r < rows && c < card.cols ? grid[r][c] : { l: 6, a: 0, ok: false })));
+  const want = G.sameNote(pad, path, path.map((p) => ({ l: p.t.l, a: 0 })), new Set(path.map((p) => p.t)));
+  const got = new Set(card.tiles.map((x, i) => (x.twin ? grid[Math.floor(i / card.cols)][i % card.cols] : null)).filter(Boolean));
+  ok(path.length >= 3 && got.size > 0 && got.size === want.size && [...got].every((t) => want.has(t)), `how to play: the "Clear" picture glows exactly the tiles the game would clear (${got.size})`);
+  ok(errors.length === 0, `how to play: no console errors ${errors.join(" | ")}`);
   await ctx.close();
 }
 
