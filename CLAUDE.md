@@ -57,10 +57,12 @@
 - 初回だけのチュートリアル（ハ長調でド→レ→ミをなぞらせる。ミはななめの位置に置き、ななめもつながると説明する。ドの下にド（とその下にド）、レの下にレ、ミの右にミを置き、ドのななめと離れたところにもドとミを置く（ほかのド・レ・ミは置かない）。つないだあと止めて「上下左右の同じ音も消える（ななめは消えない）」と説明してから消す。そのあと、シャッフルのボタンを光らせ「つなげるところが見つからないときはシャッフル」と説明してから 3・2・1。どちらの説明もタップ（または Enter・Space）されるまで出したままにする（`waitTap`。2026-12-14 にユーザーの指示。出してから `TUT_TAP_ARM_MS` の間のタップは無視）。3・2・1 のあとにメッセージは出さない（邪魔なため。2026-12-14 にユーザーの指示）。止めている間はなぞれない（`explaining`）。時計は止めておく）。`notechain.tutorial` で記録。チュートリアルのつながり（と同じ音で消えた分）は得点・最長・消した回数に数えない（2026-12-13 にユーザーの指示。キラキラは出す）。遊び方のダイアログの「チュートリアルをもう一度」でやり直せる。
 - 保存は `storage.mjs`（キーは `notechain.settings`・`.stage`・`.difficulty`・`.records`（`"<難易度>:<調>": { best, plays }`）・`.tutorial`。読み込んだ値は検証してから使う。仕様 §8 の指示で、ベースライン 9-3 の `<slug>-state` 1 つではなく `notechain.` 接頭辞のキーに分けた）。
 - 音（`audio.mjs`）は NoteFlash と同じ iPhone のマナーモード対策と context の作り直し（ベースライン 9-19・9-22）。音オフでは何も始めない。iPhone の実機での確認はユーザーに頼む。
-- 外部ホストを足したら `public/_headers` の CSP と、プライバシーの説明（`scripts/pages/privacy.mjs`、アプリ内の `privacy.body`、README）を同じ PR で直す。
+- 外部ホストを足したら `public/_headers` の CSP と、プライバシーの説明（アプリ内の `privacy.body`、README）を同じ PR で直し、`ktkwmr/ktkwmr.com` の `scripts/pages/app-notes.mjs`（ポリシーの元データ）を直す PR も出す。
 - 関連アプリへのリンク（ベースライン §9-18）: NoteFlash と Chord Transposer。定義の正本は `webapp-baseline/related-apps.json`（変えたらそちらも直す）。NoteChain へのリンク元は Vocal Ladder の 1 つ目。
 - トップページ（https://ktkwmr.com/）のアプリ一覧に載っている（`ktkwmr/ktkwmr.com` の `scripts/pages/home.mjs` の `APPS`・`ICON`・`PREVIEW`）。アプリ名・説明・アイコン・画面を変えたら、そちらを直す PR を別に出す（ベースライン §2-16）。
 - 作業はブランチ → PR → Cloudflare のプレビュービルド確認 → squash マージ。
 - 動作確認: `npm test`、`npm run check`、`NODE_PATH=$(npm root -g) node scripts/test/e2e.mjs`（Playwright。`_headers` の CSP を付けて配信、390×844・375×667・1280×800・844×390。CSP 違反・コンソールエラー 0 件。時計は Playwright の fake clock）。
 - 初回作成時のプレビュー（Artifact）: https://claude.ai/artifact/N89YRnHRaHbscZTC8YpWjA（`node scripts/build-preview.mjs` → `.preview/`）。
 - 本番サイト・Cloudflare 管理画面にはこの環境から届かないことが多い。確かめられなかったことは「未確認」と書き、ユーザーに確認手順を伝える。
+- 運営者情報とプライバシーポリシーは全アプリ共通の 1 ページ（`ktkwmr/ktkwmr.com` の `/about/`・`/privacy/`。2026-12-26 に統合）。このアプリの分は `/privacy/#notechain` に出る。`/notechain/about/`・`/notechain/privacy/` は `public/_redirects` で転送する。
+- 記事の内容を変えたら、そのページの `modified`（`scripts/pages/<slug>.mjs`）も直す。見出しの下の更新日、JSON-LD、sitemap の `lastmod` に出る。

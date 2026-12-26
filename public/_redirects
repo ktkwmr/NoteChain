@@ -1,3 +1,12 @@
 # The English page is /notechain/ (the default language). /notechain/en/ goes there.
 /notechain/en/ /notechain/ 301
 /notechain/en /notechain/ 301
+# About and the privacy policy are one page for every app since 2026-12-26 (ktkwmr/ktkwmr.com)
+/notechain/about https://ktkwmr.com/about/ 301
+/notechain/about/ https://ktkwmr.com/about/ 301
+/notechain/privacy https://ktkwmr.com/privacy/#notechain 301
+/notechain/privacy/ https://ktkwmr.com/privacy/#notechain 301
+/notechain/ja/about https://ktkwmr.com/ja/about/ 301
+/notechain/ja/about/ https://ktkwmr.com/ja/about/ 301
+/notechain/ja/privacy https://ktkwmr.com/ja/privacy/#notechain 301
+/notechain/ja/privacy/ https://ktkwmr.com/ja/privacy/#notechain 301
