@@ -45,7 +45,7 @@ ${SYSTEM_IDS.map((s) => `      <tr><th scope="row">${ui(lang, "sys." + s)}</th>$
 
 export default {
   slug: "guide",
-  modified: "2026-12-14",
+  modified: "2026-12-22",
   en: {
     title: "How to Play NoteChain: Trace the Scale, Clear the Tiles, Spot the Fakes",
     heading: "How to play NoteChain",

@@ -26,8 +26,8 @@ import { renderPage, ORIGIN, APP_PATH, PUBLISHED, LANGS, pagePath } from "./page
 
 // Footer order
 const PAGES = ["guide", "faq", "major-scales", "circle-of-fifths"];
-// Site information (operator and privacy policy)
-const INFO_PAGES = ["about", "privacy"];
+// None: About and the privacy policy are ktkwmr.com/about/ and /privacy/ for every app (ktkwmr/ktkwmr.com)
+const INFO_PAGES = [];
 
 const CHECK = process.argv.includes("--check");
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
@@ -97,12 +97,17 @@ for (const page of [...pages, ...infoPages]) {
   for (const lang of LANGS) {
     const t = page[lang];
     const body = typeof t.body === "function" ? t.body() : t.body;
-    const html = renderPage({ lang, page, pages, infoPages, body, jsonLd: jsonLdFor(lang, page) });
+    const html = renderPage({ lang, page, pages, body, jsonLd: jsonLdFor(lang, page) });
     outputs.set(PUBLIC + pagePath(lang, page.slug).slice(1) + "index.html", html);
   }
 }
 
 // ---------- sitemap.xml ----------
+// The date of the last change, for the articles (the app page has none)
+const lastmod = (loc) => {
+  const page = pages.find((p) => loc.endsWith(`/${p.slug}/`));
+  return page ? `    <lastmod>${page.modified}</lastmod>\n` : "";
+};
 // Each entry: the paths of one page in each language (the app's ja/ page comes from scripts/build-ja.mjs)
 const alternates = (paths) =>
   [
@@ -114,7 +119,7 @@ const urlEntries = [
   ...[...pages, ...infoPages].map((p) => Object.fromEntries(LANGS.map((l) => [l, pagePath(l, p.slug)]))),
 ]
   .flatMap((paths) =>
-    Object.values(paths).map((loc) => `  <url>\n    <loc>${ORIGIN}${loc}</loc>\n${alternates(paths)}\n  </url>`)
+    Object.values(paths).map((loc) => `  <url>\n    <loc>${ORIGIN}${loc}</loc>\n${lastmod(loc)}${alternates(paths)}\n  </url>`)
   )
   .join("\n");
 outputs.set(
