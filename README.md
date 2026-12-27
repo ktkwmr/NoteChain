@@ -33,7 +33,7 @@ A music puzzle game. Trace note tiles in scale order (C D E…, Do Re Mi, ドレ
 | `names.mjs` | Note name systems: ドレミ, C D E, Do Re Mi, 도레미, German (Fis, Es, H), До Ре Ми – Note Namer's fixed systems (no DOM) / 音名の表記 |
 | `audio.mjs`, `storage.mjs` | Sound (Web Audio), saved data / 音・保存 |
 | `scripts/build-ja.mjs` | Generates `ja/index.html` / 日本語ページを生成 |
-| `scripts/build-pages.mjs`, `scripts/pages/` | Guide pages (how to play, FAQ, the 15 major scales, the circle of fifths), about and privacy pages (en / ja), and `sitemap.xml`. Numbers, keys, note names, and button labels are read from the app's files (`common.mjs`) / 記事（遊び方・よくある質問・15の長調の音階・五度圏）・運営者情報・プライバシーポリシー・sitemap。数値・調・音名・ボタン名はアプリのファイルから読む |
+| `scripts/build-pages.mjs`, `scripts/pages/` | Guide pages (how to play, FAQ, the 15 major scales, the circle of fifths) (en / ja), and `sitemap.xml`. Numbers, keys, note names, and button labels are read from the app's files (`common.mjs`) / 記事（遊び方・よくある質問・15の長調の音階・五度圏）・運営者情報・プライバシーポリシー・sitemap。数値・調・音名・ボタン名はアプリのファイルから読む |
 | `scripts/render-guide-images.mjs` | Screenshots for the guide (`public/notechain/img/guide/`, seeded boards) / 記事の画面写真 |
 | `scripts/test/e2e.mjs`, `tests/` | Playwright end-to-end check, unit tests / テスト |
 
@@ -49,15 +49,15 @@ npm run check                    # generated pages are up to date
 NODE_PATH=$(npm root -g) node scripts/test/e2e.mjs   # Playwright: every screen at phone, PC, and landscape sizes
 ```
 
-- Edit `public/notechain/index.html`, the `.mjs` files, and `scripts/`. Do not edit generated files: `ja/index.html`, the guide pages (`guide/`, `faq/`, `major-scales/`, `circle-of-fifths/`), `about/`, `privacy/`, `sitemap.xml` (`npm run build`), `img/guide/*.png` (`NODE_PATH=$(npm root -g) node scripts/render-guide-images.mjs`, then `npm run build`), `glyphs.mjs` (`python3 scripts/build-glyphs.py Bravura.otf`), `og-image.png` (`node scripts/render-og-image.mjs`), `icons/*.png` (`node scripts/render-icons.mjs`).
+- Edit `public/notechain/index.html`, the `.mjs` files, and `scripts/`. Do not edit generated files: `ja/index.html`, the guide pages (`guide/`, `faq/`, `major-scales/`, `circle-of-fifths/`), `sitemap.xml` (`npm run build`), `img/guide/*.png` (`NODE_PATH=$(npm root -g) node scripts/render-guide-images.mjs`, then `npm run build`), `glyphs.mjs` (`python3 scripts/build-glyphs.py Bravura.otf`), `og-image.png` (`node scripts/render-og-image.mjs`), `icons/*.png` (`node scripts/render-icons.mjs`).
   手で編集するのは `index.html`・`.mjs`・`scripts/`。生成ファイルは編集しない。
 - Hosting: Cloudflare Workers static assets, route `ktkwmr.com/notechain*` (`wrangler.jsonc`). Pushes to `main` deploy; branches get preview URLs.
   ホスティングは Cloudflare Workers の静的アセット。`main` への push で公開、ブランチはプレビュー URL。
 
 ## Privacy / プライバシー
 
-The game runs in your browser; nothing you do in it is sent anywhere. The site is served by Cloudflare (access logs) and counts page views with Cloudflare Web Analytics (no cookies). See the [privacy policy](https://ktkwmr.com/notechain/privacy/).
-ゲームはブラウザの中で動き、遊んだ内容はどこにも送りません。配信は Cloudflare（アクセスログ）、閲覧数は Cloudflare Web Analytics（Cookie なし）で数えます。詳しくは[プライバシーポリシー](https://ktkwmr.com/notechain/ja/privacy/)。
+The game runs in your browser; nothing you do in it is sent anywhere. The site is served by Cloudflare (access logs) and counts page views with Cloudflare Web Analytics (no cookies). See the [privacy policy](https://ktkwmr.com/privacy/#notechain).
+ゲームはブラウザの中で動き、遊んだ内容はどこにも送りません。配信は Cloudflare（アクセスログ）、閲覧数は Cloudflare Web Analytics（Cookie なし）で数えます。詳しくは[プライバシーポリシー](https://ktkwmr.com/ja/privacy/#notechain)。
 
 ## License / ライセンス
 

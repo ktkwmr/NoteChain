@@ -47,7 +47,7 @@ const ja = [
 export default {
   slug: "faq",
   faq: true,
-  modified: "2026-12-14",
+  modified: "2026-12-22",
   en: {
     title: "NoteChain FAQ: Fakes, Keys, E♯ and C♭, Sound, and Records",
     heading: "NoteChain: frequently asked questions",
