@@ -43,6 +43,8 @@ const ok = (cond, msg) => { if (!cond) { failures++; console.error("FAIL:", msg)
 
 async function newPage(viewport, path = "/notechain/", init = null) {
   const ctx = await browser.newContext({ viewport, serviceWorkers: "block", locale: "en-US" });
+  // /more-apps.js (the third related link) belongs to the domain root (ktkwmr/ktkwmr.com), not to this app: an empty stand-in
+  await ctx.route("**/more-apps.js", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
   await ctx.route("https://static.cloudflareinsights.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
   const page = await ctx.newPage();
   const errors = [];
