@@ -45,7 +45,7 @@
 | 9-11 | ダイアログのフォーカス | ✅ | |
 | 9-12 | iOS 26 のステータスバー | ✅ | sticky の不透明なツールバー |
 | 9-14 | サイトのフッター | ✅ | |
-| 9-18 | 関連アプリへのリンク | ✅ | NoteFlash・Chord Transposer へ。`related-apps.json` に登録し、Vocal Ladder からリンク（2026-12-13） |
+| 9-18 | 関連アプリへのリンク | ✅ | メイン機能の下の `<nav class="related">` に 3 つ。つながりの強い Note Flash・Note Namer（定義は webapp-baseline の `related-apps.json`、`node scripts/related-apps.mjs` で写す）と、`/more-apps.js`（ktkwmr/ktkwmr.com）がランダムに選ぶほかのアプリ（2026-12-30） |
 | 9-19・9-20・9-22 | iPhone のマナーモード・音が出ないとき | ✅ | NoteFlash の `audio.mjs` と同じ。実機は 👤 |
 | 10 | 記事 | ⚠️ | 2026-12-14: 遊び方・よくある質問・15の長調の音階・五度圏（英日）。ほかのアプリと重なる話題（調号の読み方・音名の対応表）はリンクだけ。内容の確認待ち（`docs/article-review.md`） |
 | 11-1・11-2 | Cloudflare Web Analytics | ✅ | 同じ token |
